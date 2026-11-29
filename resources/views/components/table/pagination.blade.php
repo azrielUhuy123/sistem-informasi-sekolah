@@ -4,7 +4,38 @@
     'pageSizeOptions' => null,
     'pageSizeParam' => 'per_page',
     'pageSize' => null,
+    'onEachSide' => 1,
 ])
+
+@php
+    $pageElements = [];
+    if ($paginator->hasPages()) {
+        $lastPage = $paginator->lastPage();
+        $currentPage = $paginator->currentPage();
+        $side = max(0, (int) $onEachSide);
+        $windowStart = max(1, $currentPage - $side);
+        $windowEnd = min($lastPage, $currentPage + $side);
+
+        if ($windowStart <= 3) {
+            $windowStart = 1;
+        }
+        if ($windowEnd >= $lastPage - 2) {
+            $windowEnd = $lastPage;
+        }
+
+        if ($windowStart > 1) {
+            $pageElements[] = 1;
+            $pageElements[] = '...';
+        }
+        for ($page = $windowStart; $page <= $windowEnd; $page++) {
+            $pageElements[] = $page;
+        }
+        if ($windowEnd < $lastPage) {
+            $pageElements[] = '...';
+            $pageElements[] = $lastPage;
+        }
+    }
+@endphp
 
 @if ($paginator->hasPages() || $showSummary || (is_array($pageSizeOptions) && count($pageSizeOptions)))
 
@@ -56,31 +87,27 @@
             @endif
 
 
-            {{-- Page Numbers --}}
-            @for ($page = 1; $page <= $paginator->lastPage(); $page++)
-
-                @if ($page === $paginator->currentPage())
-
+            {{-- Page Numbers (Windowed) --}}
+            @foreach ($pageElements as $element)
+                @if ($element === '...')
+                    <span class="table-pagination-ellipsis" aria-hidden="true">&hellip;</span>
+                @elseif ($element === $paginator->currentPage())
                     <span
                         class="table-pagination-btn active"
                         aria-current="page"
                     >
-                        {{ $page }}
+                        {{ $element }}
                     </span>
-
                 @else
-
                     <a
-                        href="{{ $paginator->url($page) }}"
+                        href="{{ $paginator->url($element) }}"
                         class="table-pagination-btn"
-                        aria-label="Halaman {{ $page }}"
+                        aria-label="Halaman {{ $element }}"
                     >
-                        {{ $page }}
+                        {{ $element }}
                     </a>
-
                 @endif
-
-            @endfor
+            @endforeach
 
 
             {{-- Next --}}

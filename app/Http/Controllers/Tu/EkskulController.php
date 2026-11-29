@@ -9,11 +9,26 @@ use Illuminate\Http\Request;
 
 class EkskulController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $ekskuls = Ekskul::with('guru')
+        $query = Ekskul::with('guru.pegawai');
+
+        if ($request->filled('q')) {
+            $keyword = trim($request->input('q'));
+
+            $query->where(function ($query) use ($keyword) {
+                $query->where('nama', 'like', '%' . $keyword . '%')
+                    ->orWhere('deskripsi', 'like', '%' . $keyword . '%')
+                    ->orWhereHas('guru.pegawai', function ($query) use ($keyword) {
+                        $query->where('nama', 'like', '%' . $keyword . '%');
+                    });
+            });
+        }
+
+        $ekskuls = $query
             ->latest()
-            ->get();
+            ->paginate(20)
+            ->appends($request->query());
 
         return view(
             'tu.ekskul.index',

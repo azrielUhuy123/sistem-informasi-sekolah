@@ -1,4 +1,3 @@
-
 @props([
     'tableId',
     'action' => null,
@@ -8,11 +7,14 @@
     'searchLabel' => 'Cari',
     'searchPlaceholder' => 'Cari data',
     'filters' => false,
+    'filterGroups' => [],
     'filterOptions' => [],
     'filterName' => 'status',
     'filterValue' => null,
     'filterLabel' => 'Filter',
     'filterMenuTitle' => 'Filter data',
+    'showFilterCount' => true,
+    'additionalFilterNames' => [],
     'columnToggle' => false,
     'refreshable' => false,
     'refreshUrl' => null,
@@ -24,25 +26,14 @@
     'createUrl' => null,
     'createLabel' => 'Tambah baru',
     'selectable' => false,
+    'columns' => [],
 ])
 
 @php
-    $hasColumnMenu = isset($columnMenu) && $columnMenu->isNotEmpty();
+    $hasCustomColumnMenu = isset($columnMenu) && $columnMenu->isNotEmpty();
+    $hasColumnsConfig = is_array($columns) && count($columns) > 0;
+    $hasColumnMenu = $hasCustomColumnMenu || $hasColumnsConfig;
     $hasSearchControl = isset($searchControl) && $searchControl->isNotEmpty();
-
-    $hasFilterOptions = is_array($filterOptions) && count($filterOptions) > 0;
-
-    $hasToolbarContent = $searchable
-        || $hasSearchControl
-        || ($filters && $slot->isNotEmpty())
-        || $hasFilterOptions
-        || (isset($controls) && $controls->isNotEmpty())
-        || (isset($actions) && $actions->isNotEmpty())
-        || ($exportable && $exportUrl)
-        || ($creatable && $createUrl)
-        || ($columnToggle && $hasColumnMenu)
-        || ($refreshable && $refreshUrl)
-        || ($selectable && isset($bulk) && $bulk->isNotEmpty());
 
     $appliedFilterValues = is_array($filterValue ?? request($filterName))
         ? array_values(array_filter(
@@ -53,6 +44,37 @@
             [($filterValue ?? request($filterName))],
             'filled'
         ));
+
+    $resolvedFilterGroups = (is_array($filterGroups) && count($filterGroups) > 0)
+        ? $filterGroups
+        : ((is_array($filterOptions) && count($filterOptions) > 0)
+            ? [[
+                'name' => $filterName,
+                'title' => $filterMenuTitle,
+                'options' => $filterOptions,
+                'selected' => $appliedFilterValues,
+            ]]
+            : []);
+
+    $hasFilterDropdown = count($resolvedFilterGroups) > 0
+        || (is_array($additionalFilterNames) && count($additionalFilterNames) > 0);
+    $ignoredQueryKeys = array_values(array_unique(array_merge(
+        [$searchName, 'page'],
+        collect($resolvedFilterGroups)->pluck('name')->filter()->all(),
+        is_array($additionalFilterNames) ? $additionalFilterNames : []
+    )));
+
+    $hasToolbarContent = $searchable
+        || $hasSearchControl
+        || ($filters && $slot->isNotEmpty())
+        || $hasFilterDropdown
+        || (isset($controls) && $controls->isNotEmpty())
+        || (isset($actions) && $actions->isNotEmpty())
+        || ($exportable && $exportUrl)
+        || ($creatable && $createUrl)
+        || ($columnToggle && $hasColumnMenu)
+        || ($refreshable && $refreshUrl)
+        || ($selectable && isset($bulk) && $bulk->isNotEmpty());
 @endphp
 
 @if ($hasToolbarContent)
@@ -98,7 +120,7 @@
             <div class="dt-toolbar__actions">
 
                 {{-- Search state untuk mekanisme Enter --}}
-                @if ($searchable && $hasFilterOptions)
+                @if ($searchable && $hasFilterDropdown)
                     <input
                         type="hidden"
                         value="{{ $searchValue ?? request($searchName) }}"
@@ -106,77 +128,13 @@
                     >
                 @endif
 
-                {{-- Filter standar --}}
-                @if ($hasFilterOptions)
-                    <div class="dt-toolbar__filter">
-                        <div
-                            class="dropdown"
-                            data-dt-filter-dropdown
-                        >
-                            <button
-                                type="button"
-                                class="btn btn-outline-secondary dt-toolbar__button dropdown-toggle"
-                                data-bs-toggle="dropdown"
-                                data-bs-auto-close="outside"
-                                aria-expanded="false"
-                                aria-label="{{ $filterLabel }}"
-                            >
-                                <i class="bi bi-funnel" aria-hidden="true"></i>
-                                {{ $filterLabel }}
-                            </button>
-
-                            <div class="dropdown-menu dt-column-menu dt-filter-menu p-3">
-                                <fieldset>
-                                    <legend class="dt-column-menu__title">
-                                        {{ $filterMenuTitle }}
-                                    </legend>
-
-                                    @foreach ($filterOptions as $option)
-                                        <label class="dt-column-menu__option">
-                                            <input
-                                                type="checkbox"
-                                                value="{{ $option['value'] }}"
-                                                data-dt-filter-option
-                                            >
-                                            <span>{{ $option['label'] }}</span>
-                                        </label>
-                                    @endforeach
-
-                                    <div class="dt-column-menu__actions">
-                                        <button
-                                            type="button"
-                                            class="btn btn-outline-secondary btn-sm"
-                                            data-dt-filter-reset
-                                        >
-                                            Reset
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            class="btn btn-primary btn-sm"
-                                            data-dt-filter-apply
-                                        >
-                                            Terapkan
-                                        </button>
-                                    </div>
-                                </fieldset>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Nilai filter aktif --}}
-                    <span
-                        data-dt-filter-values="{{ $filterName }}"
-                        hidden
-                    >
-                        @foreach ($appliedFilterValues as $appliedFilterValue)
-                            <input
-                                type="hidden"
-                                name="{{ $filterName }}[]"
-                                value="{{ $appliedFilterValue }}"
-                            >
-                        @endforeach
-                    </span>
+                {{-- Filter dropdown (single atau multi-group) --}}
+                @if ($hasFilterDropdown)
+                    <x-table.filter-dropdown
+                        :groups="$resolvedFilterGroups"
+                        :label="$filterLabel"
+                        :show-count="$showFilterCount"
+                    />
                 @endif
 
                 {{-- Filter atau kontrol tambahan dari slot --}}
@@ -204,6 +162,24 @@
                     </a>
                 @endif
 
+                <x-table.column-controls
+                    :table-id="$tableId"
+                    :column-toggle="$columnToggle"
+                    :refreshable="$refreshable"
+                    :refresh-url="$refreshUrl"
+                    :refresh-label="$refreshLabel"
+                >
+                    @if ($hasCustomColumnMenu)
+                        <x-slot:columnMenu>
+                            {{ $columnMenu }}
+                        </x-slot:columnMenu>
+                    @elseif ($hasColumnsConfig)
+                        <x-slot:columnMenu>
+                            <x-table.column-menu :columns="$columns" />
+                        </x-slot:columnMenu>
+                    @endif
+                </x-table.column-controls>
+
                 {{-- Tambah --}}
                 @if ($creatable && $createUrl)
                     <a
@@ -215,32 +191,14 @@
                     </a>
                 @endif
 
-                <x-table.column-controls
-                    :table-id="$tableId"
-                    :column-toggle="$columnToggle"
-                    :refreshable="$refreshable"
-                    :refresh-url="$refreshUrl"
-                    :refresh-label="$refreshLabel"
-                >
-                    @isset($columnMenu)
-                        <x-slot:columnMenu>
-                            {{ $columnMenu }}
-                        </x-slot:columnMenu>
-                    @endisset
-                </x-table.column-controls>
-
                 {{-- Bulk action --}}
                 @if ($selectable && isset($bulk))
                     {{ $bulk }}
                 @endif
 
                 {{-- Pertahankan parameter GET lainnya --}}
-                @if ($hasFilterOptions)
-                    @foreach (request()->except([
-                        $searchName,
-                        $filterName,
-                        'page'
-                    ]) as $key => $value)
+                @if ($hasFilterDropdown)
+                    @foreach (request()->except($ignoredQueryKeys) as $key => $value)
                         @if (is_array($value))
                             @foreach ($value as $item)
                                 <input

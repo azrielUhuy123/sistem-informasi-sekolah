@@ -2,210 +2,218 @@
 
 @section('title', 'Detail Rombel')
 
+@php
+    use App\Support\TableQuery;
+
+    $columns = [
+        'number' => ['label' => 'Absen', 'width' => '4.5rem', 'align' => 'center', 'locked' => true],
+        'nis' => ['label' => 'NIS', 'width' => '8rem'],
+        'name' => ['label' => 'Nama Siswa', 'width' => '18rem', 'locked' => true],
+        'nisn' => ['label' => 'NISN', 'width' => '9rem'],
+        'gender' => ['label' => 'Jenis Kelamin', 'width' => '9rem'],
+        'birth' => ['label' => 'Tanggal Lahir', 'width' => '10rem'],
+        'guardian' => ['label' => 'Wali', 'width' => '16rem'],
+        'action' => ['label' => 'Aksi', 'width' => '6rem', 'locked' => true],
+    ];
+    $selectedGenders = TableQuery::selected('gender', ['L', 'P']);
+    $filterGroups = [[
+        'name' => 'gender',
+        'title' => 'Jenis Kelamin',
+        'selected' => $selectedGenders,
+        'options' => [
+            ['value' => 'L', 'label' => 'Laki-laki'],
+            ['value' => 'P', 'label' => 'Perempuan'],
+        ],
+    ]];
+    $chips = TableQuery::chips([
+        ['name' => 'search', 'label' => 'Search', 'type' => 'search'],
+        [
+            'name' => 'gender',
+            'label' => 'Jenis Kelamin',
+            'allowed' => ['L', 'P'],
+            'labels' => ['L' => 'Laki-laki', 'P' => 'Perempuan'],
+        ],
+    ]);
+    $hasActiveFilter = TableQuery::hasActive(['search', 'gender']);
+@endphp
+
 @section('content')
-
-<div class="container-fluid dt-siswa-page">
-
-    <x-table.page-header
-        icon="bi-people"
-        eyebrow="Data Akademik / Rombongan Belajar"
-        :title="'Kelas ' . $rombel->nama_kelas_label"
-        :description="'Angkatan ' . $rombel->kelasGrup->angkatan->tahun"
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'Operator'],
+            ['label' => 'Kelola Akademik'],
+            ['label' => 'Manajemen Kelas', 'url' => route('tu.kelas.index')],
+            ['label' => 'Manajemen Rombel', 'url' => route('tu.kelas.rombel.index', $rombel->kelas_grup_id)],
+            ['label' => 'Kelas ' . $rombel->nama_kelas_label],
+        ]"
     />
 
-    {{-- ALERT --}}
-    <x-alert.flash key="success" type="success"/>
+    <x-table.page-header        
+        :title="'Kelas ' . $rombel->nama_kelas_label"
+        :description="'Daftar siswa aktif - Angkatan ' . $rombel->kelasGrup->angkatan->tahun"
+    />
 
-    <x-alert.flash key="error" type="danger"/>
+    <x-alert.flash key="success" type="success" />
+    <x-alert.flash key="error" type="danger" />
 
     <x-table.card
-        title="Daftar Siswa {{ $rombel->nama_kelas_label }}"
-        subtitle="{{ $totalLaki }} Pria - {{ $totalPerempuan }} Perempuan"
-        :count="$totalSiswa"
-        count-label="data"
+        title="Daftar Siswa"
+        :subtitle="$totalLaki . ' laki-laki - ' . $totalPerempuan . ' perempuan'"
+        :count="$siswa->total()"
+        count-label="siswa"
     >
-
         <x-slot:toolbar>
-            <x-table.local-toolbar
-                search-id="searchInput"
-                search-label="Cari siswa"
-                search-placeholder="Cari siswa..."
-            >
-                <x-button.add
-                    :href="route('tu.penempatan-siswa.create', ['kelas_id' => $rombel->id])"
-                    label="Tambah Siswa ke Rombel"
-                />
-            </x-table.local-toolbar>
+            <x-table.toolbar
+                table-id="tableSiswaKelas"
+                :action="route('tu.kelas.rombel.show', $rombel->id)"
+                :searchable="true"
+                search-name="search"
+                :search-value="request('search')"
+                search-label="Cari nama, NIS, atau NISN siswa"
+                search-placeholder="Nama, NIS, atau NISN"
+                filter-label="Filter"
+                filter-menu-title="Filter jenis kelamin"
+                :filter-groups="$filterGroups"
+                :columns="$columns"
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
+            />
         </x-slot:toolbar>
-        <div class="table-responsive dt-siswa-table-wrap">
-            <table class="table table-hover align-middle dt-table">
-                <thead>
+
+        <x-table.chips :criteria="$chips" />
+
+        <x-table.container
+            id="tableSiswaKelas"
+            label="Daftar siswa pada rombel"
+            caption="Daftar siswa, nomor induk, informasi wali, dan tindakan"
+            :columns="$columns"
+            :fixed="true"
+            min-width="80rem"
+        >
+            <tbody>
+                @forelse ($siswa as $index => $item)
                     <tr>
-                        <x-table.heading width="70px">Absen</x-table.heading>
-                        <x-table.heading>Nama Siswa</x-table.heading>
-                        <x-table.heading width="150px">NISN</x-table.heading>
-                        <x-table.heading width="150px">Jenis Kelamin</x-table.heading>
-                        <x-table.heading width="150px">Tanggal Lahir</x-table.heading>
-                        <x-table.heading width="250px">Wali</x-table.heading>
-                        <x-table.heading width="90px">Aksi</x-table.heading>
+                        <td class="dt-cell-number" data-dt-column="number">
+                            {{ $siswa->firstItem() + $index }}
+                        </td>
+                        <td class="dt-cell-number" data-dt-column="nis">
+                            {{ $item->siswa?->nis ?? '-' }}
+                        </td>
+                        <th scope="row" data-dt-column="name">
+                            <x-table.identity :name="$item->siswa?->nama ?? '-'" />
+                        </th>
+                        <td class="dt-cell-tabular" data-dt-column="nisn">
+                            {{ $item->siswa?->nisn ?? '-' }}
+                        </td>
+                        <td data-dt-column="gender">
+                            @if ($item->siswa?->jenis_kelamin === 'L')
+                                <span class="badge bg-primary-subtle text-primary">
+                                    <i class="bi bi-gender-male me-1" aria-hidden="true"></i>
+                                    Laki-laki
+                                </span>
+                            @elseif ($item->siswa?->jenis_kelamin === 'P')
+                                <span class="badge bg-danger-subtle text-danger">
+                                    <i class="bi bi-gender-female me-1" aria-hidden="true"></i>
+                                    Perempuan
+                                </span>
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </td>
+                        <td class="dt-cell-tabular" data-dt-column="birth">
+                            @if ($item->siswa?->tanggal_lahir)
+                                {{ \Carbon\Carbon::parse($item->siswa->tanggal_lahir)->format('d M Y') }}
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td data-dt-column="guardian">
+                            @if ($item->siswa)
+                                <span class="fw-semibold">{{ $item->siswa->nama_wali ?? '-' }}</span>
+                                <span class="d-block small text-muted">
+                                    <i class="bi bi-telephone me-1" aria-hidden="true"></i>
+                                    {{ $item->siswa->telepon_wali ?? '-' }}
+                                </span>
+                            @else
+                                <span class="text-muted">Data siswa tidak tersedia</span>
+                            @endif
+                        </td>
+                        <td data-dt-column="action">
+                            @if ($item->siswa)
+                                <x-table.actions
+                                    :label="'Aksi untuk ' . $item->siswa->nama"
+                                >
+                                    <li>
+                                        <a
+                                            class="dropdown-item"
+                                            href="{{ route('tu.siswa.show', $item->siswa->id) }}"
+                                        >
+                                            <i class="bi bi-eye me-1" aria-hidden="true"></i>
+                                            Detail
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a
+                                            class="dropdown-item"
+                                            href="{{ route('tu.siswa.edit', $item->siswa->id) }}"
+                                        >
+                                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+                                            Edit
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form
+                                            action="{{ route('tu.penempatan-siswa.keluarkan', $item->id) }}"
+                                            method="POST"
+                                        >
+                                            @csrf
+                                            <button
+                                                type="submit"
+                                                class="dropdown-item text-danger btn-confirm"
+                                                data-title="Keluarkan siswa?"
+                                                data-message="Siswa akan dikeluarkan dari rombel ini."
+                                                data-button="btn-danger"
+                                            >
+                                                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
+                                                Keluarkan
+                                            </button>
+                                        </form>
+                                    </li>
+                                </x-table.actions>
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </td>
                     </tr>
-                </thead>
-                <tbody id="tableSiswaKelas">
-                    @forelse($siswa as $item)
-                            <tr>
-                                <td>
-                                    <span class="badge bg-light text-dark rounded-circle">
-                                        {{ $loop->iteration }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
-                                            <i class="bi bi-person-fill fs-4"></i>
-                                        </div>
+                @empty
+                    <x-table.empty
+                        :colspan="count($columns)"
+                        :filtered="$hasActiveFilter"
+                        title="Belum ada siswa di rombel ini"
+                        description="Belum ada siswa aktif pada rombongan belajar ini."
+                        no-results-title="Tidak ada siswa yang cocok"
+                        no-results-description="Ubah jenis kelamin atau kata kunci pencarian, lalu coba lagi."
+                    />
+                @endforelse
+            </tbody>
+        </x-table.container>
 
-                                        <div>
-                                            <div class="fw-semibold">
-                                                {{ $item->siswa->nama ?? '-' }}
-                                            </div>
-                                            <small class="text-muted">
-                                                NIS : {{ $item->siswa->nis ?? '-' }}
-                                            </small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>{{ $item->siswa->nisn ?? '-' }}</td>
-                                <td>
-                                    @if(optional($item->siswa)->jenis_kelamin == 'L')
-                                        <span class="badge bg-indigo rounded-pill px-2 py-1">
-                                            <i class="bi bi-gender-male me-1"></i>
-                                            Laki-Laki
-                                        </span>
-                                    @else
-                                        <span class="badge bg-rose rounded-pill px-2 py-1">
-                                            <i class="bi bi-gender-female me-1"></i>
-                                            Perempuan
-                                        </span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <span class="text-muted">
-                                        <i class="bi bi-calendar me-1"></i>
-                                        {{ optional($item->siswa)->tanggal_lahir
-                                        ? \Carbon\Carbon::parse($item->siswa->tanggal_lahir)->format('d M Y')
-                                        : '-' }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div>
-                                            <div class="fw-semibold">
-                                                {{ $item->siswa->nama_wali ?? '-' }}
-                                            </div>
-                                            <div class="mt-1">
-                                                <span class="text-muted">
-                                                    <i class="bi bi-telephone-fill me-1"></i>
-                                                    {{ $item->siswa->telepon_wali ?? '-' }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <x-table.actions>
-                                        <li>
-                                            <a
-                                                class="dropdown-item"
-                                                href="{{ route('tu.siswa.show', $item->siswa->id) }}"
-                                            >
-                                                <i class="bi bi-eye"></i>
-                                                Detail
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a
-                                                class="dropdown-item"
-                                                href="{{ route('tu.siswa.edit', $item->siswa->id) }}"
-                                            >
-                                                <i class="bi bi-pencil-square"></i>
-                                                Edit
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <hr class="dropdown-divider">
-                                        </li>
-
-                                        <li>
-                                            <form
-                                                action="{{ route('tu.penempatan-siswa.keluarkan', $item->id) }}"
-                                                method="POST"
-                                            >
-                                                @csrf
-
-                                                <button
-                                                    type="submit"
-                                                    class="dropdown-item text-danger btn-confirm"
-                                                    data-title="KELUARKAN SISWA INI?"
-                                                    data-message="Siswa akan dikeluarkan dari rombel ini."
-                                                    data-button="btn-danger"
-                                                >
-                                                    <i class="bi bi-box-arrow-right"></i>
-                                                    Keluarkan
-                                                </button>
-                                            </form>
-                                        </li>
-                                    </x-table.actions>                                    
-                                </td>
-                            </tr>
-                    @empty
-                        <x-table.empty
-                            :colspan="7"
-                            title="Belum ada siswa di rombel ini"
-                            description="Belum ada siswa aktif pada rombongan belajar ini."
-                        />
-                    @endforelse
-                </tbody>
-            </table>
+        <div class="dt-pagination-wrap">
             <x-table.pagination :paginator="$siswa" :show-summary="true" />
         </div>
-        <div class="d-flex justify-content-between align-items-center mt-4">
-            <a href="{{ route('tu.kelas.rombel.index', $rombel->kelas_grup_id) }}" 
-            class="btn btn-outline-secondary rounded-3">
-                <i class="bi bi-chevron-left me-1"></i> Kembali
-            </a>    
+
+        <div class="d-flex justify-content-end mt-3">
+            <a
+                href="{{ route('tu.kelas.rombel.index', $rombel->kelas_grup_id) }}"
+                class="btn btn-outline-secondary rounded-3"
+            >
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                Kembali ke Daftar Rombel
+            </a>
         </div>
     </x-table.card>
-</div>
-{{-- SEARCH --}}
-<script>
-
-    const searchInput =
-        document.getElementById('searchInput');
-
-    searchInput.addEventListener('keyup', function () {
-
-        const keyword =
-            this.value.toLowerCase();
-
-        const rows =
-            document.querySelectorAll(
-                '#tableSiswaKelas tr'
-            );
-
-        rows.forEach(row => {
-
-            const text =
-                row.innerText.toLowerCase();
-
-            row.style.display =
-                text.includes(keyword)
-                ? ''
-                : 'none';
-
-        });
-    });
-
-</script>
+</x-table.page>
 @endsection

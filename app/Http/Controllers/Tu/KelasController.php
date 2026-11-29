@@ -64,7 +64,8 @@ class KelasController extends Controller
 
     $rombels = Kelas::where('kelas_grup_id', $kelasGrupId)
         ->with([
-            'waliKelas.guru' // 🔥 TAMBAHAN PENTING
+            'waliKelas.guru',
+            'kelasGrup.kelasMaster',
         ])
         ->withCount([
             'penempatan as siswa_count' => function ($q) use ($tahunAktif) {
@@ -73,11 +74,27 @@ class KelasController extends Controller
             }
         ])
         ->orderBy('nama_kelas')
-        ->get();
+        ->get()
+        ->sortBy(fn (Kelas $rombel) => $this->letterSequenceOrdinal(substr(
+            $rombel->nama_kelas,
+            strlen((string) $kelasGrup->kelasMaster->tingkat)
+        )))
+        ->values();
+
+    $nextRombelName = $this->nextRombelName($kelasGrup);
+    $nextRombelSuffix = substr(
+        $nextRombelName,
+        strlen((string) $kelasGrup->kelasMaster->tingkat)
+    );
+    $nextRombelLabel = $kelasGrup->kelasMaster->tingkat . '-' . $nextRombelSuffix;
+    $nextRombelOrdinal = $this->letterSequenceOrdinal($nextRombelSuffix);
 
     return view('tu.kelas.rombel.index', compact(
         'kelasGrup',
-        'rombels'
+        'rombels',
+        'nextRombelName',
+        'nextRombelLabel',
+        'nextRombelOrdinal'
     ));
 }
 
@@ -88,10 +105,9 @@ class KelasController extends Controller
      */
     public function createRombel($kelasGrupId)
     {
-        $kelasGrup = KelasGrup::with(['angkatan', 'kelasMaster'])
-            ->findOrFail($kelasGrupId);
+        $kelasGrup = KelasGrup::findOrFail($kelasGrupId);
 
-        return view('tu.kelas.rombel.create', compact('kelasGrup'));
+        return redirect()->route('tu.kelas.rombel.index', $kelasGrup->id);
     }
 
     /**
@@ -101,17 +117,90 @@ class KelasController extends Controller
      */
     public function storeRombel(Request $request, $kelasGrupId)
     {
-        $kelasGrup = KelasGrup::with('kelasMaster')->findOrFail($kelasGrupId);
-        $validated = $this->validateNamaRombel($request, $kelasGrup);
+        $result = DB::transaction(function () use ($request, $kelasGrupId) {
+            $kelasGrup = KelasGrup::query()
+                ->lockForUpdate()
+                ->findOrFail($kelasGrupId);
+            $nextName = $this->nextRombelName($kelasGrup);
 
-        Kelas::create([
-            'kelas_grup_id' => $kelasGrup->id,
-            'nama_kelas' => $validated['nama_kelas'],
-        ]);
+            if ($request->input('expected_name') !== $nextName) {
+                return ['status' => 'stale'];
+            }
+
+            $suffix = substr(
+                $nextName,
+                strlen((string) $kelasGrup->kelasMaster->tingkat)
+            );
+            if (
+                $this->letterSequenceOrdinal($suffix) > 3
+                && !$request->boolean('confirm_over_limit')
+            ) {
+                return ['status' => 'confirmation-required'];
+            }
+
+            Kelas::create([
+                'kelas_grup_id' => $kelasGrup->id,
+                'nama_kelas' => $nextName,
+            ]);
+
+            return ['status' => 'created', 'name' => $nextName];
+        });
+
+        if ($result['status'] === 'stale') {
+            return redirect()
+                ->route('tu.kelas.rombel.index', $kelasGrupId)
+                ->with('error', 'Daftar rombel berubah. Periksa nama berikutnya, lalu coba lagi.');
+        }
+
+        if ($result['status'] === 'confirmation-required') {
+            return redirect()
+                ->route('tu.kelas.rombel.index', $kelasGrupId)
+                ->with('error', 'Rombel di atas C memerlukan konfirmasi. Tinjau peringatan, lalu coba lagi.');
+        }
 
         return redirect()
             ->route('tu.kelas.rombel.index', $kelasGrupId)
-            ->with('success', 'Rombel berhasil ditambahkan');
+            ->with('success', 'Rombel ' . $result['name'] . ' berhasil ditambahkan.');
+    }
+
+    private function nextRombelName(KelasGrup $kelasGrup): string
+    {
+        $tingkat = strtoupper((string) $kelasGrup->kelasMaster?->tingkat);
+        abort_if($tingkat === '', 422, 'Grup kelas belum memiliki tingkat yang valid.');
+
+        for ($ordinal = 1; ; $ordinal++) {
+            $suffix = $this->letterSequence($ordinal);
+            $name = $tingkat . $suffix;
+
+            if (!Kelas::withTrashed()
+                ->where('kelas_grup_id', $kelasGrup->id)
+                ->where('nama_kelas', $name)
+                ->exists()) {
+                return $name;
+            }
+        }
+    }
+
+    private function letterSequence(int $ordinal): string
+    {
+        $sequence = '';
+        while ($ordinal > 0) {
+            $ordinal--;
+            $sequence = chr(65 + ($ordinal % 26)) . $sequence;
+            $ordinal = intdiv($ordinal, 26);
+        }
+
+        return $sequence;
+    }
+
+    private function letterSequenceOrdinal(string $sequence): int
+    {
+        $ordinal = 0;
+        foreach (str_split($sequence) as $letter) {
+            $ordinal = ($ordinal * 26) + ord($letter) - 64;
+        }
+
+        return $ordinal;
     }
 
     public function editRombel($id)
@@ -165,7 +254,7 @@ class KelasController extends Controller
         }
 
         $submittedName = strtoupper(trim((string) $request->input('nama_kelas')));
-        if (preg_match('/^' . preg_quote($tingkat, '/') . '-?([A-Z])$/', $submittedName, $matches)) {
+        if (preg_match('/^' . preg_quote($tingkat, '/') . '-?([A-Z]+)$/', $submittedName, $matches)) {
             $request->merge([
                 'nama_kelas' => $tingkat . $matches[1],
             ]);
@@ -183,7 +272,7 @@ class KelasController extends Controller
                 'required',
                 'string',
                 'max:50',
-                'regex:/^' . preg_quote($tingkat, '/') . '[A-Z]$/',
+                'regex:/^' . preg_quote($tingkat, '/') . '[A-Z]+$/',
                 $uniqueName,
             ],
         ];
@@ -193,7 +282,7 @@ class KelasController extends Controller
         }
 
         return $request->validate($rules, [
-            'nama_kelas.regex' => "Nama rombel harus menggunakan tingkat {$tingkat}, misalnya {$tingkat}-A.",
+            'nama_kelas.regex' => "Nama rombel harus menggunakan tingkat {$tingkat} diikuti kode huruf, misalnya {$tingkat}-A.",
             'nama_kelas.unique' => 'Nama rombel sudah digunakan dalam KelasGrup ini.',
             'kelas_grup_id.missing' => 'Rombel tidak dapat dipindahkan ke KelasGrup lain.',
         ]);
@@ -254,10 +343,20 @@ class KelasController extends Controller
 
         abort_unless($rombel->kelas_grup_id, 404);
 
-        if ($rombel->penempatan()->exists()) {
+        $tahunAktif = TahunAjaran::current();
+        if (!$tahunAktif) {
+            abort(500, 'Tahun ajaran aktif belum diset');
+        }
+
+        $hasActiveStudents = $rombel->penempatan()
+            ->where('tahun_ajaran_id', $tahunAktif->id)
+            ->whereNull('tanggal_keluar')
+            ->exists();
+
+        if ($hasActiveStudents) {
             return redirect()
                 ->route('tu.kelas.rombel.index', $rombel->kelas_grup_id)
-                ->with('error', 'Rombel tidak dapat dihapus karena sudah digunakan oleh penempatan siswa.');
+                ->with('error', 'Rombel tidak dapat dihapus karena masih memiliki siswa aktif.');
         }
 
         $rombel->delete();
@@ -278,7 +377,7 @@ class KelasController extends Controller
         Kelas::onlyTrashed()->findOrFail($id)->forceDelete();
         return back()->with('success', 'Rombel dihapus permanen');
     }
-    public function showRombel($id)
+    public function showRombel(Request $request, $id)
     {
         $tahunAktif = TahunAjaran::current();
 
@@ -286,14 +385,38 @@ class KelasController extends Controller
             abort(500, 'Tahun ajaran aktif belum diset');
         }
 
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'gender' => ['sometimes', 'array'],
+            'gender.*' => ['required', 'string', 'in:L,P'],
+        ]);
+
         $rombel = Kelas::with('kelasGrup.angkatan')
             ->findOrFail($id);
         $baseQuery = PenempatanSiswa::where('kelas_id', $id)
             ->where('tahun_ajaran_id', $tahunAktif->id)
             ->whereNull('tanggal_keluar');
-        $penempatan = $baseQuery->with('siswa')
+        $search = trim($validated['search'] ?? '');
+        $genders = array_values(array_unique($validated['gender'] ?? []));
+
+        $penempatan = (clone $baseQuery)
+            ->with('siswa')
+            ->whereHas('siswa', function ($query) use ($search, $genders) {
+                if ($search !== '') {
+                    $query->where(function ($query) use ($search) {
+                        $query->where('nama', 'like', "%{$search}%")
+                            ->orWhere('nis', 'like', "%{$search}%")
+                            ->orWhere('nisn', 'like', "%{$search}%");
+                    });
+                }
+
+                if ($genders !== []) {
+                    $query->whereIn('jenis_kelamin', $genders);
+                }
+            })
             ->latest()
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
         $totalSiswa = (clone $baseQuery)->count();
 

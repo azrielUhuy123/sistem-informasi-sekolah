@@ -60,7 +60,7 @@
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{{ route('ppdb.alur') }}">Peserta Didik Baru</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#">Peserta Didik Pindahan</a></li>                        
+                        <li><a class="dropdown-item" href="{{ route('ppdb.pindahan.informasi') }}">Peserta Didik Pindahan</a></li>                        
                     </ul>                    
                 
             @else

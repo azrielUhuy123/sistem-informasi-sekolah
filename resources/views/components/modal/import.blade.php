@@ -143,25 +143,19 @@
 
 
 <script>
-document.getElementById('{{ $id }}File')?.addEventListener('change', function () {
+(function () {
+    const importFile = document.getElementById('{{ $id }}File');
+    const importFileName = document.getElementById('{{ $id }}FileName');
 
-    const output = document.getElementById('{{ $id }}FileName');
+    importFile?.addEventListener('change', function () {
+        if (!importFileName) return;
 
-    if (this.files.length) {
-
-        output.innerHTML = `
-            <i class="bi bi-file-earmark-check text-success me-1"></i>
-            ${this.files[0].name}
-        `;
-
-    } else {
-
-        output.innerHTML = `
-            <i class="bi bi-info-circle me-1"></i>
-            Belum ada file yang dipilih
-        `;
-
-    }
-
-});
+        const icon = document.createElement('i');
+        const fileName = this.files[0]?.name;
+        icon.className = fileName
+            ? 'bi bi-file-earmark-check text-success me-1'
+            : 'bi bi-info-circle me-1';
+        importFileName.replaceChildren(icon, document.createTextNode(fileName || 'Belum ada file yang dipilih'));
+    });
+})();
 </script>

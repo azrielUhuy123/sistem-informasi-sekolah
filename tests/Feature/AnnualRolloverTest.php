@@ -41,6 +41,14 @@ class AnnualRolloverTest extends TestCase
         $this->post('/tu/tahun/tutup')->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'IIA');
+        $this->assertSame(
+            now()->toDateString(),
+            $fixture['sourcePeriod']->fresh()->tanggal_akhir->toDateString()
+        );
+        $this->assertSame(
+            now()->toDateString(),
+            $fixture['targetPeriod']->fresh()->tanggal_mulai->toDateString()
+        );
     }
 
     public function test_grade_two_placement_moves_to_grade_three(): void

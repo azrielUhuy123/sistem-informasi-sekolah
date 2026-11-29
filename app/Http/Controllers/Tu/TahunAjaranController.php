@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Helpers\TingkatKelasHelper;
 use App\Models\Kelas;
 use App\Models\KeputusanKenaikan;
+use App\Models\PengampuMapel;
+use App\Models\PenempatanSiswa;
 use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
-use App\Models\PenempatanSiswa;
 class TahunAjaranController extends Controller
 {
     /**
@@ -37,10 +38,33 @@ class TahunAjaranController extends Controller
             ->withQueryString();
 
         $tahunAktif = TahunAjaran::current();
+        $jumlahRombelAktif = 0;
+        $jumlahSiswaTerdaftar = 0;
+        $jumlahGuruPengampu = 0;
+
+        if ($tahunAktif) {
+            $penempatanAktif = PenempatanSiswa::query()
+                ->where('tahun_ajaran_id', $tahunAktif->id)
+                ->whereNull('tanggal_keluar');
+
+            $jumlahRombelAktif = (clone $penempatanAktif)
+                ->distinct()
+                ->count('kelas_id');
+            $jumlahSiswaTerdaftar = (clone $penempatanAktif)
+                ->distinct()
+                ->count('siswa_id');
+            $jumlahGuruPengampu = PengampuMapel::query()
+                ->where('tahun_ajaran_id', $tahunAktif->id)
+                ->distinct()
+                ->count('guru_id');
+        }
 
         return view('tu.tahun.index', compact(
             'tahun',
-            'tahunAktif'
+            'tahunAktif',
+            'jumlahRombelAktif',
+            'jumlahSiswaTerdaftar',
+            'jumlahGuruPengampu'
         ));
     }
 
@@ -355,7 +379,8 @@ class TahunAjaranController extends Controller
         }
 
         $ta->update([
-            'status' => 'aktif'
+            'status' => 'aktif',
+            'tanggal_mulai' => $ta->tanggal_mulai ?? now()->toDateString(),
         ]);
 
         return back()->with('success', 'Tahun ajaran berhasil diaktifkan');
@@ -570,8 +595,14 @@ class TahunAjaranController extends Controller
                 $dibuat++;
             }
 
-            $genap->update(['status' => 'selesai']);
-            $ganjil->update(['status' => 'aktif']);
+            $genap->update([
+                'status' => 'selesai',
+                'tanggal_akhir' => $tanggalRollover,
+            ]);
+            $ganjil->update([
+                'status' => 'aktif',
+                'tanggal_mulai' => $tanggalRollover,
+            ]);
 
             return compact('dibuat', 'sudahAda', 'lulus');
         });
@@ -720,8 +751,14 @@ class TahunAjaranController extends Controller
                 $jumlahDibuat++;
             }
 
-            $ganjil->update(['status' => 'selesai']);
-            $genap->update(['status' => 'aktif']);
+            $ganjil->update([
+                'status' => 'selesai',
+                'tanggal_akhir' => $tanggalTransisi,
+            ]);
+            $genap->update([
+                'status' => 'aktif',
+                'tanggal_mulai' => $tanggalTransisi,
+            ]);
         });
 
         return compact('jumlahDibuat', 'jumlahSudahAda', 'jumlahMismatch', 'jumlahTidakValid');

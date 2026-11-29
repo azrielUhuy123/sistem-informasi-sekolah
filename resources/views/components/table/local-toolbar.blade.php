@@ -8,10 +8,13 @@
     'refreshable' => false,
     'refreshUrl' => null,
     'refreshLabel' => 'Refresh',
+    'columns' => [],
 ])
 
 @php
-    $hasColumnMenu = isset($columnMenu) && $columnMenu->isNotEmpty();
+    $hasCustomColumnMenu = isset($columnMenu) && $columnMenu->isNotEmpty();
+    $hasColumnsConfig = is_array($columns) && count($columns) > 0;
+    $hasColumnMenu = $hasCustomColumnMenu || $hasColumnsConfig;
     $hasNavigation = isset($navigation) && $navigation->isNotEmpty();
     $hasActions = $slot->isNotEmpty()
         || ($columnToggle && $hasColumnMenu)
@@ -50,11 +53,15 @@
                 :refresh-url="$refreshUrl"
                 :refresh-label="$refreshLabel"
             >
-                @isset($columnMenu)
+                @if ($hasCustomColumnMenu)
                     <x-slot:columnMenu>
                         {{ $columnMenu }}
                     </x-slot:columnMenu>
-                @endisset
+                @elseif ($hasColumnsConfig)
+                    <x-slot:columnMenu>
+                        <x-table.column-menu :columns="$columns" />
+                    </x-slot:columnMenu>
+                @endif
             </x-table.column-controls>
         </div>
     @endif

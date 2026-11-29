@@ -36,6 +36,16 @@
                 >
                 <input type="hidden" name="angkatan" value="{{ $angkatan }}">
             </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Rombel</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    value="{{ $kelas->nama_kelas_label }}"
+                    readonly
+                >
+                <input type="hidden" name="kelas_id" value="{{ $kelas->id }}">
+            </div>
 
             {{-- =========================
                  IDENTITAS SISWA

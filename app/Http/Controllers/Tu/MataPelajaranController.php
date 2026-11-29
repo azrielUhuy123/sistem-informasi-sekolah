@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tu;
 use App\Http\Controllers\Controller;
 use App\Models\MataPelajaran;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class MataPelajaranController extends Controller
 {
@@ -15,32 +16,40 @@ class MataPelajaranController extends Controller
     {
         $query = MataPelajaran::query();
 
-        // SEARCH
         if ($request->filled('q')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('nama_mapel', 'like', '%' . $request->q . '%')
-                ->orWhere('kode_mapel', 'like', '%' . $request->q . '%');
+            $keyword = trim($request->input('q'));
+
+            $query->where(function ($q) use ($keyword) {
+                $q->where('nama_mapel', 'like', '%' . $keyword . '%')
+                    ->orWhere('kode_mapel', 'like', '%' . $keyword . '%');
             });
         }
 
-        // 🔥 AMBIL SEMUA DATA DULU
-        $data = $query->get();
-
-        // 🔥 GROUP BY kode_mapel (INI INTI FIX)
-        $grouped = $data->groupBy('kode_mapel');
-
-        // 🔥 FORMAT JADI 1 BARIS PER MAPEL
-        $mata_pelajaran = $grouped->map(function ($items) {
+        $mataPelajaran = $query->get()->groupBy('kode_mapel')->map(function ($items) {
             $first = $items->first();
 
             return (object) [
                 'id' => $first->id,
                 'nama_mapel' => $first->nama_mapel,
                 'kode_mapel' => $first->kode_mapel,
-                'fase' => $items->pluck('fase')->join(', '),
+                'fase' => $items->pluck('fase')->filter()->unique()->implode(', '),
                 'count_fase' => $items->count(),
             ];
         })->values();
+
+        $perPage = 20;
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+
+        $mata_pelajaran = new LengthAwarePaginator(
+            $mataPelajaran->forPage($currentPage, $perPage)->values(),
+            $mataPelajaran->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
 
         return view('tu.mapel.index', compact('mata_pelajaran'));
     }

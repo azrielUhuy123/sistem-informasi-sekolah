@@ -13,6 +13,7 @@ use App\Imports\SiswaImport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\KelasGrup;
 use Illuminate\Support\Facades\DB;
+use App\Support\TableQuery;
 
 class SiswaController extends Controller
 {
@@ -21,58 +22,86 @@ class SiswaController extends Controller
      * - WAJIB pilih angkatan
      * - Kelas = ROMBEL
      */
-   public function index(Request $request)
+    public function index(Request $request)
     {
+        $filters = [
+            'kelas' => TableQuery::selected('kelas', [], $request),
+            'rombel' => TableQuery::selected('rombel', [], $request),
+            'angkatan' => TableQuery::selected('angkatan', [], $request),
+            'status' => TableQuery::selected('status', ['aktif', 'nonaktif'], $request),
+        ];
+
+        validator($filters, [
+            'kelas' => ['array'],
+            'kelas.*' => ['integer', 'exists:kelas_grup,id'],
+            'rombel' => ['array'],
+            'rombel.*' => ['integer', 'exists:kelas,id'],
+            'angkatan' => ['array'],
+            'angkatan.*' => ['integer', 'exists:angkatan,id'],
+        ])->validate();
+
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', 'in:nis,name,nisn,status'],
+            'order' => ['nullable', 'in:asc,desc'],
+        ]);
+
         $query = Siswa::query()
             ->with([
                 'penempatanAktif.kelas.kelasGrup.kelasMaster',
                 'penempatanAktif.kelas.kelasGrup.angkatan'
             ]);
 
-        // FILTER ANGKATAN
-        if ($request->angkatan) {
-            $query->whereHas('penempatanAktif.kelas.kelasGrup', function ($q) use ($request) {
-                $q->where('angkatan_id', $request->angkatan);
-            });
+        if (in_array('nonaktif', $filters['status'], true)) {
+            $query->withTrashed();
         }
 
-        // FILTER GRUP
-        if ($request->kelas_grup) {
-            $query->whereHas('penempatanAktif.kelas', function ($q) use ($request) {
-                $q->where('kelas_grup_id', $request->kelas_grup);
-            });
-        }
-
-        // FILTER ROMBEL
-        if ($request->kelas) {
-            $query->whereHas('penempatanAktif', function ($q) use ($request) {
-                $q->where('kelas_id', $request->kelas);
-            });
-        }
-
-        // FILTER STATUS
-        if ($request->status == 'nonaktif') {
+        if ($filters['status'] === ['nonaktif']) {
             $query->onlyTrashed();
+        } elseif ($filters['status'] === ['aktif'] || $filters['status'] === []) {
+            $query->whereNull('siswa.deleted_at');
         }
 
-        if ($request->status == 'aktif') {
-            $query->whereNull('deleted_at');
-        }
-
-        // SEARCH
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('nama', 'like', "%{$request->search}%")
-                ->orWhere('nis', 'like', "%{$request->search}%");
+        if ($filters['kelas'] !== []) {
+            $query->whereHas('penempatanAktif.kelas.kelasGrup', function ($q) use ($filters) {
+                $q->whereIn('id', $filters['kelas']);
             });
         }
 
-        // FINAL DATA
-        $siswa = $query->paginate(20)->withQueryString();
+        if ($filters['rombel'] !== []) {
+            $query->whereHas('penempatanAktif.kelas', function ($q) use ($filters) {
+                $q->whereIn('kelas.id', $filters['rombel']);
+            });
+        }
 
+        if ($filters['angkatan'] !== []) {
+            $query->whereHas('penempatanAktif.kelas.kelasGrup', function ($q) use ($filters) {
+                $q->whereIn('angkatan_id', $filters['angkatan']);
+            });
+        }
+
+        $search = trim($validated['search'] ?? '');
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                    ->orWhere('nis', 'like', "%{$search}%");
+            });
+        }
+
+        $sortColumns = [
+            'nis' => 'nis',
+            'name' => 'nama',
+            'nisn' => 'nisn',
+            'status' => 'deleted_at',
+        ];
+        $sort = $validated['sort'] ?? 'name';
+        $query->orderBy($sortColumns[$sort], $validated['order'] ?? 'asc')
+            ->orderBy('id');
+
+        $siswa = $query->paginate(20)->withQueryString();
         $angkatan   = Angkatan::orderByDesc('tahun')->get();
-        $kelasGrup  = KelasGrup::with('kelasMaster')->get();
-        $kelas      = Kelas::orderBy('nama_kelas')->get();
+        $kelasGrup  = KelasGrup::with('kelasMaster')->orderBy('id')->get();
+        $kelas      = Kelas::with('kelasGrup.angkatan')->orderBy('nama_kelas')->get();
 
         return view('tu.siswa.index', compact(
             'siswa',
@@ -112,7 +141,7 @@ class SiswaController extends Controller
      */
     public function create(Request $request)
     {
-        $kelasId = $request->get('kelas_id');
+        $kelasId = $request->query('kelas_id');
 
         if (!$kelasId) {
             return redirect()
@@ -121,8 +150,9 @@ class SiswaController extends Controller
         }
 
         $kelas = Kelas::with('kelasGrup.angkatan')->findOrFail($kelasId);
+        $angkatan = $kelas->kelasGrup?->angkatan?->tahun ?? '-';
 
-        return view('tu.siswa.create', compact('kelas'));
+        return view('tu.siswa.create', compact('kelas', 'angkatan'));
     }
 
     /**
@@ -194,7 +224,7 @@ class SiswaController extends Controller
         return redirect()
             ->route('tu.siswa.index', [
                 'angkatan' => Kelas::find($request->kelas_id)->kelasGrup->angkatan_id,
-                'kelas_id' => $request->kelas_id
+                'rombel' => [$request->kelas_id],
             ])
             ->with('success', 'Siswa berhasil ditambahkan');
 
@@ -379,31 +409,35 @@ public function ajaxTable(Request $request)
 
     public function bulkAction(Request $request)
     {
-        $ids = $request->ids;
-        $action = $request->action;
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer', 'distinct', 'exists:siswa,id'],
+            'action' => ['required', 'in:nonaktifkan,aktifkan'],
+        ]);
 
-        if (!$ids || count($ids) == 0) {
-            return back()->with('error','Tidak ada siswa dipilih');
+        $affected = DB::transaction(function () use ($validated) {
+            if ($validated['action'] === 'nonaktifkan') {
+                return Siswa::whereIn('id', $validated['ids'])
+                    ->whereNull('deleted_at')
+                    ->delete();
+            }
+
+            return Siswa::withTrashed()
+                ->whereIn('id', $validated['ids'])
+                ->onlyTrashed()
+                ->restore();
+        });
+
+        if ($affected === 0) {
+            return back()
+                ->with('error', 'Tidak ada perubahan: semua siswa sudah memiliki status tersebut.')
+                ->with('bulk_action_success', false);
         }
 
-        switch ($action) {
+        $actionLabel = $validated['action'] === 'nonaktifkan' ? 'dinonaktifkan' : 'diaktifkan';
 
-            case 'nonaktifkan':
-
-                Siswa::whereIn('id',$ids)->delete();
-
-            break;
-
-            case 'aktifkan':
-
-                Siswa::withTrashed()
-                    ->whereIn('id',$ids)
-                    ->restore();
-
-            break;
-
-        }
-
-        return back()->with('success','Bulk action berhasil');
+        return back()
+            ->with('success', "{$affected} siswa berhasil {$actionLabel}.")
+            ->with('bulk_action_success', true);
     }
 }

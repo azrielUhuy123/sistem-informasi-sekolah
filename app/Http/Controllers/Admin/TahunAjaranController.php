@@ -97,7 +97,24 @@ class TahunAjaranController extends Controller
         }
 
         DB::transaction(function () use ($tahun) {
-            $tahun->update(['status' => 'aktif']);
+            $tanggalAktif = now()->toDateString();
+
+            if ($tahun->semester === 'Genap') {
+                $ganjil = TahunAjaran::where('tahun', $tahun->tahun)
+                    ->where('semester', 'Ganjil')
+                    ->where('status', 'selesai')
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($ganjil && !$ganjil->tanggal_akhir) {
+                    $ganjil->update(['tanggal_akhir' => $tanggalAktif]);
+                }
+            }
+
+            $tahun->update([
+                'status' => 'aktif',
+                'tanggal_mulai' => $tahun->tanggal_mulai ?? $tanggalAktif,
+            ]);
         });
 
         return redirect()

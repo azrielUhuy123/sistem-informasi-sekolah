@@ -13,7 +13,7 @@
     <button
         id="{{ $triggerId }}"
         type="button"
-        class="btn btn-sm btn-outline-primary dt-actions__trigger"
+        class="btn btn-sm btn-outline-secondary dt-actions__trigger"
         data-bs-toggle="dropdown"
         data-bs-display="dynamic"
         aria-label="{{ $label }}"

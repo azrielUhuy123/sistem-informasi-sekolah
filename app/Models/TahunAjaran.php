@@ -11,7 +11,14 @@ class TahunAjaran extends Model
     protected $fillable = [
         'tahun',
         'semester',
+        'tanggal_mulai',
+        'tanggal_akhir',
         'status'
+    ];
+
+    protected $casts = [
+        'tanggal_mulai' => 'date',
+        'tanggal_akhir' => 'date',
     ];
 
     // =========================

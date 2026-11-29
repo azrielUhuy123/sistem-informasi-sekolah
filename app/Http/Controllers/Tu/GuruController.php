@@ -9,20 +9,14 @@ use App\Models\DataKepegawaian;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use App\Support\GuruDirectoryTable;
 
 
 class GuruController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $gurus = Guru::with([
-            'pegawai',
-            'waliKelas.kelas',
-            'pengampuMapel.mapel',
-            'pengampuMapel.kelas',
-        ])
-        ->latest()
-        ->get();
+        $gurus = GuruDirectoryTable::paginate($request);
 
         return view(
             'tu.guru.index',

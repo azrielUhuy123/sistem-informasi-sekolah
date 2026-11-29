@@ -2,188 +2,353 @@
 
 @section('title', 'Tahun Ajaran')
 
+@push('styles')
+<style>
+    .year-page-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .year-status-card {
+        overflow: hidden;
+        padding: 0.75rem 1.25rem;        
+        
+        border-radius: 0.5rem;
+        background: #fff;
+        box-shadow: 0 .125rem .375rem rgba(15, 23, 42, .04);
+    }
+
+    .year-status-card__top,
+    .year-status-card__state,
+    .year-status-card__heading,
+    .year-status-card__metric {
+        display: flex;
+        align-items: center;
+    }
+
+    .year-status-card__top {
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #edf1f7;
+        color: #64748b;
+        font-size: .875rem;
+    }
+
+    .year-status-card__state {
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+
+    .year-status-pill,
+    .year-status-card__period,
+    .year-status-card__semester {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .year-status-pill {
+        padding: .3rem .75rem;
+        border: 1px solid #a7f3d0;
+        background: #ecfdf5;
+        color: #047857;
+        font-size: .8125rem;
+        font-weight: 700;
+    }
+
+    .year-status-pill--inactive {
+        border-color: #fde68a;
+        background: #fffbeb;
+        color: #a16207;
+    }
+
+    .year-status-pill__dot {
+        width: .55rem;
+        height: .55rem;
+        border-radius: 50%;
+        background: #34d399;
+    }
+
+    .year-status-pill--inactive .year-status-pill__dot {
+        background: #fbbf24;
+    }
+
+    .year-status-card__separator,
+    .year-status-card__metric-separator {
+        color: #cbd5e1;
+    }
+
+    .year-status-card__period {
+        padding: .35rem .65rem;
+        border: 1px solid #e2e8f0;
+        border-radius: .6rem;
+        color: #334155;
+        font-size: .8125rem;
+    }
+
+    .year-status-card__content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(17rem, 18.5rem);
+        align-items: center;
+        gap: 2rem;
+        padding-top: 1.5rem;
+    }
+
+    .year-status-card__heading {
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+
+    .year-status-card__heading h2,
+    .year-status-card__empty-title {
+        margin: 0;
+        color: #111827;
+        font-size: clamp(2rem, 4vw, 2.5rem);
+        font-weight: 750;
+        line-height: 1.15;
+    }
+
+    .year-status-card__semester {
+        padding: .35rem .7rem;
+        border: 1px solid #bfdbfe;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: .8125rem;
+        font-weight: 700;
+    }
+
+    .year-status-card__metrics {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .85rem;
+        margin-top: 1rem;
+        color: #475569;
+    }
+
+    .year-status-card__metric {
+        gap: .45rem;
+        white-space: nowrap;
+    }
+
+    .year-status-card__metric i {
+        color: #2563eb;
+    }
+
+    .year-status-card__metric strong {
+        color: #1e293b;
+        font-weight: 700;
+    }
+
+    .year-status-card__action {
+        padding: 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: .9rem;
+        background: #f8fafc;
+        text-align: center;
+    }
+
+    .year-status-card__action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        padding: .65rem 1rem;
+        border-radius: .7rem;
+        background: #111827;
+        color: #fff;
+        font-size: .875rem;
+        font-weight: 700;
+    }
+
+    .year-status-card__action-button:hover,
+    .year-status-card__action-button:focus {
+        background: #1f2937;
+        color: #fff;
+    }
+
+    @media (max-width: 767.98px) {
+        .year-status-card {
+            padding: 1.25rem;
+        }
+
+        .year-status-card__top {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .year-status-card__content {
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        .year-status-card__action {
+            text-align: left;
+        }
+
+        .year-status-card__action form,
+        .year-status-card__action-button {
+            width: 100%;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
 
-<div class="container-fluid dt-siswa-page">
+@php
+    use App\Support\TableQuery;
+
+    $tahunColumns = [
+        'updated' => ['label' => 'Perubahan', 'width' => '100px'],
+        'year' => ['label' => 'Tahun', 'locked' => true],
+        'semester' => ['label' => 'Semester', 'width' => '150px'],
+        'start' => ['label' => 'Tanggal Dimulai', 'width' => '150px'],
+        'end' => ['label' => 'Tanggal Berakhir', 'width' => '150px'],
+        'status' => ['label' => 'Status', 'width' => '150px'],
+    ];
+
+    $tahunChips = TableQuery::chips([
+        ['name' => 'q', 'label' => 'Search', 'type' => 'search'],
+    ]);
+    $hasActiveFilter = TableQuery::hasActive(['q']);
+@endphp
+
+<x-table.page>
     <x-table.breadcrumb
         :items="[
-            [
-                'label' => 'Operator',                                
-            ],
-            [
-                'label' => 'Kelola Tahun Ajaran',                
-            ],            
+            ['label' => 'Operator'],
+            ['label' => 'Kelola Tahun Ajaran'],
         ]"
     />
 
     <x-table.page-header
-        icon="bi-calendar3"
-        eyebrow="Data Akademik / Tahun Ajaran"
+        class="year-page-header"
         title="Manajemen Tahun Ajaran"
-        description="Kelola siklus akademik sekolah."
-    />
+        description="Kelola siklus operasional, transisi semester, dan arsip periode akademik sekolah."
+    >
+        <x-slot:actions>
+            <x-button.add
+                :href="route('tu.tahun.create')"
+                label="Tambah Tahun Ajaran"
+            />
+        </x-slot:actions>
+    </x-table.page-header>
 
     <x-alert.flash key="success" type="success" />
     <x-alert.flash key="error" type="danger" />
 
 
-    <!-- 🔷 STATUS SISTEM -->
-    <div class="card shadow-sm border-0 rounded-0 mb-4">
-        <div class="card-header bg-light border-0 p-4">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div>
-                    <h5 class="fw-semibold mb-1">Tahun Ajaran</h5>                    
-                </div>
-                <x-button.add
-                    :href="route('tu.tahun.create')"
-                    label="Tambah Tahun Ajaran"
-                />
-            </div>            
+    <section class="year-status-card mb-4" aria-label="Status tahun ajaran">
+        <div class="year-status-card__top">
+            <div class="year-status-card__state">
+                @if($tahunAktif)
+                    <span class="year-status-pill year-status-pill--active">
+                        <span class="year-status-pill__dot"></span>
+                        Aktif Berjalan
+                    </span>
+                    
+                    <span class="text-muted">Periode Operasional Saat Ini</span>
+                @else
+                    <span class="year-status-pill year-status-pill--inactive">
+                        <span class="year-status-pill__dot"></span>
+                        Belum Aktif
+                    </span>
+                    <span class="year-status-card__separator">•</span>
+                    <span class="text-muted">Tidak ada periode operasional saat ini</span>
+                @endif
+            </div>
+            @if($tahunAktif)
+                <span class="year-status-card__period">
+                    <i class="bi bi-calendar3"></i>
+                    {{ $tahunAktif->tahun }}  Semester {{ $tahunAktif->semester }}
+                </span>
+            @endif
         </div>
 
-        <div class="card-body p-4">
-            @if($tahunAktif)
-                @php
-                    $statusBadgeClass = match($tahunAktif->status) {
-                        'aktif' => 'bg-success',
-                        'draft' => 'bg-dark',
-                        'selesai' => 'bg-secondary',
-                        default => 'bg-light text-dark',
-                    };
-
-                    $statusLabel = match($tahunAktif->status) {
-                        'aktif' => 'Aktif',
-                        'draft' => 'Draft',
-                        'selesai' => 'Selesai',
-                        default => 'Tidak Aktif',
-                    };
-
-                    $statusSubtitle = match(true) {
-                        $tahunAktif->status === 'aktif' && $tahunAktif->semester === 'Ganjil' => 'Semester ganjil sedang berjalan',
-                        $tahunAktif->status === 'aktif' && $tahunAktif->semester === 'Genap' => 'Semester genap sedang berjalan',
-                        $tahunAktif->status === 'draft' => 'Belum aktif untuk operasional',
-                        $tahunAktif->status === 'selesai' => 'Tahun ajaran telah selesai',
-                        default => 'Status tidak diketahui',
-                    };
-                @endphp
-
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-                    <div class="d-flex align-items-center flex-wrap gap-2">
-                        <h3 class="fw-semibold mb-0">{{ $tahunAktif->tahun }}</h3>
-                        <span class="badge-semester {{ strtolower($tahunAktif->semester) }}">
-                            {{ $tahunAktif->semester }}
-                        </span>                        
+        <div class="year-status-card__content">
+            <div class="year-status-card__overview">
+                @if($tahunAktif)
+                    <div class="year-status-card__heading">
+                        <h2>{{ $tahunAktif->tahun }}</h2>
+                        <span class="year-status-card__period">
+                            Semester {{ $tahunAktif->semester }}
+                        </span>
                     </div>
-                    <div class="small text-muted">{{ $statusSubtitle }}</div>
-                </div>
+                    <p class="small text-muted mt-2 mb-0">          
+                        <i class="bi bi-calendar3 me-1"></i>              
+                        Mulai {{ $tahunAktif->tanggal_mulai?->format('d/m/Y') ?? 'belum tercatat' }}
+                        - Berakhir saat beralih
+                    </p>
 
-                @if($tahunAktif->status === 'aktif' && $tahunAktif->semester === 'Ganjil')
-                    <div class="mt-3 d-flex flex-column flex-md-row justify-content-end align-items-md-center gap-3">
-                        <form method="POST"
-                              action="{{ route('tu.tahun.lanjutSemester') }}">                              
-                            @csrf
-                            <button class="btn btn-secondary btn-sm btn-confirm"
-                                data-title="Lanjut ke Semester Genap"
-                                data-message="Semester Ganjil akan ditutup dan Semester Genap pada tahun ajaran yang sama akan diaktifkan.
+                @else
+                    <h2 class="year-status-card__empty-title">Belum ada tahun ajaran aktif</h2>
+                    <p class="text-muted mb-0">Tambahkan atau aktifkan periode tahun ajaran untuk memulai operasional.</p>
+                @endif
+            </div>
+
+            <div class="year-status-card__action py-3">
+                @if($tahunAktif && $tahunAktif->semester === 'Ganjil')
+                    <div class="fw-semibold">Semester ganjil sedang berjalan</div>
+                    <div class="small text-muted mb-3">Siap beralih ke semester genap?</div>
+                    <form method="POST" action="{{ route('tu.tahun.lanjutSemester') }}">
+                        @csrf
+                        <button class="btn year-status-card__action-button btn-confirm"
+                            data-title="Lanjut ke Semester Genap"
+                            data-message="Semester Ganjil akan ditutup dan Semester Genap pada tahun ajaran yang sama akan diaktifkan.
 
 Penempatan siswa yang valid pada Semester Ganjil akan diteruskan ke Semester Genap dengan kelas dan rombel yang sama. Riwayat penempatan Semester Ganjil tetap tersimpan.
 
 Jika terdapat penempatan siswa atau data kelas yang tidak valid, seluruh proses akan dibatalkan dan status semester tidak berubah.
 
 Apakah Anda yakin ingin melanjutkan?"
-                                data-confirm-text="Lanjutkan"
-                                data-button="btn-danger">
-                                <i class="bi bi-arrow-right-circle me-1"></i>
-                                Lanjut ke Semester Genap
-                            </button>
-                        </form>
-                    </div>
-                @elseif($tahunAktif->status === 'aktif' && $tahunAktif->semester === 'Genap')
-                    <div class="mt-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                        <div>
-                            <div class="fw-semibold text-success">Operasional aktif</div>
-                            <div class="small text-muted">Mode: Akhir Tahun</div>
-                        </div>
-
-                        <form method="POST"
-                              action="{{ route('tu.tahun.tutup') }}">
-                            @csrf
-                            <button class="btn btn-secondary btn-sm btn-confirm"
-                                    data-title="Penutupan Tahun Ajaran dan Kenaikan Kelas"
-                                    data-message="Semester Genap akan ditutup dan Semester Ganjil tahun ajaran berikutnya akan diaktifkan.
+                            data-confirm-text="Lanjutkan"
+                            data-button="btn-danger">
+                            Lanjut ke Semester Genap <i class="bi bi-arrow-right-circle"></i>
+                        </button>
+                    </form>
+                @elseif($tahunAktif && $tahunAktif->semester === 'Genap')
+                    <div class="fw-semibold">Semester genap sedang berjalan</div>
+                    <div class="small text-muted mb-3">Penutupan dan kenaikan kelas akhir tahun</div>
+                    <form method="POST" action="{{ route('tu.tahun.tutup') }}">
+                        @csrf
+                        <button class="btn year-status-card__action-button btn-confirm"
+                            data-title="Penutupan Tahun Ajaran dan Kenaikan Kelas"
+                            data-message="Semester Genap akan ditutup dan Semester Ganjil tahun ajaran berikutnya akan diaktifkan.
 
 Siswa yang memenuhi ketentuan akan diproses ke tingkat berikutnya dengan Angkatan dan rombel yang sesuai. Siswa kelas VI yang telah dinyatakan lulus akan ditutup sebagai LULUS dan tidak dibuatkan penempatan pada tahun ajaran berikutnya.
 
 Jika terdapat penempatan siswa atau kelas tujuan yang tidak valid, seluruh proses akan dibatalkan dan status tahun ajaran tidak berubah.
 
 Apakah Anda yakin ingin melanjutkan?"
-                                    data-confirm-text="Ya, Tutup Tahun & Naikkan Kelas"
-                                    data-button="btn-danger">
-                                <i class="bi bi-door-closed me-1"></i>
-                                Penutupan Tahun Ajaran dan Kenaikan Kelas
-                            </button>
-                        </form>
-                    </div>
-                @elseif($tahunAktif->status === 'draft')
-                    <div class="mt-3 p-3 rounded-3 bg-light text-muted small">
-                        Belum aktif untuk dipakai pada operasional sistem.
-                    </div>
-                @elseif($tahunAktif->status === 'selesai')
-                    <div class="mt-3 p-3 rounded-3 bg-secondary-subtle text-secondary-emphasis small">
-                        Arsip tahun ajaran, tidak dapat diubah pada mode operasional.
-                    </div>
+                            data-confirm-text="Ya, Tutup Tahun & Naikkan Kelas"
+                            data-button="btn-danger">
+                            Penutupan Tahun Ajaran<i class="bi bi-arrow-right-circle"></i>
+                        </button>
+                    </form>
+                @else
+                    <div class="fw-semibold mb-2">Aktifkan Tahun Ajaran</div>
+                    <p class="small text-muted">Pilih periode berstatus draft untuk mulai menggunakannya.</p>
+                    <form method="POST" action="" id="formAktifkan">
+                        @csrf
+                        <div class="d-flex gap-2">
+                            <select name="tahun_id" class="form-select" required>
+                                @foreach($tahun as $row)
+                                    @if($row->status === 'draft')
+                                        <option value="{{ $row->id }}">{{ $row->tahun }} - {{ $row->semester }}</option>
+                                    @endif
+                                @endforeach
+                            </select>
+                            <button class="btn btn-success">Aktifkan</button>
+                        </div>
+                    </form>
                 @endif
-            @else
-                <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-danger-subtle">
-                    <i class="bi bi-exclamation-triangle-fill text-danger fs-4"></i>
-                    <div>
-                        <div class="fw-semibold text-danger">Tidak ada tahun ajaran aktif</div>
-                        <div class="small text-muted">Silakan aktifkan salah satu tahun ajaran yang tersedia.</div>
-                    </div>
-                </div>
-            @endif
-        </div>
-    </div>
-
-    <!-- 🔷 AKTIVASI TAHUN -->
-    @if(!$tahunAktif || $tahunAktif->status === 'selesai')
-
-    <div class="card mb-4 border-0 rounded-0 shadow-sm">
-        <div class="card-body">
-
-            <div class="text-muted small mb-2">
-                Aktifkan Tahun Ajaran
-                <p class="small mb-0 fst-italic text-danger">
-                    *Harap tambahkan tahun ajaran terlebih dahulu untuk mengaktifkannya.
-                </p>
             </div>
-
-            <form method="POST" action="" id="formAktifkan">
-                @csrf
-
-                <div class="d-flex gap-2">
-
-                    <select name="tahun_id" class="form-select rounded border border-secondary-subtle" required>
-                        @foreach($tahun as $row)
-                            @if($row->status === 'draft')
-                                <option value="{{ $row->id }}">
-                                    {{ $row->tahun }} - {{ $row->semester }}
-                                </option>
-                            @endif
-                        @endforeach
-                    </select>
-
-                    <button class="btn btn-success">
-                        Aktifkan
-                    </button>
-
-                </div>
-            </form>
-
         </div>
-    </div>
-
-    @endif
+    </section>
 
     <!-- 🔷 TABLE -->
     {{-- TABLE --}}
@@ -195,70 +360,79 @@ Apakah Anda yakin ingin melanjutkan?"
     >
  
         <x-slot:toolbar>
-            <x-table.local-toolbar
-                search-id="searchInput"
+            <x-table.toolbar
+                table-id="dt-tahun-table"
+                :action="route('tu.tahun.index')"
+                :searchable="true"
+                search-name="q"
+                :search-value="request('q')"
                 search-label="Cari tahun ajaran"
-                search-placeholder="Cari tahun..."
+                search-placeholder="Cari tahun, semester, atau status..."
+                :columns="$tahunColumns"
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
             />
         </x-slot:toolbar>
-        <div class="table-responsive dt-siswa-table-wrap">
-            <table class="table table-hover align-middle dt-table">
-                <thead>
-                    <tr>
-                        <x-table.heading width="100px">Perubahan</x-table.heading>
-                        <x-table.heading>Tahun</x-table.heading>
-                        <x-table.heading width="150px">Semester</x-table.heading>
-                        <x-table.heading width="150px">Status</x-table.heading>
-                        
-                    </tr>
-                </thead>
-                <tbody id="tableTahun">
-                    @forelse($tahun as $row)
-                        <tr>
-                            <td>
-                                <span class="d-flex align-items-center gap-2 small text-muted">                                    
-                                    {{ $row->updated_at->format('d M Y') }}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="fw-semibold">
-                                    {{ $row->tahun }}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="badge-semester {{ strtolower($row->semester) }}">
-                                    {{ $row->semester }}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="badge-status {{ $row->status }}">
-                                    @if($row->status === 'aktif')
-                                        <i class="bi bi-circle-fill me-2"></i>
-                                    @elseif($row->status === 'draft')
-                                        <i class="bi bi-pencil-square me-2"></i>
-                                    @elseif($row->status === 'selesai')
-                                        <i class="bi bi-check-circle me-2"></i>
-                                    @endif
 
-                                    {{ ucfirst($row->status) }}
-                                </span>
-                            </td>
-                            
-                        </tr>
-                    @empty
-                        <x-table.empty
-                            :colspan="4"
-                            title="Belum ada data tahun ajaran"
-                            description="Data tahun ajaran belum tersedia."
-                        />
-                    @endforelse
-                </tbody>
-            </table>  
+        <x-table.chips :criteria="$tahunChips" />
+
+        <x-table.container
+            id="dt-tahun-table"
+            label="Daftar Tahun Ajaran"
+            caption="Seluruh Tahun Ajaran yang terdata pada sistem ini"
+            :columns="$tahunColumns"
+        >
+            <tbody id="tableTahun">
+                @forelse($tahun as $row)
+                    @php
+                        $statusIcon = match ($row->status) {
+                            'aktif' => 'bi-circle-fill',
+                            'draft' => 'bi-pencil-square',                            
+                            default => null,
+                        };
+                    @endphp
+                    <tr>
+                        <td data-dt-column="updated">                            
+                            {{ $row->updated_at->format('d M Y') }}                            
+                        </td>
+                        <td data-dt-column="year">                            
+                            {{ $row->tahun }}                            
+                        </td>
+                        <td data-dt-column="semester">
+                            {{ $row->semester }}
+                        </td>
+                        <td class="dt-cell-tabular" data-dt-column="start">{{ $row->tanggal_mulai?->format('d/m/Y') ?? '—' }}</td>
+                        <td class="dt-cell-tabular" data-dt-column="end">
+                            {{ $row->tanggal_akhir?->format('d/m/Y') ?? ($row->status === 'aktif' ? 'Berjalan' : '—') }}
+                        </td>
+                        <td data-dt-column="status">
+                            <x-table.status-badge
+                                :status="$row->status"
+                                :label="ucfirst($row->status)"
+                                :icon="$statusIcon"
+                            />
+                        </td>
+                    </tr>
+                @empty
+                    <x-table.empty
+                        :colspan="count($tahunColumns)"
+                        :filtered="$hasActiveFilter"
+                        title="Belum ada data tahun ajaran"
+                        description="Data tahun ajaran belum tersedia."
+                        no-results-title="Tidak ada tahun ajaran yang cocok"
+                        no-results-description="Ubah kata kunci pencarian, lalu coba lagi."
+                    />
+                @endforelse
+            </tbody>
+        </x-table.container>
+
+        <div class="dt-pagination-wrap">
+            <x-table.pagination :paginator="$tahun" :show-summary="true" />
         </div>
-        <x-table.pagination :paginator="$tahun" />
     </x-table.card>
 
-</div>
+</x-table.page>
 
 <script>
 const form = document.getElementById('formAktifkan');
@@ -270,35 +444,5 @@ if (form) {
         form.action = `/tu/tahun/${id}/aktifkan`;
     });
 }
-</script>
-{{-- SEARCH --}}
-<script>
-
-    const searchInput =
-        document.getElementById('searchInput');
-
-    searchInput.addEventListener('keyup', function () {
-
-        const keyword =
-            this.value.toLowerCase();
-
-        const rows =
-            document.querySelectorAll(
-                '#tableTahun tr'
-            );
-
-        rows.forEach(row => {
-
-            const text =
-                row.innerText.toLowerCase();
-
-            row.style.display =
-                text.includes(keyword)
-                ? ''
-                : 'none';
-
-        });
-    });
-
 </script>
 @endsection

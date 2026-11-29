@@ -4,7 +4,15 @@
 
 @section('content')
 
-    <div class="container-fluid">
+    <x-table.page>
+        <x-table.breadcrumb
+            :items="[
+                ['label' => 'Operator'],
+                ['label' => 'Kelola Akademik'],
+                ['label' => 'Data Siswa', 'url' => route('tu.siswa.index'),],
+                ['label' => 'Detail Siswa'],
+            ]"
+        />
 
         <div class="card shadow-sm border-0 overflow-hidden">
             <div class="card-body p-4 p-lg-5">
@@ -325,5 +333,5 @@
             </div>
         </div>
 
-    </div>
+    </x-table.page>
 @endsection

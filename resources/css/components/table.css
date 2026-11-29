@@ -3,6 +3,7 @@
 }
 
 .dt-card,
+.dt-page,
 .dt-siswa-page {
     --dt-color-primary: #2563eb;
     --dt-color-primary-hover: #1d4ed8;
@@ -290,8 +291,8 @@
 }
 
 .dt-toolbar__filter {
-    width: 5.5rem;
-    flex: 0 0 6.5rem;
+    flex: 0 0 auto;
+    min-width: 6.5rem;
 }
 
 .dt-toolbar__filter .dt-toolbar__button {
@@ -375,6 +376,12 @@
 
 .dt-filter-menu {
     min-width: 13rem;
+}
+
+.dt-filter-menu--multi {
+    width: 17.5rem;
+    max-height: 28rem;
+    overflow-y: auto;
 }
 
 .dt-column-menu fieldset {
@@ -501,6 +508,81 @@
     text-decoration: underline;
 }
 
+.dt-selection-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+
+.dt-selection-chip {
+    display: inline-flex;
+    min-height: 1.875rem;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .35rem .2rem .7rem;
+    border: 1px solid rgba(var(--bs-primary-rgb, 13, 110, 253), .28);
+    border-radius: 999px;
+    background: rgba(var(--bs-primary-rgb, 13, 110, 253), .08);
+    color: var(--dt-color-heading);
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.dt-selection-chip > button {
+    display: inline-flex;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--dt-color-muted);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.dt-selection-chip > button:hover {
+    background: rgba(var(--bs-primary-rgb, 13, 110, 253), .16);
+    color: var(--dt-color-heading);
+}
+
+.dt-selection-chips__toggle {
+    display: inline-flex;
+    min-height: 1.875rem;
+    align-items: center;
+    padding: .2rem .65rem;
+    border: 1px dashed var(--dt-color-border);
+    border-radius: 999px;
+    background: var(--dt-color-surface-subtle);
+    color: var(--dt-color-text-secondary);
+    font-size: .8125rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dt-selection-chips__toggle:hover {
+    border-color: var(--dt-color-primary);
+    color: var(--dt-color-primary);
+}
+
+.dt-selection-chips__clear {
+    padding: .2rem .35rem;
+    border: 0;
+    background: transparent;
+    color: var(--dt-color-primary);
+    font-size: .8125rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dt-selection-chips__clear:hover {
+    text-decoration: underline;
+}
+
 .dt-column-sticky {
     position: sticky;
     left: 0;
@@ -623,6 +705,7 @@
 .siswa-filter-search {
     width: 300px;
 }
+.dt-bulk-bar,
 .siswa-bulk-bar {
     display: flex;
     justify-content: space-between;
@@ -630,6 +713,7 @@
     gap: 12px;
 }
 
+.dt-bulk-actions,
 .siswa-bulk-actions {
     display: flex;
     align-items: center;
@@ -731,42 +815,199 @@
         grid-column: 1 / -1;
     }
 
+    .dt-bulk-bar,
     .siswa-bulk-bar {
         flex-direction: column;
         align-items: stretch;
     }
 
+    .dt-bulk-actions,
     .siswa-bulk-actions {
         width: 100%;
     }
 
+    .dt-bulk-actions .form-select,
+    .dt-bulk-actions .form-control,
     .siswa-bulk-actions .form-select {
         flex: 1;
         min-width: 0;
     }
 
+    .dt-bulk-actions .btn,
     .siswa-bulk-actions .btn {
         flex-shrink: 0;
     }
 
+    .dt-bulk-bar > .badge,
     .siswa-bulk-bar > .badge {
         align-self: flex-start;
     }
 
 }
 
+.dt-page,
 .dt-siswa-page {
     color: var(--dt-color-text);
 }
 
+.dt-page-header,
 .dt-siswa-page-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 1.5rem;
     margin-bottom: 1.5rem;
 }
 
+.dt-page-header__copy {
+    min-width: 0;
+    flex: 1 1 18rem;
+}
+
+.dt-page-header__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    flex: 0 0 auto;
+}
+
+.dt-page .dt-bulk-bar {
+    display: block;
+    justify-content: initial;
+    align-items: initial;
+    margin-bottom: .875rem !important;
+}
+
+.dt-bulk-bar__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .5rem;
+}
+
+.dt-bulk-action {
+    flex: 0 0 auto;
+}
+
+.dt-bulk-bar__selection {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: 0;
+}
+
+.dt-page .dt-bulk-bar__selection[hidden] {
+    display: none;
+}
+
+.dt-bulk-bar__target-label {
+    color: var(--dt-color-muted);
+    font-size: .8125rem;
+    white-space: nowrap;
+}
+
+.dt-page .dt-bulk-bar .dt-selection-chips {
+    flex: 0 1 auto;
+}
+
+.dt-page .dt-selection-chip > span:first-child {
+    display: block;
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dt-selection-review {
+    padding: .2rem .35rem;
+    border: 0;
+    background: transparent;
+    color: var(--dt-color-primary);
+    font-size: .8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.dt-selection-review:hover {
+    text-decoration: underline;
+}
+
+.dt-page .dt-selection-chips__clear {
+    margin-left: 0;
+    white-space: nowrap;
+}
+
+.dt-cell-nis {
+    white-space: nowrap;
+}
+
+.dt-page .dt-table tbody tr.dt-row--peek > * {
+    background-color: var(--dt-color-primary-soft);
+    box-shadow: inset 0 1px 0 var(--dt-color-primary-border), inset 0 -1px 0 var(--dt-color-primary-border);
+}
+
+.dt-review-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+
+.dt-review-table th:first-child,
+.dt-review-table td:first-child {
+    width: 7%;
+    text-align: center;
+}
+
+.dt-review-table th:nth-child(2),
+.dt-review-table td:nth-child(2) {
+    width: 18%;
+}
+
+.dt-review-table th:nth-child(3),
+.dt-review-table td:nth-child(3) {
+    width: 31%;
+}
+
+.dt-review-table th:nth-child(4),
+.dt-review-table td:nth-child(4),
+.dt-review-table th:nth-child(5),
+.dt-review-table td:nth-child(5) {
+    width: 16%;
+}
+
+.dt-review-table th:nth-child(6),
+.dt-review-table td:nth-child(6) {
+    width: 12%;
+}
+
+.table.dt-review-table thead th,
+.table.dt-review-table tbody td {
+    vertical-align: middle;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.dt-review-table th {
+    font-size: .75rem;
+}
+
+.dt-review-table td:nth-child(2) {
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+}
+
+.dt-review-table .badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.dt-page-eyebrow,
 .dt-siswa-eyebrow {
     display: flex;
     align-items: center;
@@ -779,6 +1020,7 @@
     text-transform: uppercase;
 }
 
+.dt-page-title,
 .dt-siswa-page-title {
     margin: 0;
     color: var(--dt-color-heading);
@@ -787,12 +1029,14 @@
     line-height: 1.25;
 }
 
+.dt-page-description,
 .dt-siswa-page-description {
     margin: .4rem 0 0;
     color: var(--dt-color-muted);
     font-size: .875rem;
 }
 
+.dt-page .dt-card-header h4,
 .dt-siswa-page .dt-card-header h4 {
     color: var(--dt-color-heading);
     font-size: 1.125rem;
@@ -866,6 +1110,7 @@
     white-space: nowrap;
 }
 
+.dt-table-wrap,
 .dt-siswa-table-wrap {
     width: 100%;
     max-width: 100%;
@@ -878,9 +1123,10 @@
     scrollbar-width: thin;
 }
 
+.dt-card .dt-table--fixed,
 .dt-siswa-page .dt-card .dt-siswa-table {
     width: 100%;
-    min-width: 48rem;
+    min-width: var(--dt-table-min-width, 48rem);
     table-layout: fixed;
 }
 
@@ -912,6 +1158,7 @@
     width: 16%;
 }
 
+.dt-card .dt-table tbody th[scope="row"],
 .dt-siswa-page .dt-siswa-table tbody th[scope="row"] {
     padding: var(--dt-cell-padding-y) var(--dt-cell-padding-x);
     border-bottom: 1px solid var(--dt-color-border);
@@ -922,12 +1169,14 @@
     vertical-align: middle;
 }
 
+.dt-cell-number,
 .dt-siswa-row-number {
     color: var(--dt-color-muted) !important;
     font-variant-numeric: tabular-nums;
     text-align: center;
 }
 
+.dt-identity,
 .dt-siswa-identity {
     display: flex;
     min-width: 0;
@@ -935,6 +1184,7 @@
     gap: .75rem;
 }
 
+.dt-avatar,
 .dt-siswa-avatar {
     display: grid;
     width: 2.5rem;
@@ -948,17 +1198,21 @@
     font-size: 1.125rem;
 }
 
+.dt-identity__copy,
 .dt-siswa-identity-copy {
     display: block;
     min-width: 0;
 }
 
+.dt-identity__name,
+.dt-identity__meta,
 .dt-siswa-name,
 .dt-siswa-meta {
     display: block;
     overflow-wrap: anywhere;
 }
 
+.dt-identity__name,
 .dt-siswa-name {
     color: var(--dt-color-text);
     font-size: .875rem;
@@ -966,6 +1220,7 @@
     line-height: 1.4;
 }
 
+.dt-identity__meta,
 .dt-siswa-meta {
     margin-top: .15rem;
     color: var(--dt-color-muted);
@@ -973,21 +1228,20 @@
     font-weight: 400;
 }
 
-.dt-siswa-identifier {
-    color: var(--dt-color-text-secondary) !important;
-    font-variant-numeric: tabular-nums;
-}
-
-.dt-siswa-class {
-    color: var(--dt-color-text) !important;
-    font-weight: 500;
-}
-
+.dt-cell-tabular,
+.dt-siswa-identifier,
 .dt-siswa-year {
     color: var(--dt-color-text-secondary) !important;
     font-variant-numeric: tabular-nums;
 }
 
+.dt-cell-emphasis,
+.dt-siswa-class {
+    color: var(--dt-color-text) !important;
+    font-weight: 500;
+}
+
+.dt-card .badge-status.dt-status-badge,
 .dt-siswa-page .badge-status.dt-siswa-status {
     gap: .4rem;
     padding: .45rem .65rem;
@@ -995,20 +1249,24 @@
     font-weight: 600;
 }
 
+.dt-card .badge-status.aktif.dt-status-badge,
 .dt-siswa-page .badge-status.aktif.dt-siswa-status {
     background: var(--dt-color-status-active-bg);
     color: var(--dt-color-status-active-text);
 }
 
+.dt-card .badge-status.nonaktif.dt-status-badge,
 .dt-siswa-page .badge-status.nonaktif.dt-siswa-status {
     background: var(--dt-color-status-inactive-bg);
     color: var(--dt-color-status-inactive-text);
 }
 
+.dt-card .badge-status.dt-status-badge i,
 .dt-siswa-page .badge-status.dt-siswa-status i {
     font-size: .45rem;
 }
 
+.dt-btn-detail,
 .dt-siswa-detail {
     display: inline-flex;
     min-height: 2.125rem;
@@ -1022,14 +1280,17 @@
     white-space: nowrap;
 }
 
+.dt-table [data-dt-column="action"],
 .dt-siswa-table [data-dt-column="action"] {
     white-space: nowrap;
 }
 
+.dt-scroll-hint,
 .dt-siswa-scroll-hint {
     display: none;
 }
 
+.dt-pagination-wrap,
 .dt-siswa-pagination {
     padding-top: .25rem;
 }
@@ -1114,6 +1375,7 @@
 }
 
 @media (max-width: 991.98px) {
+    .dt-scroll-hint,
     .dt-siswa-scroll-hint {
         display: block;
         margin: 0 0 .625rem;
@@ -1123,24 +1385,35 @@
 }
 
 @media (max-width: 575.98px) {
+    .dt-page-header,
     .dt-siswa-page-header {
         margin-bottom: 1.125rem;
+        gap: 1rem;
     }
 
+    .dt-page-title,
     .dt-siswa-page-title {
         font-size: 1.375rem;
     }
 
+    .dt-page .dt-card .dt-card-header,
     .dt-siswa-page .dt-card .dt-card-header {
         padding: 1rem !important;
     }
 
+    .dt-page .dt-card-header h4,
     .dt-siswa-page .dt-card-header h4 {
         font-size: 1.0625rem;
     }
 
+    .dt-page .dt-card .dt-card-body,
     .dt-siswa-page .dt-card .dt-card-body {
         padding: .75rem 1rem 1rem;
+    }
+
+    .dt-page .dt-bulk-action {
+        flex: 0 0 auto;
+        min-width: 0;
     }
 
     .dt-siswa-toolbar {

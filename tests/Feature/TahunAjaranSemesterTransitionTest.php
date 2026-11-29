@@ -3,12 +3,17 @@
 namespace Tests\Feature;
 
 use App\Models\Angkatan;
+use App\Models\DataKepegawaian;
+use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\KelasGrup;
 use App\Models\KelasMaster;
+use App\Models\MataPelajaran;
+use App\Models\PengampuMapel;
 use App\Models\PenempatanSiswa;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
+use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +30,35 @@ class TahunAjaranSemesterTransitionTest extends TestCase
         $this->withoutMiddleware();
     }
 
+    public function test_year_index_shows_active_period_and_live_operational_counts(): void
+    {
+        $fixture = $this->makeTransitionFixture(studentCount: 2);
+        $fixture['ganjil']->update(['tanggal_mulai' => '2026-07-01']);
+        $employee = DataKepegawaian::create(['nama' => 'Year index teacher']);
+        $guru = Guru::create(['data_kepegawaian_id' => $employee->id]);
+        $mapel = MataPelajaran::create(['nama_mapel' => 'Matematika']);
+
+        PengampuMapel::create([
+            'guru_id' => $guru->id,
+            'kelas_id' => $fixture['kelas']->id,
+            'mata_pelajaran_id' => $mapel->id,
+            'tahun_ajaran_id' => $fixture['ganjil']->id,
+        ]);
+
+        $this->actingAs(User::factory()->create(['role' => 'superadmin']))
+            ->get(route('tu.tahun.index'))
+            ->assertOk()
+            ->assertSee('Aktif Berjalan')
+            ->assertSee($fixture['ganjil']->tahun)
+            ->assertSee('Mulai 01/07/2026')
+            ->assertSee('<strong>1</strong>', false)
+            ->assertSee('<strong>2</strong>', false)
+            ->assertSee('Rombel Aktif')
+            ->assertSee('Siswa Terdaftar')
+            ->assertSee('Guru Pengampu')
+            ->assertSee('Lanjut ke Semester Genap');
+    }
+
     public function test_ganjil_placement_is_copied_to_genap_without_closing_source(): void
     {
         $fixture = $this->makeTransitionFixture();
@@ -36,6 +70,8 @@ class TahunAjaranSemesterTransitionTest extends TestCase
 
         $this->assertSame('selesai', $fixture['ganjil']->fresh()->status);
         $this->assertSame('aktif', $fixture['genap']->fresh()->status);
+        $this->assertSame(now()->toDateString(), $fixture['ganjil']->fresh()->tanggal_akhir->toDateString());
+        $this->assertSame(now()->toDateString(), $fixture['genap']->fresh()->tanggal_mulai->toDateString());
         $this->assertNull($fixture['placement']->fresh()->tanggal_keluar);
 
         $this->assertDatabaseHas('penempatan_siswa', [
@@ -45,6 +81,46 @@ class TahunAjaranSemesterTransitionTest extends TestCase
             'tanggal_masuk' => now()->toDateString(),
             'tanggal_keluar' => null,
         ]);
+    }
+
+    public function test_initial_activation_records_start_date_automatically(): void
+    {
+        $period = TahunAjaran::create([
+            'tahun' => '2099/2100',
+            'semester' => 'Ganjil',
+            'status' => 'draft',
+        ]);
+
+        $this->from('/tu/tahun')
+            ->post('/tu/tahun/' . $period->id . '/aktifkan')
+            ->assertRedirect('/tu/tahun')
+            ->assertSessionHas('success');
+
+        $period->refresh();
+        $this->assertSame('aktif', $period->status);
+        $this->assertSame(now()->toDateString(), $period->tanggal_mulai->toDateString());
+        $this->assertNull($period->tanggal_akhir);
+    }
+
+    public function test_admin_semester_activation_closes_source_and_starts_target_dates(): void
+    {
+        $ganjil = TahunAjaran::create([
+            'tahun' => '2099/2100',
+            'semester' => 'Ganjil',
+            'status' => 'selesai',
+        ]);
+        $genap = TahunAjaran::create([
+            'tahun' => '2099/2100',
+            'semester' => 'Genap',
+            'status' => 'draft',
+        ]);
+
+        $this->patch('/admin/tahun-ajaran/' . $genap->id . '/activate')
+            ->assertRedirect('/admin/tahun-ajaran')
+            ->assertSessionHas('success');
+
+        $this->assertSame(now()->toDateString(), $ganjil->fresh()->tanggal_akhir->toDateString());
+        $this->assertSame(now()->toDateString(), $genap->fresh()->tanggal_mulai->toDateString());
     }
 
     public function test_repeating_transition_does_not_create_a_second_genap_placement(): void
@@ -77,6 +153,11 @@ class TahunAjaranSemesterTransitionTest extends TestCase
 
         $this->assertSame('selesai', $fixture['ganjil']->fresh()->status);
         $this->assertSame('aktif', $fixture['genap']->fresh()->status);
+        $this->assertNotNull($fixture['ganjil']->fresh()->tanggal_akhir);
+        $this->assertSame(
+            $fixture['ganjil']->fresh()->tanggal_akhir->toDateString(),
+            $fixture['genap']->fresh()->tanggal_mulai->toDateString()
+        );
         $this->assertDatabaseHas('penempatan_siswa', [
             'siswa_id' => $fixture['siswa']->id,
             'kelas_id' => $fixture['kelas']->id,
@@ -158,6 +239,8 @@ class TahunAjaranSemesterTransitionTest extends TestCase
 
         $this->assertSame('aktif', $fixture['ganjil']->fresh()->status);
         $this->assertSame('draft', $fixture['genap']->fresh()->status);
+        $this->assertNull($fixture['ganjil']->fresh()->tanggal_akhir);
+        $this->assertNull($fixture['genap']->fresh()->tanggal_mulai);
         $this->assertSame(
             0,
             PenempatanSiswa::where('tahun_ajaran_id', $fixture['genap']->id)->count()

@@ -4,7 +4,14 @@
 
 @section('content')
 
-<div class="container-fluid py-4">
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'Operator'],
+            ['label' => 'Kelola Tahun Ajaran', 'url' => route('tu.tahun.index'), ], 
+            ['label' => 'Tambah Tahun Ajaran'],
+        ]"
+    />
 
     <div class="card shadow-sm border-0">
         <div class="card-body">
@@ -80,7 +87,7 @@
         </div>
     </div>
 
-</div>
+</x-table.page>
 
 @endsection
 

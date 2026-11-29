@@ -93,10 +93,19 @@ class Kelas extends Model
     }
     public function getNamaKelasLabelAttribute()
     {
-        return preg_replace(
-            '/^(I|II|III|IV|V|VI)([A-Z])$/',
-            '$1-$2',
-            $this->nama_kelas
-        );
+        $name = (string) $this->nama_kelas;
+        if (preg_match('/^(VI|IV|III|II|V|I)([A-Z])$/', $name, $matches)) {
+            return $matches[1] . '-' . $matches[2];
+        }
+
+        $tingkat = $this->kelasGrup?->kelasMaster?->tingkat;
+        if ($tingkat && str_starts_with($name, $tingkat)) {
+            $suffix = substr($name, strlen($tingkat));
+            if (preg_match('/^[A-Z]+$/', $suffix)) {
+                return $tingkat . '-' . $suffix;
+            }
+        }
+
+        return $name;
     }
 }
