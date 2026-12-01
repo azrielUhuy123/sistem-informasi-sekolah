@@ -81,8 +81,13 @@ class FeatureAccessTest extends TestCase
             'password' => 'test-password',
         ]);
 
-        $response->assertRedirect(route('tu.pegawai-changes.index'));
-        $this->get(route('tu.pegawai-changes.index'))->assertOk();
+        $response->assertRedirect(route('tu.datakepegawaian.index'));
+        $this->get(route('tu.datakepegawaian.index'))->assertOk();
+        $this->get(route('tu.pegawai-changes.index'))
+            ->assertOk()
+            ->assertSee('Verifikasi Perubahan Data');
+        $this->get(route('tu.pegawai.employees', ['tab' => 'changes']))
+            ->assertRedirect(route('tu.pegawai-changes.index'));
     }
 
     public function test_guru_without_academic_assignment_lands_on_own_employee_workflow(): void

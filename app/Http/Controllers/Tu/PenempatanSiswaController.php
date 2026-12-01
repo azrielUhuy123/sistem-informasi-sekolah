@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\PenempatanSiswa;
 use App\Models\Siswa;
 use App\Models\Kelas;
+use App\Models\KeputusanKenaikan;
+use App\Models\PindahanPendaftar;
+use App\Models\PpdbPendaftar;
 use App\Models\TahunAjaran;
 use App\Helpers\TingkatKelasHelper;
 use Illuminate\Http\Request;
@@ -27,13 +30,28 @@ class PenempatanSiswaController extends Controller
                 ->with('error', 'Silakan aktifkan tahun ajaran terlebih dahulu');
         }
 
-        // Ambil siswa yang BELUM punya penempatan aktif
-        $siswa = Siswa::whereDoesntHave('penempatan', function ($q) use ($tahunAktif) {
+        $siswaBelumDitempatkan = Siswa::with('ppdb')
+            ->whereDoesntHave('penempatan', function ($q) use ($tahunAktif) {
             $q->where('tahun_ajaran_id', $tahunAktif->id)
             ->whereNull('tanggal_keluar');
-        })->orderBy('nama')->get();
+            })
+            ->orderBy('nama')
+            ->get();
 
-        $kelas = Kelas::orderBy('nama_kelas')->get();
+        $eligibility = $this->assignmentEligibilityFor($siswaBelumDitempatkan, $tahunAktif);
+        $siswa = $siswaBelumDitempatkan
+            ->filter(fn (Siswa $student) => isset($eligibility[$student->id]))
+            ->values()
+            ->map(function (Siswa $student) use ($eligibility) {
+                $student->setAttribute('assignment_grade', $eligibility[$student->id]['grade']);
+                $student->setAttribute('assignment_context', $eligibility[$student->id]['context']);
+
+                return $student;
+            });
+
+        $kelas = $this->kelasTersediaUntukTahun($tahunAktif)
+            ->orderBy('nama_kelas')
+            ->get();
 
         return view('tu.penempatan-siswa.create', compact(
             'siswa',
@@ -62,41 +80,176 @@ class PenempatanSiswaController extends Controller
             abort(403, 'Assign hanya boleh saat tahun aktif.');
         }
 
-        $siswa = Siswa::findOrFail($request->siswa_id);
-        $kelas = Kelas::with('kelasGrup')->findOrFail($request->kelas_id);
+        $kelasId = (int) $request->kelas_id;
+        DB::transaction(function () use ($request, $tahunAktif, $kelasId) {
+            $siswa = Siswa::whereKey($request->siswa_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $kelas = $this->kelasTersediaUntukTahun($tahunAktif)
+                ->whereKey($kelasId)
+                ->first();
 
-        if (!$this->kelasSesuaiAngkatan($siswa, $kelas)) {
-            return back()->withErrors([
-                'kelas_id' => 'Angkatan kelas tidak sesuai dengan angkatan siswa.'
-            ]);
-        }
+            if (!$kelas) {
+                throw ValidationException::withMessages([
+                    'kelas_id' => 'Pilih rombel yang digunakan pada Tahun Ajaran aktif.',
+                ]);
+            }
+            $eligibility = $this->assignmentEligibilityFor(collect([$siswa]), $tahunAktif)[$siswa->id] ?? null;
 
-        $exists = PenempatanSiswa::where('siswa_id', $request->siswa_id)
-            ->where('tahun_ajaran_id', $tahunAktif->id)
-            ->whereNull('tanggal_keluar')
-            ->exists();
-                
-        if ($exists) {
-            return back()->withErrors([
-                'siswa_id' => 'Siswa sudah punya penempatan aktif di tahun ini'
-            ]);
-        }
+            if (!$eligibility) {
+                throw ValidationException::withMessages([
+                    'siswa_id' => 'Siswa belum memenuhi syarat untuk ditempatkan melalui Assign Siswa.',
+                ]);
+            }
 
-        DB::transaction(function () use ($request, $tahunAktif) {
+            if ($kelas->kelasGrup?->kelasMaster?->tingkat !== $eligibility['grade']) {
+                throw ValidationException::withMessages([
+                    'kelas_id' => "Siswa hanya dapat ditempatkan pada tingkat {$eligibility['grade']} berdasarkan statusnya.",
+                ]);
+            }
 
-            // Buat penempatan baru
+            $exists = PenempatanSiswa::where('siswa_id', $siswa->id)
+                ->where('tahun_ajaran_id', $tahunAktif->id)
+                ->whereNull('tanggal_keluar')
+                ->lockForUpdate()
+                ->exists();
+
+            if ($exists) {
+                throw ValidationException::withMessages([
+                    'siswa_id' => 'Siswa sudah memiliki penempatan aktif di tahun ini.',
+                ]);
+            }
+
             PenempatanSiswa::create([
-                'siswa_id'        => $request->siswa_id,
-                'kelas_id'        => $request->kelas_id,
+                'siswa_id'        => $siswa->id,
+                'kelas_id'        => $kelas->id,
                 'tahun_ajaran_id' => $tahunAktif->id,
                 'tanggal_masuk'   => now(),
             ]);
         });
 
         return redirect()
-            ->route('tu.kelas.rombel.show', $request->kelas_id)
+            ->route('tu.kelas.rombel.show', $kelasId)
             ->with('success', 'Siswa berhasil ditempatkan ke rombel');
     }
+
+    private function assignmentEligibilityFor($students, TahunAjaran $tahunAktif): array
+    {
+        $studentIds = $students->pluck('id');
+        if ($studentIds->isEmpty()) {
+            return [];
+        }
+
+        $tahunSebelumnya = $this->tahunSebelumnya($tahunAktif);
+        $penempatanSebelumnya = $tahunSebelumnya
+            ? PenempatanSiswa::with(['kelas.kelasGrup.kelasMaster'])
+                ->whereIn('siswa_id', $studentIds)
+                ->where('tahun_ajaran_id', $tahunSebelumnya->id)
+                ->get()
+                ->keyBy('siswa_id')
+            : collect();
+        $keputusanSebelumnya = $tahunSebelumnya
+            ? KeputusanKenaikan::whereIn('siswa_id', $studentIds)
+                ->where('tahun_ajaran_id', $tahunSebelumnya->id)
+                ->get()
+                ->keyBy('siswa_id')
+            : collect();
+        $pindahan = PindahanPendaftar::whereIn('siswa_id', $studentIds)
+            ->where('status', 'diterima')
+            ->where('status_daftar_ulang', 'sudah')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('siswa_id')
+            ->keyBy('siswa_id');
+        $eligible = [];
+
+        foreach ($students as $student) {
+            $sourcePlacement = $penempatanSebelumnya->get($student->id);
+            $decision = $keputusanSebelumnya->get($student->id);
+            $grade = $sourcePlacement?->kelas?->kelasGrup?->kelasMaster?->tingkat;
+
+            if (
+                $sourcePlacement &&
+                $grade &&
+                !($decision?->status === 'naik' && $decision?->approval_status === 'approved')
+            ) {
+                $isApprovedRepeater = $decision?->status === 'tinggal'
+                    && $decision?->approval_status === 'approved';
+                $eligible[$student->id] = [
+                    'grade' => $grade,
+                    'context' => $isApprovedRepeater
+                        ? "Tinggal kelas {$grade} — TA {$tahunSebelumnya->tahun}"
+                        : "Belum diputuskan — tingkat {$grade} — TA {$tahunSebelumnya->tahun}",
+                ];
+                continue;
+            }
+
+            $moveIn = $pindahan->get($student->id);
+            if ($moveIn) {
+                $eligible[$student->id] = [
+                    'grade' => $moveIn->tingkat_tujuan,
+                    'context' => "Siswa pindahan — tingkat {$moveIn->tingkat_tujuan}",
+                ];
+                continue;
+            }
+
+            if (
+                $student->ppdb &&
+                $student->ppdb->status === 'diterima' &&
+                $student->ppdb->status_daftar_ulang === 'sudah'
+            ) {
+                $eligible[$student->id] = [
+                    'grade' => 'I',
+                    'context' => 'Siswa baru PPDB — tingkat I',
+                ];
+            }
+        }
+
+        return $eligible;
+    }
+
+    private function tahunSebelumnya(TahunAjaran $tahunAktif): ?TahunAjaran
+    {
+        if (!preg_match('/^(\d{4})\/(\d{4})$/', $tahunAktif->tahun, $matches)) {
+            return null;
+        }
+
+        $tahunSumber = ((int) $matches[1] - 1) . '/' . ((int) $matches[2] - 1);
+
+        return TahunAjaran::where('tahun', $tahunSumber)
+            ->where('semester', 'Genap')
+            ->where('status', 'selesai')
+            ->first();
+    }
+
+    private function kelasTersediaUntukTahun(TahunAjaran $tahunAktif)
+    {
+        $tahunAngkatan = preg_match('/^(\d{4})\/\d{4}$/', $tahunAktif->tahun, $matches)
+            ? (int) $matches[1]
+            : null;
+
+        return Kelas::with(['kelasGrup.angkatan', 'kelasGrup.kelasMaster'])
+            ->whereHas('kelasGrup.angkatan')
+            ->whereHas('kelasGrup.kelasMaster')
+            ->where(function ($query) use ($tahunAktif, $tahunAngkatan) {
+                $query->whereHas('kelasGrup', function ($query) use ($tahunAktif) {
+                    $query->whereHas('kelas', function ($query) use ($tahunAktif) {
+                        $query->whereHas('penempatan', function ($query) use ($tahunAktif) {
+                            $query->where('tahun_ajaran_id', $tahunAktif->id)
+                                ->whereNull('tanggal_keluar');
+                        });
+                    });
+                });
+
+                if ($tahunAngkatan !== null) {
+                    $query->orWhereHas('kelasGrup', function ($query) use ($tahunAngkatan) {
+                        $query->whereHas('angkatan', fn ($query) => $query->where('tahun', $tahunAngkatan))
+                            ->whereHas('kelasMaster', fn ($query) => $query->where('tingkat', 'I'));
+                    });
+                }
+            });
+    }
+
     public function naikKelas(Request $request)
     {
         $request->validate([

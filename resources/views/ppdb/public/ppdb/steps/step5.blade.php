@@ -1,28 +1,124 @@
-<div id="step5" class="wizard-step d-none">
-    <h4 class="mb-4">Kontak</h4>
+<div id="step4" class="wizard-step d-none">
+    <h4 class="mb-4">Data Ibu Kandung</h4>
 
-    <div class="row g-3">        
-
-        <div class="col-12">
-            <label for="nomor_hp" class="form-label">Nomor HP/WhatsApp <span class="text-danger">*</span></label>
-            <input id="nomor_hp" name="nomor_hp" type="text" class="form-control" maxlength="13" inputmode="numeric" autocomplete="tel-national" placeholder="Contoh: 081234567890">
-            <small class="text-muted">Nomor utama yang dapat dihubungi.</small>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="nama_ibu" class="form-label">Nama Ibu Kandung <span class="text-danger">*</span></label>
+            <input id="nama_ibu" name="nama_ibu" type="text" class="form-control" maxlength="100" autocomplete="name" required>
             <div class="invalid-feedback"></div>
         </div>
 
-    </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                ['nama_ibu', 'tempat_lahir_ibu'].forEach((fieldName) => {
+                    const field = document.getElementById(fieldName);
+                    field?.addEventListener('blur', function () {
+                        this.value = this.value.trim().replace(/\s+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+                    });
+                });
 
-    <div class="row g-3 mt-1">
+                ['nik_ibu', 'tahun_lahir_ibu'].forEach((fieldName) => {
+                    const field = document.getElementById(fieldName);
+                    field?.addEventListener('input', function () {
+                        this.value = this.value.replace(/\D/g, '').slice(0, fieldName === 'nik_ibu' ? 16 : 4);
+                    });
+                });
+            });
+        </script>
+
         <div class="col-md-6">
-            <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
-            <input id="email" name="email" type="email" class="form-control" maxlength="255" autocomplete="email" placeholder="contoh@email.com">
-            <small class="text-muted">Email digunakan untuk menerima informasi dan status pendaftaran.</small>
+            <label for="nik_ibu" class="form-label">NIK Ibu</label>
+            <input id="nik_ibu" name="nik_ibu" type="text" inputmode="numeric" maxlength="16" class="form-control" placeholder="16 digit NIK (opsional)">
             <div class="invalid-feedback"></div>
         </div>
 
         <div class="col-md-6">
-            <label for="email_confirmation" class="form-label">Konfirmasi Email <span class="text-danger">*</span></label>
-            <input id="email_confirmation" name="email_confirmation" type="email" class="form-control" maxlength="255" autocomplete="email" placeholder="Masukkan kembali email">
+            <label for="tahun_lahir_ibu" class="form-label">Tahun Lahir <span class="text-danger">*</span></label>
+            <input id="tahun_lahir_ibu" name="tahun_lahir_ibu" type="number" min="1900" max="{{ date('Y') }}" class="form-control" placeholder="Contoh: 1987" required>
+            <div class="invalid-feedback"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label for="tempat_lahir_ibu" class="form-label">Tempat Lahir Ibu <span class="text-danger">*</span></label>
+            <input id="tempat_lahir_ibu" name="tempat_lahir_ibu" type="text" class="form-control" maxlength="100" autocomplete="address-level2" required>
+            <div class="invalid-feedback"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label for="tanggal_lahir_ibu" class="form-label">Tanggal Lahir Ibu <span class="text-danger">*</span></label>
+            <input id="tanggal_lahir_ibu" name="tanggal_lahir_ibu" type="date" class="form-control" autocomplete="bday" required>
+            <div class="invalid-feedback"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label for="agama_ibu" class="form-label">Agama <span class="text-danger">*</span></label>
+            <select id="agama_ibu" name="agama_ibu" class="form-select" required>
+                <option value="">Pilih Agama</option>
+                <option value="Islam">Islam</option>
+                <option value="Kristen Protestan">Kristen Protestan</option>
+                <option value="Kristen Katolik">Kristen Katolik</option>
+                <option value="Hindu">Hindu</option>
+                <option value="Buddha">Buddha</option>
+                <option value="Konghucu">Konghucu</option>
+            </select>
+            <div class="invalid-feedback"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label for="pendidikan_ibu" class="form-label">Pendidikan <span class="text-danger">*</span></label>
+            <select id="pendidikan_ibu" name="pendidikan_ibu" class="form-select" required>
+                <option value="">Pilih Pendidikan Terakhir</option>
+                <option>Tidak/Belum Sekolah</option>
+                <option>SD</option>
+                <option>SMP</option>
+                <option>SMA/SMK</option>
+                <option>Diploma I</option>
+                <option>Diploma II</option>
+                <option>Diploma III</option>
+                <option>Diploma IV</option>
+                <option>Sarjana (S1)</option>
+                <option>Magister (S2)</option>
+                <option>Doktor (S3)</option>
+            </select>
+            <div class="invalid-feedback"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label for="pekerjaan_ibu" class="form-label">Pekerjaan @if(!empty($pindahanForm))<span class="text-danger">*</span>@endif</label>
+            <select id="pekerjaan_ibu" name="pekerjaan_ibu" class="form-select" {{ !empty($pindahanForm) ? 'required' : '' }}>
+                <option value="">{{ !empty($pindahanForm) ? 'Pilih Pekerjaan' : 'Pilih Pekerjaan (opsional)' }}</option>
+                <option>Tidak/Belum Bekerja</option>
+                <option>Mengurus Rumah Tangga (IRT)</option>
+                <option>Petani</option>
+                <option>Nelayan</option>
+                <option>Buruh</option>
+                <option>Pedagang</option>
+                <option>Wiraswasta</option>
+                <option>Pegawai Swasta</option>
+                <option>Pegawai BUMN</option>
+                <option>PNS</option>
+                <option>TNI</option>
+                <option>POLRI</option>
+                <option>Guru</option>
+                <option>Dosen</option>
+                <option>Tenaga Kesehatan</option>
+                <option>Pengemudi/Ojek Online</option>
+                <option>Pensiunan</option>
+                <option>Lainnya</option>
+            </select>
+            <div class="invalid-feedback"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label for="penghasilan_ibu" class="form-label">Penghasilan Ibu</label>
+            <select id="penghasilan_ibu" name="penghasilan_ibu" class="form-select">
+                <option value="">Pilih Rentang Penghasilan (opsional)</option>
+                <option value="<500.000">&lt; Rp500.000</option>
+                <option value="500.000-999.999">Rp500.000 - Rp999.999</option>
+                <option value="1.000.000-1.999.999">Rp1.000.000 - Rp1.999.999</option>
+                <option value="2.000.000-4.999.999">Rp2.000.000 - Rp4.999.999</option>
+                <option value=">5.000.000">&gt;Rp5.000.000</option>
+            </select>
             <div class="invalid-feedback"></div>
         </div>
     </div>
@@ -30,189 +126,11 @@
     <hr class="my-4">
 
     <div class="d-flex justify-content-between align-items-center mt-4">
-        <button type="button" class="btn btn-outline-secondary rounded-3 btn-sm" onclick="showStep(4)">
-            <i class="bi bi-arrow-left me-1"></i>
-            Sebelumnya
+        <button type="button" class="btn btn-outline-secondary rounded-3 btn-sm" onclick="showStep(3)">
+            <i class="bi bi-arrow-left me-1"></i> Sebelumnya
         </button>
-
-        <button type="button" class="btn btn-primary btn-sm" onclick="showStep(6)">
+        <button type="button" class="btn btn-primary btn-sm" onclick="showStep(5)">
             Selanjutnya <i class="bi bi-arrow-right ms-1"></i>
         </button>
     </div>
 </div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-
-        const nomorHp = document.getElementById('nomor_hp');
-        const email = document.getElementById('email');
-        const emailConfirmation = document.getElementById('email_confirmation');
-
-        const getWrapper = (input) => {
-            return input.closest('.col-12, .col-md-6');
-        };
-
-        const setInvalid = (input, message) => {
-            if (!input) return;
-
-            input.classList.add('is-invalid');
-
-            const wrapper = getWrapper(input);
-            const feedback = wrapper
-                ? wrapper.querySelector('.invalid-feedback')
-                : null;
-
-            if (feedback) {
-                feedback.textContent = message;
-            }
-        };
-
-        const clearInvalid = (input) => {
-            if (!input) return;
-
-            input.classList.remove('is-invalid');
-
-            const wrapper = getWrapper(input);
-            const feedback = wrapper
-                ? wrapper.querySelector('.invalid-feedback')
-                : null;
-
-            if (feedback) {
-                feedback.textContent = '';
-            }
-        };
-
-        const sanitizePhone = (value) => {
-            return value.replace(/\D/g, '').slice(0, 13);
-        };
-
-        const validateNomorHp = () => {
-            clearInvalid(nomorHp);
-
-            const value = nomorHp.value.trim();
-
-            if (!value) {
-                setInvalid(
-                    nomorHp,
-                    'Nomor HP/WhatsApp wajib diisi.'
-                );
-                return false;
-            }
-
-            if (!/^08\d{8,11}$/.test(value)) {
-                setInvalid(
-                    nomorHp,
-                    'Nomor HP/WhatsApp harus diawali 08 dan terdiri dari 10–13 digit.'
-                );
-                return false;
-            }
-
-            return true;
-        };
-
-        const validateEmail = () => {
-            clearInvalid(email);
-
-            const value = email.value.trim();
-
-            // Email bersifat opsional
-            if (!value) {
-                setInvalid(
-                    email,
-                    'Email wajib diisi.'
-                );
-                return false;
-            }
-
-            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-            if (!emailPattern.test(value)) {
-                setInvalid(
-                    email,
-                    'Format email tidak valid.'
-                );
-                return false;
-            }
-
-            return true;
-        };
-
-        const validateEmailConfirmation = () => {
-            clearInvalid(emailConfirmation);
-
-            const emailValue = email.value.trim();
-            const confirmationValue = emailConfirmation.value.trim();
-
-            if (!confirmationValue) {
-                setInvalid(
-                    emailConfirmation,
-                    'Konfirmasi email wajib diisi.'
-                );
-                return false;
-            }
-
-            if (emailValue !== confirmationValue) {
-                setInvalid(
-                    emailConfirmation,
-                    'Konfirmasi email tidak sama dengan email.'
-                );
-                return false;
-            }
-
-            return true;
-        };
-
-        // Nomor HP
-        nomorHp?.addEventListener('input', function () {
-            const sanitized = sanitizePhone(this.value);
-
-            if (this.value !== sanitized) {
-                this.value = sanitized;
-            }
-
-            if (this.classList.contains('is-invalid')) {
-                validateNomorHp();
-            }
-        });
-
-        nomorHp?.addEventListener('blur', function () {
-            this.value = sanitizePhone(this.value);
-            validateNomorHp();
-        });
-
-        // Email
-        email?.addEventListener('blur', function () {
-            this.value = this.value.trim();
-            validateEmail();
-
-            // Jika konfirmasi sudah diisi,
-            // cek kembali kecocokannya.
-            if (emailConfirmation.value.trim()) {
-                validateEmailConfirmation();
-            }
-        });
-
-        email?.addEventListener('input', function () {
-            if (this.classList.contains('is-invalid')) {
-                validateEmail();
-            }
-
-            if (emailConfirmation.value.trim()) {
-                validateEmailConfirmation();
-            }
-        });
-
-        // Konfirmasi email
-        emailConfirmation?.addEventListener('blur', function () {
-            this.value = this.value.trim();
-            validateEmailConfirmation();
-        });
-
-        emailConfirmation?.addEventListener('input', function () {
-            if (this.classList.contains('is-invalid')) {
-                validateEmailConfirmation();
-            }
-        });
-
-    });
-</script>

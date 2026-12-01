@@ -313,15 +313,20 @@ Apakah Anda yakin ingin melanjutkan?"
                 @elseif($tahunAktif && $tahunAktif->semester === 'Genap')
                     <div class="fw-semibold">Semester genap sedang berjalan</div>
                     <div class="small text-muted mb-3">Penutupan dan kenaikan kelas akhir tahun</div>
+                    @if(!$tahunTarget)
+                        <div class="small text-warning mb-3">
+                            Periode Ganjil tahun berikutnya belum dibuat.
+                        </div>
+                    @endif
                     <form method="POST" action="{{ route('tu.tahun.tutup') }}">
                         @csrf
                         <button class="btn year-status-card__action-button btn-confirm"
                             data-title="Penutupan Tahun Ajaran dan Kenaikan Kelas"
                             data-message="Semester Genap akan ditutup dan Semester Ganjil tahun ajaran berikutnya akan diaktifkan.
 
-Siswa yang memenuhi ketentuan akan diproses ke tingkat berikutnya dengan Angkatan dan rombel yang sesuai. Siswa kelas VI yang telah dinyatakan lulus akan ditutup sebagai LULUS dan tidak dibuatkan penempatan pada tahun ajaran berikutnya.
+Struktur Tingkat I untuk angkatan baru dan tingkat lanjutan untuk angkatan yang sedang berjalan akan disiapkan otomatis. Hanya siswa dengan keputusan kenaikan yang telah disetujui yang akan dipindahkan. Siswa yang tinggal kelas atau belum memiliki keputusan tidak akan diberi penempatan otomatis; penempatan lama tetap tersimpan sebagai histori.
 
-Jika terdapat penempatan siswa atau kelas tujuan yang tidak valid, seluruh proses akan dibatalkan dan status tahun ajaran tidak berubah.
+Jika terdapat keputusan atau kelas sumber yang tidak valid, seluruh proses akan dibatalkan dan status periode tidak berubah.
 
 Apakah Anda yakin ingin melanjutkan?"
                             data-confirm-text="Ya, Tutup Tahun & Naikkan Kelas"

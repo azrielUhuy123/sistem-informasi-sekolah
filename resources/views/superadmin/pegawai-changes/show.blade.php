@@ -3,7 +3,7 @@
 @section('title', 'Detail Monitoring Pengajuan')
 
 @section('content')
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
     <x-table.breadcrumb
         :items="[
             [
@@ -68,5 +68,5 @@
     @endforeach
 
     <a href="{{ route('superadmin.pegawai-changes.index') }}" class="btn btn-outline-secondary">Kembali ke Monitoring</a>
-</div>
+</x-table.page>
 @endsection

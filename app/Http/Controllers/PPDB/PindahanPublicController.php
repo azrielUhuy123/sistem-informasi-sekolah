@@ -21,17 +21,6 @@ use Illuminate\Validation\ValidationException;
 
 class PindahanPublicController extends Controller
 {
-    public function informasi()
-    {
-        $tahunAjaranId = current_tahun_id();
-        $setting = PindahanSetting::with('tahunAjaran')
-            ->where('tahun_ajaran_id', $tahunAjaranId)
-            ->orderByDesc('id')
-            ->first();
-
-        return view('ppdb.pindahan.public.informasi', compact('setting'));
-    }
-
     public function alur()
     {
         return view('ppdb.pindahan.public.alur');
@@ -55,7 +44,6 @@ class PindahanPublicController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'jenis_registrasi' => ['required', 'in:01,02,03'],
             'tingkat_tujuan' => ['required', 'in:I,II,III,IV,V,VI'],
 
             'nama' => ['required', 'string', 'max:100'],
@@ -109,13 +97,11 @@ class PindahanPublicController extends Controller
 
             'surat_pindah' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'max:2048'],
             'surat_keluar_dapodik' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'max:2048'],
-            'printout_nisn' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'max:2048'],
             'raport' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'max:2048'],
             'akta_lahir' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'max:2048'],
             'kartu_keluarga' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'max:2048'],
             'declaration' => ['accepted'],
         ], [
-            'jenis_registrasi.required' => 'Jenis registrasi peserta didik wajib dipilih.',
             'tingkat_tujuan.required' => 'Tingkat kelas tujuan wajib dipilih.',
             'nama.required' => 'Nama lengkap wajib diisi.',
             'nik.required' => 'NIK wajib diisi.',
@@ -127,7 +113,6 @@ class PindahanPublicController extends Controller
             'nisn_sekolah_asal.digits' => 'NISN harus terdiri dari 10 digit angka.',
             'surat_pindah.required' => 'Surat pindah dari sekolah wajib diunggah.',
             'surat_keluar_dapodik.required' => 'Print out surat keluar dari Dapodik wajib diunggah.',
-            'printout_nisn.required' => 'Print out NISN wajib diunggah.',
             'raport.required' => 'Raport wajib diunggah.',
             'akta_lahir.required' => 'FC Akte kelahiran wajib diunggah.',
             'kartu_keluarga.required' => 'FC Kartu keluarga wajib diunggah.',
@@ -173,7 +158,6 @@ class PindahanPublicController extends Controller
             foreach ([
                 'surat_pindah' => 'pindahan/surat_pindah',
                 'surat_keluar_dapodik' => 'pindahan/dapodik',
-                'printout_nisn' => 'pindahan/nisn',
                 'raport' => 'pindahan/raport',
                 'akta_lahir' => 'pindahan/akta',
                 'kartu_keluarga' => 'pindahan/kk',
@@ -188,7 +172,7 @@ class PindahanPublicController extends Controller
                 'tanggal_pendaftaran' => now(),
                 'status' => 'pending',
                 'tahun_ajaran_id' => $tahunAjaran->id,
-                'jenis_registrasi' => $request->jenis_registrasi,
+                'jenis_registrasi' => '02',
                 'tingkat_tujuan' => $request->tingkat_tujuan,
                 'nama' => $request->nama,
                 'jenis_kelamin' => $request->jenis_kelamin,
@@ -217,7 +201,6 @@ class PindahanPublicController extends Controller
                 'jumlah_saudara' => $request->jumlah_saudara,
                 'surat_pindah' => $uploadedFiles['surat_pindah'] ?? null,
                 'surat_keluar_dapodik' => $uploadedFiles['surat_keluar_dapodik'] ?? null,
-                'printout_nisn' => $uploadedFiles['printout_nisn'] ?? null,
                 'raport' => $uploadedFiles['raport'] ?? null,
                 'akta_lahir' => $uploadedFiles['akta_lahir'] ?? null,
                 'kartu_keluarga' => $uploadedFiles['kartu_keluarga'] ?? null,

@@ -3,7 +3,7 @@
 
     <div class="row g-3">
         <div class="col-md-6">
-            <label for="nama" class="form-label">Nama Lengkap Anak<span class="text-danger">*</span></label>
+            <label for="nama" class="form-label">Nama Lengkap<span class="text-danger">*</span></label>
             <input type="text"
                 id="nama"
                 name="nama"
@@ -115,6 +115,7 @@
             </select>
             <div class="invalid-feedback"></div>
         </div>
+
     </div>
 
     <hr class="my-4">
@@ -143,7 +144,7 @@
             nik: document.getElementById('nik'),
             nomor_kk: document.getElementById('nomor_kk'),
             tempat_lahir: document.getElementById('tempat_lahir'),
-            tanggal_lahir: document.getElementById('tanggal_lahir'),            
+            tanggal_lahir: document.getElementById('tanggal_lahir'),
             agama: document.getElementById('agama'),
             kewarganegaraan: document.getElementById('kewarganegaraan')
         };

@@ -19,23 +19,6 @@ use Illuminate\Support\Str;
 
 class DataKepegawaianController extends Controller
 {
-    // LIST DATA
-    public function index(Request $request, PegawaiChangeWorkflow $workflow)
-    {
-        $workflow->assertActiveOperator($request->user());
-        $data = DataKepegawaian::orderBy('created_at', 'asc')->get();
-
-        $belumApprove = DataKepegawaian::whereIn('approval_status', [
-            'pending',
-            'rejected'
-        ])->count();
-
-        return view('tu.datakepegawaian.index', compact(
-            'data',
-            'belumApprove'
-        ));
-    }
-
     // FORM TAMBAH
     public function create(Request $request, PegawaiChangeWorkflow $workflow)
     {

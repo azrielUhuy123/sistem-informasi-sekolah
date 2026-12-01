@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Monitoring Jadwal Kelas ' . $kelas->nama_kelas_label)
 @section('content')
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
     <x-table.page-header
         icon="bi-calendar-week"
         eyebrow="Monitoring / Jadwal Pelajaran"
@@ -416,7 +416,7 @@
             </div>
         </div>
     @endif
-</div>
+</x-table.page>
 <div
     class="modal fade"
     id="rejectModal"

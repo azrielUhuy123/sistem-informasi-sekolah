@@ -86,6 +86,24 @@
                                     <x-table.role-badge :role="$siswa->user?->role" /> 
                                 </div>
 
+                                @if($siswa->user)
+                                    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                                        <span class="text-muted">
+                                            Status akun:
+                                            <strong>{{ $siswa->user->is_active ? 'Aktif' : 'Menunggu aktivasi' }}</strong>
+                                        </span>
+                                        @if($siswa->user->email)
+                                            <form method="POST" action="{{ route('tu.siswa.reset-password', $siswa) }}" target="_blank">
+                                                @csrf
+                                                <button type="submit" class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-printer me-1"></i>
+                                                    Cetak Kartu Aktivasi / Reset Password
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                @endif
+
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <div class="small text-muted mb-1">Tempat, Tanggal Lahir</div>

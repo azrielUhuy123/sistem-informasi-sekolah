@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
 
     <x-table.page-header
         icon="bi-mortarboard"
@@ -212,7 +212,7 @@
             </a>    
         </div>
     </x-table.card>
-</div>
+</x-table.page>
 
 <div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">

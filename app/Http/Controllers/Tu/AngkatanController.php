@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Tu;
 
 use App\Http\Controllers\Controller;
 use App\Models\Angkatan;
+use App\Services\CohortClassStructureService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AngkatanController extends Controller
 {
@@ -20,18 +22,22 @@ class AngkatanController extends Controller
         return view('tu.angkatan.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, CohortClassStructureService $classStructure)
     {
         $request->validate([
             'tahun' => 'required|digits:4|unique:angkatan,tahun',
             'keterangan' => 'nullable|string',
         ]);
 
-        Angkatan::create([
-            'tahun' => $request->tahun,
-            'keterangan' => $request->keterangan,
-            'aktif' => true,
-        ]);
+        DB::transaction(function () use ($request, $classStructure) {
+            $angkatan = Angkatan::create([
+                'tahun' => $request->tahun,
+                'keterangan' => $request->keterangan,
+                'aktif' => true,
+            ]);
+
+            $classStructure->ensureEntryGrade($angkatan);
+        });
 
         return redirect()
             ->route('tu.angkatan.index')

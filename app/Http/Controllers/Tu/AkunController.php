@@ -12,22 +12,47 @@ class AkunController extends Controller
 {
     public function index(Request $request)
     {
+        $queryParameters = $request->query();
+        foreach (['role', 'status'] as $filter) {
+            $value = $queryParameters[$filter] ?? null;
+            $queryParameters[$filter] = is_array($value)
+                ? $value
+                : ($value === null || $value === '' ? [] : [$value]);
+        }
+
+        $filters = validator($queryParameters, [
+            'q' => ['nullable', 'string', 'max:100'],
+            'role' => ['array'],
+            'role.*' => ['string', 'in:guru,siswa'],
+            'status' => ['array'],
+            'status.*' => ['string', 'in:1,0'],
+        ])->validate();
+
         $query = User::with([
             'pegawai',
             'siswa',
         ]);
 
-        if ($request->filled('role')) {
-            $query->where('role', $request->role);
+        $keyword = trim($filters['q'] ?? '');
+        if ($keyword !== '') {
+            $query->where(function ($query) use ($keyword) {
+                $query->where('name', 'like', '%' . $keyword . '%')
+                    ->orWhere('username', 'like', '%' . $keyword . '%');
+            });
         }
 
-        if ($request->status !== null && $request->status !== '') {
-            $query->where('is_active', $request->status);
+        if ($filters['role'] !== []) {
+            $query->whereIn('role', $filters['role']);
+        }
+
+        if ($filters['status'] !== []) {
+            $query->whereIn('is_active', $filters['status']);
         }
 
         $data = $query
             ->latest()
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
         return view(
             'tu.akun.index',

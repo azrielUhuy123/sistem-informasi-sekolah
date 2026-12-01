@@ -8,8 +8,6 @@ use App\Models\KeputusanKenaikan;
 use App\Models\TahunAjaran;
 use Illuminate\Support\Facades\DB;
 use App\Models\PenempatanSiswa;
-use App\Models\KelasMaster;
-use App\Helpers\TingkatKelasHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -245,53 +243,11 @@ class KenaikanKelasController extends Controller
                 ]);
             }
 
-            $tingkatBaru = TingkatKelasHelper::berikutnya($tingkatSekarang);
-
-            $rombel = str_starts_with($kelas->nama_kelas, $tingkatSekarang)
-                ? substr($kelas->nama_kelas, strlen($tingkatSekarang))
-                : '';
-
-            if (!preg_match('/^[A-Za-z]+$/', $rombel)) {
-                throw ValidationException::withMessages([
-                    'kelas' => 'Kode rombel kelas asal tidak valid.',
-                ]);
-            }
-
-            $kelasTujuan = null;
-            $adaSiswaNaik = $keputusan->contains(
-                fn ($item) => $item->status === 'naik'
-            );
-
-            if (!$tingkatBaru) {
-                throw ValidationException::withMessages([
-                    'kelas' => 'Tingkat tujuan tidak dapat ditentukan.',
-                ]);
-            }
-
-            if ($tingkatBaru !== 'LULUS' && $adaSiswaNaik) {
-                $kelasTujuan = Kelas::whereHas('kelasGrup', function ($q) use ($angkatanId, $tingkatBaru) {
-                    $q->where('angkatan_id', $angkatanId)
-                        ->whereHas('kelasMaster', function ($q) use ($tingkatBaru) {
-                            $q->where('tingkat', $tingkatBaru);
-                        });
-                })
-                ->where('nama_kelas', $tingkatBaru . $rombel)
-                ->first();
-            }
-
-            if ($tingkatBaru !== 'LULUS' && $adaSiswaNaik && !$kelasTujuan) {
-                throw ValidationException::withMessages([
-                    'kelas' => "Kelas tujuan {$tingkatBaru}{$rombel} untuk Angkatan ini tidak ditemukan.",
-                ]);
-            }
-
-            $penempatanPerSiswa = [];
-
             foreach ($keputusan as $item) {
 
-                if (!$item->siswa || (int) $item->siswa->angkatan_id !== (int) $angkatanId) {
+                if (!$item->siswa || !$item->siswa->angkatan_id) {
                     throw ValidationException::withMessages([
-                        'siswa' => 'Angkatan siswa tidak sesuai dengan Angkatan kelas asal.',
+                        'siswa' => 'Data Angkatan siswa belum lengkap.',
                     ]);
                 }
 
@@ -314,8 +270,6 @@ class KenaikanKelasController extends Controller
                         'siswa' => 'Penempatan aktif siswa tidak sesuai dengan kelas keputusan.',
                     ]);
                 }
-
-                $penempatanPerSiswa[$item->siswa_id] = $penempatan;
             }
 
             foreach ($keputusan as $item) {
@@ -325,33 +279,6 @@ class KenaikanKelasController extends Controller
                     'approved_at' => now(),
                 ]);
             }
-
-            foreach ($keputusan as $item) {
-                if ($item->status !== 'naik') {
-                    continue;
-                }
-
-                if ($tingkatSekarang === 'VI') {
-                    continue;
-                }
-
-                $penempatanPerSiswa[$item->siswa_id]->update([
-                    'tanggal_keluar' => now(),
-                ]);
-
-                if ($tingkatBaru === 'LULUS') {
-                    continue;
-                }
-
-                PenempatanSiswa::create([
-                    'siswa_id' => $item->siswa_id,
-                    'kelas_id' => $kelasTujuan->id,
-                    'tahun_ajaran_id' => $tahunAktif->id,
-                    'tanggal_masuk' => now(),
-                    'tanggal_keluar' => null,
-                ]);
-            }
-
         });
 
         return redirect()
@@ -361,7 +288,7 @@ class KenaikanKelasController extends Controller
             )
             ->with(
                 'success',
-                'Kenaikan kelas berhasil diproses.'
+                'Keputusan kenaikan disetujui. Perpindahan penempatan akan diproses saat tutup tahun ajaran.'
             );
     }
 }

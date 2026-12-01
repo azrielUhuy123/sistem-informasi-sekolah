@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Tu;
 
 use App\Http\Controllers\Controller;
-use App\Models\PegawaiChangeRequest;
 use App\Models\PegawaiChangeItem;
+use App\Models\PegawaiChangeRequest;
 use App\Services\BusinessNotificationService;
 use App\Services\PegawaiChangeWorkflow;
 use Illuminate\Http\Request;
@@ -12,18 +12,6 @@ use Illuminate\Support\Facades\DB;
 
 class PegawaiChangeVerificationController extends Controller
 {
-    public function index(Request $request, PegawaiChangeWorkflow $workflow)
-    {
-        $workflow->assertActiveOperator($request->user());
-        $requests = PegawaiChangeRequest::with(['pegawai', 'submittedBy', 'items'])
-            ->whereHas('items', fn ($query) => $query->where('status', 'pending'))
-            ->where('data_kepegawaian_id', '!=', $request->user()->pegawai_id)
-            ->latest()
-            ->paginate(20);
-
-        return view('tu.pegawai-changes.index', compact('requests'));
-    }
-
     public function show(
         Request $request,
         PegawaiChangeRequest $pegawaiChangeRequest,

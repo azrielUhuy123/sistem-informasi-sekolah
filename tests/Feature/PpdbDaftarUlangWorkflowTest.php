@@ -2,18 +2,19 @@
 
 namespace Tests\Feature;
 
-use App\Models\PpdbPendaftar;
 use App\Models\Angkatan;
+use App\Models\Kelas;
+use App\Models\KelasGrup;
+use App\Models\KelasMaster;
 use App\Models\PenempatanSiswa;
+use App\Models\PpdbPendaftar;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use App\Models\User;
-use App\Mail\PpdbDaftarUlangCredentialsMail;
 use App\Mail\PpdbDaftarUlangTokenMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Storage;
@@ -303,7 +304,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
             ->assertDontSee('MENUNGGU VERIFIKASI');
     }
 
-    public function test_confirmation_after_public_registration_creates_user_and_siswa_without_placement(): void
+    public function test_confirmation_after_public_registration_creates_user_and_siswa_without_nis_or_placement(): void
     {
         Mail::fake();
         $pendaftar = $this->makePendaftar('sudah');
@@ -322,7 +323,8 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
 
         $this->assertSame($pendaftar->nama, $user->name);
         $this->assertSame($pendaftar->email, $user->email);
-        $this->assertSame($siswa->nis, $user->username);
+        $this->assertSame($pendaftar->no_pendaftaran, $user->username);
+        $this->assertNull($siswa->nis);
         $this->assertSame('siswa', $user->role);
         $this->assertFalse((bool) $user->is_active);
         $this->assertTrue((bool) $user->must_change_password);
@@ -336,23 +338,13 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $this->assertSame('2026-09-30', $pendaftar->tanggal_daftar_ulang);
         $this->assertSame(2026, (int) Angkatan::findOrFail($siswa->angkatan_id)->tahun);
         $this->assertSame(0, PenempatanSiswa::where('siswa_id', $siswa->id)->count());
-        $this->assertFalse(Hash::check('01012018', $user->password));
 
-        Mail::assertSent(PpdbDaftarUlangCredentialsMail::class, function (PpdbDaftarUlangCredentialsMail $mail) use ($pendaftar, $siswa) {
-            $this->assertTrue($mail->hasTo($pendaftar->email));
-            $this->assertSame('Daftar Ulang Berhasil - Informasi Akun Siswa', $mail->envelope()->subject);
+        Mail::assertNothingSent();
 
-            $html = $mail->render();
-
-            foreach ([$pendaftar->nama, $siswa->nis, 'Akun siswa Anda telah dibuat', 'Aktivasi Akun Siswa'] as $content) {
-                $this->assertStringContainsString($content, $html);
-            }
-            $this->assertStringContainsString($mail->resetUrl, $html);
-
-            return true;
-        });
-        Mail::assertSent(PpdbDaftarUlangCredentialsMail::class, 1);
-
+        $this->actingAs($tu)
+            ->get(route('tu.ppdb.daftar-ulang.index'))
+            ->assertOk()
+            ->assertSee('Menunggu Generate');
     }
 
     public function test_repeated_confirmation_is_idempotent_and_keeps_the_original_user_and_siswa_links(): void
@@ -366,7 +358,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('success', 'Daftar ulang berhasil dikonfirmasi.');
 
-        Mail::assertSent(PpdbDaftarUlangCredentialsMail::class, 1);
+        Mail::assertNothingSent();
 
         $pendaftar->refresh();
         $firstSiswaId = $pendaftar->siswa_id;
@@ -387,12 +379,13 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $this->assertSame($firstSiswaId, $pendaftar->siswa_id);
         $this->assertSame($firstUserId, Siswa::findOrFail($pendaftar->siswa_id)->user_id);
         $this->assertSame($firstSiswaId, User::findOrFail($firstUserId)->siswa_id);
-        Mail::assertSent(PpdbDaftarUlangCredentialsMail::class, 1);
+        Mail::assertNothingSent();
     }
 
-    public function test_nis_uses_pendaftar_year_when_active_year_matches(): void
+    public function test_nis_uses_pendaftar_year_when_batch_generated_after_placement(): void
     {
         $pendaftar = $this->makePendaftar('sudah');
+        $tahunAjaran = TahunAjaran::findOrFail($pendaftar->tahun_ajaran_id);
 
         $this->actingAs($this->makeTu())
             ->post(route('tu.ppdb.daftar-ulang.konfirmasi', $pendaftar))
@@ -401,12 +394,32 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
 
         $pendaftar->refresh();
         $siswa = Siswa::findOrFail($pendaftar->siswa_id);
+        $this->assertNull($siswa->nis);
 
+        $kelas = $this->makeGradeOneClass($siswa->angkatan_id, 'IA');
+        PenempatanSiswa::create([
+            'siswa_id' => $siswa->id,
+            'kelas_id' => $kelas->id,
+            'tahun_ajaran_id' => $tahunAjaran->id,
+            'tanggal_masuk' => now(),
+        ]);
+
+        $operator = $this->makeOperator();
+        $this->actingAs($operator)
+            ->post(route('tu.ppdb.generate-nis.store'), [
+                'tahun_ajaran_id' => $tahunAjaran->id,
+                'konfirmasi' => '1',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $siswa->refresh();
         $this->assertStringStartsWith('2627.1.', $siswa->nis);
+        $this->assertSame($siswa->nis, $siswa->user->username);
         $this->assertSame(2026, (int) Angkatan::findOrFail($siswa->angkatan_id)->tahun);
     }
 
-    public function test_nis_uses_pendaftar_year_even_when_active_year_is_later(): void
+    public function test_nis_uses_target_year_even_when_active_year_is_later(): void
     {
         TahunAjaran::where('status', 'aktif')->update(['status' => 'selesai']);
         $pendaftarTahun = TahunAjaran::create([
@@ -450,6 +463,23 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
 
         $pendaftar->refresh();
         $siswa = Siswa::findOrFail($pendaftar->siswa_id);
+        $kelas = $this->makeGradeOneClass($siswa->angkatan_id, 'IA');
+        PenempatanSiswa::create([
+            'siswa_id' => $siswa->id,
+            'kelas_id' => $kelas->id,
+            'tahun_ajaran_id' => $pendaftarTahun->id,
+            'tanggal_masuk' => now(),
+        ]);
+
+        $this->actingAs($this->makeOperator())
+            ->post(route('tu.ppdb.generate-nis.store'), [
+                'tahun_ajaran_id' => $pendaftarTahun->id,
+                'konfirmasi' => '1',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $siswa->refresh();
 
         $this->assertStringStartsWith('2627.1.', $siswa->nis);
         $this->assertStringNotContainsString('2728.1.', $siswa->nis);
@@ -521,11 +551,44 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
 
         $firstSiswa = Siswa::findOrFail($first->fresh()->siswa_id);
         $secondSiswa = Siswa::findOrFail($second->fresh()->siswa_id);
+        $kelas = $this->makeGradeOneClass($firstSiswa->angkatan_id, 'IA');
 
-        $this->assertSame(strlen($firstSiswa->nis), strlen($secondSiswa->nis));
-        $this->assertStringStartsWith('2627.1.', $firstSiswa->nis);
-        $this->assertStringStartsWith('2627.1.', $secondSiswa->nis);
-        $this->assertNotSame($firstSiswa->nis, $secondSiswa->nis);
+        PenempatanSiswa::create([
+            'siswa_id' => $firstSiswa->id,
+            'kelas_id' => $kelas->id,
+            'tahun_ajaran_id' => $tahunAjaran->id,
+            'tanggal_masuk' => now(),
+        ]);
+
+        $operator = $this->makeOperator();
+        $this->actingAs($operator)
+            ->post(route('tu.ppdb.generate-nis.store'), [
+                'tahun_ajaran_id' => $tahunAjaran->id,
+                'konfirmasi' => '1',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        PenempatanSiswa::create([
+            'siswa_id' => $secondSiswa->id,
+            'kelas_id' => $kelas->id,
+            'tahun_ajaran_id' => $tahunAjaran->id,
+            'tanggal_masuk' => now(),
+        ]);
+
+        $this->actingAs($operator)
+            ->post(route('tu.ppdb.generate-nis.store'), [
+                'tahun_ajaran_id' => $tahunAjaran->id,
+                'konfirmasi' => '1',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $firstSiswa->refresh();
+        $secondSiswa->refresh();
+
+        $this->assertSame('2627.1.001', $firstSiswa->nis);
+        $this->assertSame('2627.1.002', $secondSiswa->nis);
     }
 
     public function test_transaction_rolls_back_user_and_angkatan_if_siswa_creation_fails(): void
@@ -563,31 +626,23 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         Mail::assertNothingSent();
     }
 
-    public function test_mail_delivery_failure_does_not_rollback_created_student_account(): void
+    private function makeGradeOneClass(int $angkatanId, string $namaKelas): Kelas
     {
-        $pendaftar = $this->makePendaftar('sudah');
-        $tu = $this->makeTu();
+        $kelasMaster = KelasMaster::firstOrCreate(['tingkat' => 'I']);
+        $kelasGrup = KelasGrup::firstOrCreate([
+            'angkatan_id' => $angkatanId,
+            'kelas_master_id' => $kelasMaster->id,
+        ]);
 
-        Mail::shouldReceive('to')
-            ->once()
-            ->with($pendaftar->email)
-            ->andThrow(new \RuntimeException('Simulated mail transport failure.'));
-        Log::shouldReceive('error')->once();
+        return Kelas::firstOrCreate([
+            'kelas_grup_id' => $kelasGrup->id,
+            'nama_kelas' => $namaKelas,
+        ]);
+    }
 
-        $this->actingAs($tu)
-            ->post(route('tu.ppdb.daftar-ulang.konfirmasi', $pendaftar))
-            ->assertRedirect()
-            ->assertSessionHas('success', 'Daftar ulang berhasil dikonfirmasi.')
-            ->assertSessionHas('warning', 'Akun siswa berhasil dibuat, tetapi email informasi akun gagal dikirim.');
-
-        $pendaftar->refresh();
-        $siswa = Siswa::findOrFail($pendaftar->siswa_id);
-        $user = User::findOrFail($siswa->user_id);
-
-        $this->assertSame($siswa->id, $user->siswa_id);
-        $this->assertFalse((bool) $user->is_active);
-        $this->assertTrue((bool) $user->must_change_password);
-        $this->assertFalse(Hash::check('01012018', $user->password));
+    private function makeOperator(): User
+    {
+        return $this->createAssignedTeacher('operator', array_keys(config('assignment_menus.types.operator.menus')));
     }
 
     private function makePendaftar(string $statusDaftarUlang, string $status = 'diterima'): PpdbPendaftar

@@ -147,4 +147,14 @@ Route::middleware([
             '/daftar-ulang/{pendaftar}/konfirmasi',
             [PendaftarController::class, 'konfirmasiDaftarUlang']
         )->name('daftar-ulang.konfirmasi');
+
+        Route::get(
+            '/generate-nis',
+            [PendaftarController::class, 'generateNisIndex']
+        )->name('generate-nis.index');
+
+        Route::post(
+            '/generate-nis',
+            [PendaftarController::class, 'generateNisStore']
+        )->name('generate-nis.store');
     });

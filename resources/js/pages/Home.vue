@@ -28,7 +28,7 @@
                         href="/ppdb"
                         class="btn-primary"
                     >
-                        PPDB Online
+                        Registrasi Peserta Didik
                     </a>
 
                 </div>

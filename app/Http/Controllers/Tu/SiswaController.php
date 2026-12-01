@@ -13,6 +13,8 @@ use App\Imports\SiswaImport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\KelasGrup;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use App\Services\PegawaiChangeWorkflow;
 use App\Support\TableQuery;
 
 class SiswaController extends Controller
@@ -305,6 +307,30 @@ public function ajaxTable(Request $request)
             ->findOrFail($id);
 
         return view('tu.siswa.detail', compact('siswa'));
+    }
+
+    public function resetPassword(Request $request, Siswa $siswa, PegawaiChangeWorkflow $workflow)
+    {
+        $workflow->assertActiveOperator($request->user(), 'operator.students');
+
+        $user = $siswa->user;
+        abort_unless(
+            $user && $user->role === 'siswa' && $user->approval_status === 'approved' && $user->email,
+            409,
+            'Akun siswa yang disetujui dan memiliki email diperlukan untuk membuat kartu aktivasi.'
+        );
+
+        $resetUrl = route('password.reset', [
+            'token' => Password::createToken($user),
+            'email' => $user->email,
+        ]);
+
+        return response()
+            ->view('tu.siswa.account-card', compact('siswa', 'user', 'resetUrl'))
+            ->header('Cache-Control', 'no-store, private')
+            ->header('Pragma', 'no-cache')
+            ->header('Referrer-Policy', 'no-referrer')
+            ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     /**

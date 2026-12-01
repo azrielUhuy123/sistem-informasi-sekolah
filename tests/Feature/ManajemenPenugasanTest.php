@@ -73,6 +73,25 @@ class ManajemenPenugasanTest extends TestCase
         return $assignment;
     }
 
+    private function draftWaliAssignment(DataKepegawaian $employee, Kelas $class): Penugasan
+    {
+        $assignment = Penugasan::create([
+            'data_kepegawaian_id' => $employee->id,
+            'status' => 'draft',
+        ]);
+        $item = PenugasanItem::create([
+            'penugasan_id' => $assignment->id,
+            'type' => 'wali',
+        ]);
+        $item->details()->create(['kelas_id' => $class->id]);
+        PenugasanMenu::create([
+            'penugasan_item_id' => $item->id,
+            'menu_key' => 'wali.classes',
+        ]);
+
+        return $assignment;
+    }
+
     public function test_teacher_can_switch_between_assignment_specific_sidebars(): void
     {
         $teacher = $this->createAssignedTeacher('operator', ['operator.dashboard', 'operator.employees']);
@@ -100,7 +119,7 @@ class ManajemenPenugasanTest extends TestCase
         $this->get(route('tu.dashboard'))
             ->assertOk()
             ->assertSee('Dashboard Operator')
-            ->assertSee('Verifikasi Perubahan')
+            ->assertSee('Manajemen Kepegawaian')
             ->assertSee('Wali Kelas')
             ->assertSee('Guru Bidang')
             ->assertSee('Pembina Ekskul')
@@ -539,6 +558,68 @@ class ManajemenPenugasanTest extends TestCase
             ->assertUnprocessable();
 
         $this->assertDatabaseHas('penugasans', ['id' => $draft->id, 'status' => 'draft']);
+    }
+
+    public function test_publish_rejects_a_class_that_already_has_a_wali(): void
+    {
+        $kepsek = $this->kepsek();
+        [, $existingGuru] = $this->employee('Wali Existing');
+        [$employee] = $this->employee('Wali Baru');
+        $year = TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
+        $class = Kelas::create(['nama_kelas' => 'IA']);
+        WaliKelas::create([
+            'guru_id' => $existingGuru->id,
+            'kelas_id' => $class->id,
+            'tahun_ajaran_id' => $year->id,
+        ]);
+        $draft = $this->draftWaliAssignment($employee, $class);
+
+        $this->actingAs($kepsek)
+            ->postJson(route('superadmin.manajemen-penugasan.publish'), ['ids' => [$draft->id]])
+            ->assertUnprocessable()
+            ->assertJsonPath(
+                'message',
+                'Kelas tersebut sudah memiliki wali kelas. Pilih kelas lain atau cabut penugasan lama terlebih dahulu.'
+            );
+
+        $this->assertDatabaseHas('penugasans', ['id' => $draft->id, 'status' => 'draft']);
+        $this->assertDatabaseMissing('wali_kelas', [
+            'guru_id' => $employee->guru->id,
+            'kelas_id' => $class->id,
+        ]);
+    }
+
+    public function test_bulk_publish_rejects_different_walis_for_the_same_class(): void
+    {
+        $kepsek = $this->kepsek();
+        [$firstEmployee] = $this->employee('Wali Pertama');
+        [$secondEmployee] = $this->employee('Wali Kedua');
+        TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
+        $class = Kelas::create(['nama_kelas' => 'IA']);
+        $firstDraft = $this->draftWaliAssignment($firstEmployee, $class);
+        $secondDraft = $this->draftWaliAssignment($secondEmployee, $class);
+
+        $this->actingAs($kepsek)
+            ->postJson(route('superadmin.manajemen-penugasan.publish'), [
+                'ids' => [$firstDraft->id, $secondDraft->id],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath(
+                'message',
+                'Kelas yang sama tidak dapat ditugaskan kepada lebih dari satu wali kelas.'
+            );
+
+        $this->assertDatabaseHas('penugasans', ['id' => $firstDraft->id, 'status' => 'draft']);
+        $this->assertDatabaseHas('penugasans', ['id' => $secondDraft->id, 'status' => 'draft']);
+        $this->assertDatabaseMissing('wali_kelas', ['kelas_id' => $class->id]);
     }
 
     public function test_publish_syncs_operational_records_to_the_active_year_not_the_request_year(): void

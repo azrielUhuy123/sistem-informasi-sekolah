@@ -14,6 +14,8 @@ use App\Models\PindahanSetting;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use App\Models\User;
+use App\Services\NisGeneratorService;
+use App\Services\CohortClassStructureService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -100,12 +102,11 @@ class PindahanPendaftarController extends Controller
             if (
                 !$pendaftar->surat_pindah ||
                 !$pendaftar->surat_keluar_dapodik ||
-                !$pendaftar->printout_nisn ||
                 !$pendaftar->raport ||
                 !$pendaftar->akta_lahir ||
                 !$pendaftar->kartu_keluarga
             ) {
-                return ['error' => 'Seluruh 6 dokumen persyaratan siswa pindahan wajib tersedia sebelum diterima.'];
+                return ['error' => 'Seluruh 5 berkas persyaratan siswa pindahan wajib tersedia sebelum diterima.'];
             }
 
             $setting = PindahanSetting::where('tahun_ajaran_id', $pendaftar->tahun_ajaran_id)
@@ -249,9 +250,12 @@ class PindahanPendaftarController extends Controller
         return view('ppdb.pindahan.admin.pendaftar.daftar-ulang', compact('data'));
     }
 
-    public function konfirmasiDaftarUlang(PindahanPendaftar $pendaftar)
+    public function konfirmasiDaftarUlang(
+        PindahanPendaftar $pendaftar,
+        CohortClassStructureService $classStructure
+    )
     {
-        $result = DB::transaction(function () use ($pendaftar) {
+        $result = DB::transaction(function () use ($pendaftar, $classStructure) {
             $pendaftar = PindahanPendaftar::whereKey($pendaftar->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -275,6 +279,7 @@ class PindahanPendaftarController extends Controller
                 ['tahun' => $tahunAwalAngkatan],
                 ['keterangan' => 'Angkatan ' . $tahunAjaran->tahun]
             );
+            $classStructure->ensureEntryGrade($angkatan);
 
             $nis = $this->generateNis($pendaftar);
 
@@ -409,24 +414,13 @@ class PindahanPendaftarController extends Controller
 
     private function generateNis(PindahanPendaftar $pendaftar): string
     {
+        $nisService = app(NisGeneratorService::class);
         $tahunAjaran = TahunAjaran::findOrFail($pendaftar->tahun_ajaran_id);
-        preg_match('/(\d{4})\/(\d{4})/', $tahunAjaran->tahun, $match);
-
-        if (!$match) {
-            throw new \Exception('Format tahun ajaran tidak valid.');
-        }
-
-        $prefix = substr($match[1], -2) . substr($match[2], -2);
         $tingkat = self::TINGKAT_MAP[$pendaftar->tingkat_tujuan] ?? 1;
-        $prefixLengkap = $prefix . '.' . $tingkat . '.';
+        $prefixLengkap = $nisService->buildPrefixLengkap($tahunAjaran, $tingkat);
+        $urut = $nisService->nextUrut($prefixLengkap);
 
-        $last = Siswa::where('nis', 'like', $prefixLengkap . '%')
-            ->orderByDesc('nis')
-            ->first();
-
-        $urut = $last ? ((int) substr($last->nis, -3) + 1) : 1;
-
-        return $prefixLengkap . str_pad($urut, 3, '0', STR_PAD_LEFT);
+        return $prefixLengkap . str_pad((string) $urut, 3, '0', STR_PAD_LEFT);
     }
 
     private function sendPindahanEmail(PindahanPendaftar $pendaftar): bool

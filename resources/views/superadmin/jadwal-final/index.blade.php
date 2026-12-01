@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
 
     <x-table.page-header
         icon="bi-calendar-week"
@@ -245,7 +245,7 @@
 
     </form>
 
-</div>
+</x-table.page>
 
 <style>
 

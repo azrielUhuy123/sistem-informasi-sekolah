@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tu;
 use App\Http\Controllers\Controller;
 use App\Models\Dokumen;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class DokumenController extends Controller
 {
@@ -13,13 +14,9 @@ class DokumenController extends Controller
     | DOKUMEN SEKOLAH
     |--------------------------------------------------------------------------
     */
-    public function sekolah()
+    public function sekolah(Request $request)
     {
-        $dokumen = Dokumen::where('jenis_dokumen', 'sekolah')
-            ->latest()
-            ->get();
-
-        return view('tu.surat.sekolah.index', compact('dokumen'));
+        return $this->indexByType($request, 'sekolah');
     }
 
     /*
@@ -27,13 +24,67 @@ class DokumenController extends Controller
     | DOKUMEN SISWA
     |--------------------------------------------------------------------------
     */
-    public function siswa()
+    public function siswa(Request $request)
     {
-        $dokumen = Dokumen::where('jenis_dokumen', 'siswa')
-            ->latest()
-            ->get();
+        return $this->indexByType($request, 'siswa');
+    }
 
-        return view('tu.surat.siswa.index', compact('dokumen'));
+    private function indexByType(Request $request, string $jenis)
+    {
+        $kategoriOptions = Dokumen::query()
+            ->where('jenis_dokumen', $jenis)
+            ->whereNotNull('kategori_surat')
+            ->where('kategori_surat', '<>', '')
+            ->distinct()
+            ->orderBy('kategori_surat')
+            ->pluck('kategori_surat')
+            ->map(fn ($kategori) => [
+                'value' => $kategori,
+                'label' => $kategori,
+            ])
+            ->values()
+            ->all();
+
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'kategori' => ['nullable', 'array'],
+            'kategori.*' => [
+                'required',
+                'string',
+                'distinct',
+                Rule::in(collect($kategoriOptions)->pluck('value')->all()),
+            ],
+        ]);
+
+        $search = trim($validated['search'] ?? '');
+        $selectedKategori = $validated['kategori'] ?? [];
+        $dokumen = Dokumen::query()
+            ->where('jenis_dokumen', $jenis)
+            ->when(
+                ! empty($selectedKategori),
+                fn ($query) => $query->whereIn('kategori_surat', $selectedKategori)
+            )
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery
+                        ->where('nama_surat', 'like', '%'.$search.'%')
+                        ->orWhere('kategori_surat', 'like', '%'.$search.'%');
+                });
+            })
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
+
+        $view = $jenis === 'sekolah'
+            ? 'tu.surat.sekolah.index'
+            : 'tu.surat.siswa.index';
+
+        return view($view, compact(
+            'dokumen',
+            'kategoriOptions',
+            'selectedKategori',
+            'search'
+        ));
     }
 
     /*

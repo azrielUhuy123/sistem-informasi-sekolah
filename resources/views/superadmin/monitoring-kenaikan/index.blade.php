@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
 
     <x-table.page-header
         icon="bi-mortarboard"
@@ -209,7 +209,7 @@
             </div>
         @endforeach
     </div>
-</div>
+</x-table.page>
 <style>
 
 .monitoring-kenaikan-section {

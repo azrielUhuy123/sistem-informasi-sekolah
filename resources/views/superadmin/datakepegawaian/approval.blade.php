@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="container-fluid dt-siswa-page">  
+<x-table.page>
     <x-table.breadcrumb
         :items="[
             [
@@ -325,7 +325,7 @@
 
     @endforeach
 
-</div>
+</x-table.page>
 
 
 </script>

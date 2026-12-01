@@ -30,6 +30,7 @@ use App\Http\Controllers\Tu\EkskulController;
 use App\Http\Controllers\Tu\AkunController;
 use App\Http\Controllers\Tu\JadwalFinalController;
 use App\Http\Controllers\Tu\PegawaiChangeVerificationController;
+use App\Http\Controllers\Tu\EmployeeManagementController;
 
 /*
 |--------------------------------------------------------------------------
@@ -146,6 +147,9 @@ Route::middleware([
         Route::post('/siswa/import', [SiswaController::class, 'importExcel'])->name('siswa.import');
         Route::post('/siswa/{id}/restore', [SiswaController::class, 'restore'])->name('siswa.restore');
         Route::delete('/siswa/{id}/force-delete', [SiswaController::class, 'forceDelete'])->name('siswa.forceDelete');
+        Route::post('/siswa/{siswa}/reset-password', [SiswaController::class, 'resetPassword'])
+            ->middleware('feature:tu.academic')
+            ->name('siswa.reset-password');
         Route::resource('siswa', SiswaController::class)
             ->middleware('feature:tu.academic');
         /*
@@ -285,7 +289,15 @@ Route::middleware([
         | DATA KEPEGAWAIAN
         |--------------------------------------------------------------------------
         */
+        Route::get('/pegawai', [EmployeeManagementController::class, 'index'])
+            ->name('pegawai.employees');
+
+        Route::get('/datakepegawaian', [EmployeeManagementController::class, 'employees'])
+            ->middleware('feature:tu.academic')
+            ->name('datakepegawaian.index');
+
         Route::resource('datakepegawaian', DataKepegawaianController::class)
+            ->except(['index'])
             ->middleware('feature:tu.academic');
         Route::get(
     '/datakepegawaian/export/excel',
@@ -296,7 +308,7 @@ Route::middleware([
             [DataKepegawaianController::class, 'show'])
             ->name('datakepegawaian.detail');
 
-        Route::get('/pegawai/perubahan', [PegawaiChangeVerificationController::class, 'index'])
+        Route::get('/pegawai/perubahan', [EmployeeManagementController::class, 'changes'])
             ->name('pegawai-changes.index');
         Route::get('/pegawai/perubahan/{pegawaiChangeRequest}', [PegawaiChangeVerificationController::class, 'show'])
             ->name('pegawai-changes.show');

@@ -500,30 +500,56 @@
 
 
                     {{-- STATUS --}}
-                    <li class="nav-item">
-
+                    <li class="nav-item dropdown">
                         <a
-                            data-bs-toggle="modal"
-                            data-bs-target="#ppdbStatusModal"
-                            class="nav-link {{ request()->routeIs('ppdb.status') ? 'active' : '' }}"
-                            href="{{ route('ppdb.status') }}"
+                            class="nav-link dropdown-toggle {{ request()->routeIs('ppdb.status*', 'ppdb.pindahan.status*') ? 'active' : '' }}"
+                            href="#"
+                            id="publicStatusDropdown"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
                         >
                             Cek Status
                         </a>
-
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="publicStatusDropdown">
+                            <li>
+                                <a class="dropdown-item" href="{{ route('ppdb.status') }}" data-bs-toggle="modal" data-bs-target="#ppdbStatusModal">
+                                    PPDB
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ route('ppdb.pindahan.status') }}">
+                                    Siswa Pindahan
+                                </a>
+                            </li>
+                        </ul>
                     </li>
 
 
                     {{-- DAFTAR ULANG --}}
-                    <li class="nav-item">
-
+                    <li class="nav-item dropdown">
                         <a
-                            class="nav-link {{ request()->routeIs('ppdb.daftar-ulang') ? 'active' : '' }}"
-                            href="{{ route('ppdb.daftar-ulang') }}"
+                            class="nav-link dropdown-toggle {{ request()->routeIs('ppdb.daftar-ulang*', 'ppdb.pindahan.daftar-ulang*') ? 'active' : '' }}"
+                            href="#"
+                            id="publicReenrollmentDropdown"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
                         >
                             Daftar Ulang
                         </a>
-
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="publicReenrollmentDropdown">
+                            <li>
+                                <a class="dropdown-item" href="{{ route('ppdb.daftar-ulang') }}">
+                                    PPDB
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ route('ppdb.pindahan.daftar-ulang') }}">
+                                    Siswa Pindahan
+                                </a>
+                            </li>
+                        </ul>
                     </li>
 
                 </ul>

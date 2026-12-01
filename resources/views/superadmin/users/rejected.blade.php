@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
 
     <x-table.page-header
         icon="bi-person-x"
@@ -173,6 +173,6 @@
 
     </x-table.card>
 
-</div>
+</x-table.page>
 
 @endsection

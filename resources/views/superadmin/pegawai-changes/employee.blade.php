@@ -3,7 +3,7 @@
 @section('title', 'Riwayat Perubahan Pegawai')
 
 @section('content')
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
     <x-table.breadcrumb
         :items="[
             [
@@ -61,5 +61,5 @@
     @endforelse
 
     <a href="{{ route('superadmin.pegawai-changes.employees') }}" class="btn btn-outline-secondary">Kembali ke Monitoring Pegawai</a>
-</div>
+</x-table.page>
 @endsection

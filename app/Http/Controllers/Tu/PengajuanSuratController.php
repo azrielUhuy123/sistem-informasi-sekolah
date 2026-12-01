@@ -7,6 +7,7 @@ use App\Models\PengajuanSurat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class PengajuanSuratController extends Controller
 {
@@ -15,13 +16,49 @@ class PengajuanSuratController extends Controller
     | INDEX
     |--------------------------------------------------------------------------
     */
-    public function index()
+    public function index(Request $request)
     {
-        $pengajuan = PengajuanSurat::latest()->get();
+        $kategoriOptions = PengajuanSurat::query()
+            ->whereNotNull('kategori_surat')
+            ->distinct()
+            ->orderBy('kategori_surat')
+            ->pluck('kategori_surat')
+            ->values()
+            ->all();
+        $statusOptions = [
+            ['value' => 'draft', 'label' => 'Draft'],
+            ['value' => 'pending', 'label' => 'Menunggu Validasi'],
+            ['value' => 'disetujui', 'label' => 'Valid'],
+            ['value' => 'ditolak', 'label' => 'Ditolak'],
+        ];
+
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'kategori' => ['sometimes', 'array'],
+            'kategori.*' => ['string', 'max:100', Rule::in($kategoriOptions)],
+            'status' => ['sometimes', 'array'],
+            'status.*' => ['string', Rule::in(array_column($statusOptions, 'value'))],
+        ]);
+
+        $search = trim($validated['search'] ?? '');
+        $selectedKategori = array_values($validated['kategori'] ?? []);
+        $selectedStatus = array_values($validated['status'] ?? []);
+
+        $query = PengajuanSurat::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('nama_surat', 'like', "%{$search}%")
+                        ->orWhere('kategori_surat', 'like', "%{$search}%");
+                });
+            })
+            ->when($selectedKategori !== [], fn ($query) => $query->whereIn('kategori_surat', $selectedKategori))
+            ->when($selectedStatus !== [], fn ($query) => $query->whereIn('status', $selectedStatus));
+
+        $pengajuan = $query->latest()->paginate(25)->withQueryString();
 
         return view(
             'tu.pengajuan-surat.index',
-            compact('pengajuan')
+            compact('pengajuan', 'search', 'kategoriOptions', 'selectedKategori', 'selectedStatus', 'statusOptions')
         );
     }
 

@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title','PPDB SDN Mekar Jaya')
+@section('title','Registrasi Peserta Didik SDN Mekar Jaya')
 
 @section('content')
 
@@ -40,32 +40,45 @@
     <div class="container text-center">
         <div class="mx-auto mt-5 mb-4" style="max-width: 720px;">
             <h1 class="display-4 fw-bold mb-3">
-                PPDB SDN Mekar Jaya
+                Registrasi Peserta Didik SDN Mekar Jaya
             </h1>
             <p class="lead mb-4">
-                Penerimaan Peserta Didik Baru
                 Tahun Ajaran
-                <strong>
-                    {{ $setting?->tahunAjaran?->tahun }}
-                </strong>
+                <strong>{{ $tahunAjaran?->tahun ?? 'Belum ditetapkan' }}</strong>
+                @if($tahunAjaran?->semester)
+                    (Semester {{ ucfirst($tahunAjaran->semester) }})
+                @endif
+
+                <br>Pilih Jenis Pendaftaran yang sesuai dengan kebutuhan anda.
             </p>
         </div>
 
         <div class="d-grid gap-3 d-sm-flex justify-content-center">
             @if($setting?->status == 'dibuka')
-                
-                    <button class="btn btn-light btn-lg btn-hero dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        Mulai Mendaftar
-                    </button>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="{{ route('ppdb.alur') }}">Peserta Didik Baru</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{{ route('ppdb.pindahan.informasi') }}">Peserta Didik Pindahan</a></li>                        
-                    </ul>                    
-                
-            @else
+                <a href="{{ route('ppdb.alur') }}" class="btn btn-light btn-lg btn-hero">
+                    Daftar PPDB
+                </a>
+            @elseif($setting)
                 <button class="btn btn-secondary btn-lg btn-hero" disabled>
                     PPDB Ditutup
+                </button>
+            @else
+                <button class="btn btn-secondary btn-lg btn-hero" disabled>
+                    PPDB Belum Diatur
+                </button>
+            @endif
+
+            @if($pindahanSetting?->status === 'dibuka')
+                <a href="{{ route('ppdb.pindahan.alur') }}" class="btn btn-light btn-lg btn-hero">
+                    Daftar Siswa Pindahan
+                </a>
+            @elseif($pindahanSetting)
+                <button class="btn btn-secondary btn-lg btn-hero" disabled>
+                    Pendaftaran Pindahan Ditutup
+                </button>
+            @else
+                <button class="btn btn-secondary btn-lg btn-hero" disabled>
+                    Pindahan Belum Diatur
                 </button>
             @endif
 
@@ -80,148 +93,122 @@
 
 
 <div class="container py-5">
-    <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
-        <div class="col">
-            <div class="card shadow-soft h-100">
-                <div class="card-body text-center">
-                    <h6 class="text-muted mb-2">Kuota Siswa</h6>
-                    <h2 class="fw-bold text-primary">{{ $setting?->kuota }}</h2>
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6">
+            <section class="card shadow-soft h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                        <h2 class="h4 fw-bold mb-0">Penerimaan Murid Baru (PPDB)</h2>
+                        @if($setting)
+                            <span class="badge rounded-pill {{ $setting->status === 'dibuka' ? 'bg-success' : 'bg-secondary' }}">
+                                {{ $setting->status === 'dibuka' ? 'Dibuka' : 'Ditutup' }}
+                            </span>
+                        @else
+                            <span class="badge rounded-pill bg-secondary">Belum diatur</span>
+                        @endif
+                    </div>
+
+                    <p class="text-muted">Informasi pendaftaran murid baru untuk Tahun Ajaran {{ $tahunAjaran?->tahun ?? 'yang akan ditetapkan' }}.</p>
+
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Kuota</dt>
+                        <dd class="col-sm-7">{{ $setting ? number_format((int) $setting->kuota) . ' murid' : 'Belum diatur' }}</dd>
+
+                        <dt class="col-sm-5">Tanggal mulai</dt>
+                        <dd class="col-sm-7">
+                            {{ $setting?->tanggal_mulai ? \Illuminate\Support\Carbon::parse($setting->tanggal_mulai)->format('d/m/Y') : 'Belum ditentukan' }}
+                        </dd>
+
+                        <dt class="col-sm-5">Tanggal selesai</dt>
+                        <dd class="col-sm-7">
+                            {{ $setting?->tanggal_selesai ? \Illuminate\Support\Carbon::parse($setting->tanggal_selesai)->format('d/m/Y') : 'Belum ditentukan' }}
+                        </dd>
+                    </dl>
                 </div>
-            </div>
+            </section>
         </div>
-        <div class="col">
-            <div class="card shadow-soft h-100">
-                <div class="card-body text-center">
-                    <h6 class="text-muted mb-2">Tanggal Mulai</h6>
-                    <h5 class="fw-bold">{{ $setting?->tanggal_mulai }}</h5>
-                </div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="card shadow-soft h-100">
-                <div class="card-body text-center">
-                    <h6 class="text-muted mb-2">Tanggal Selesai</h6>
-                    <h5 class="fw-bold">{{ $setting?->tanggal_selesai }}</h5>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="text-center mb-5">
 
-    <h1 class="fw-bold">
-        Alur PPDB SDN Mekar Jaya
-    </h1>
-
-    <p class="text-muted">
-        Ikuti tahapan berikut sampai resmi menjadi siswa baru.
-    </p>
-
-</div>
-
-<div class="row justify-content-center">
-
-    <div class="col-lg-8">
-
-        <div class="card shadow-soft">
-
-            <div class="card-body p-4">
-
-                <div class="d-flex mb-4">
-
-                    <div class="me-4">
-                        <span class="badge bg-primary fs-6">1</span>
+        <div class="col-lg-6">
+            <section class="card shadow-soft h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                        <h2 class="h4 fw-bold mb-0">Penerimaan Murid Pindahan</h2>
+                        @if($pindahanSetting)
+                            <span class="badge rounded-pill {{ $pindahanSetting->status === 'dibuka' ? 'bg-success' : 'bg-secondary' }}">
+                                {{ $pindahanSetting->status === 'dibuka' ? 'Dibuka' : 'Ditutup' }}
+                            </span>
+                        @else
+                            <span class="badge rounded-pill bg-secondary">Belum diatur</span>
+                        @endif
                     </div>
 
-                    <div>
-                        <h5>Isi Formulir Pendaftaran</h5>
-                            Lengkapi seluruh data calon peserta didik.
+                    <p class="text-muted">
+                        Tahun Ajaran {{ $tahunAjaran?->tahun ?? 'yang akan ditetapkan' }}
+                        @if($pindahanSetting?->semester)
+                            — Semester {{ ucfirst($pindahanSetting->semester) }}
+                        @endif
+                    </p>
+
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Kuota</dt>
+                        <dd class="col-sm-7">{{ $pindahanSetting ? number_format((int) $pindahanSetting->kuota) . ' murid' : 'Belum diatur' }}</dd>
+
+                        <dt class="col-sm-5">Tanggal mulai</dt>
+                        <dd class="col-sm-7">
+                            {{ $pindahanSetting?->tanggal_mulai ? \Illuminate\Support\Carbon::parse($pindahanSetting->tanggal_mulai)->format('d/m/Y') : 'Belum ditentukan' }}
+                        </dd>
+
+                        <dt class="col-sm-5">Tanggal selesai</dt>
+                        <dd class="col-sm-7">
+                            {{ $pindahanSetting?->tanggal_selesai ? \Illuminate\Support\Carbon::parse($pindahanSetting->tanggal_selesai)->format('d/m/Y') : 'Belum ditentukan' }}
+                        </dd>
+                    </dl>
+
+                    @if($pindahanSetting?->semester === 'genap')
+                        <p class="alert alert-info mt-3 mb-0">
+                            Penerimaan pindahan ke kelas VI tidak tersedia pada Semester Genap.
                         </p>
-                    </div>
-
+                    @endif
                 </div>
-
-                <hr>
-
-                <div class="d-flex mb-4">
-
-                    <div class="me-4">
-                        <span class="badge bg-primary fs-6">2</span>
-                    </div>
-
-                    <div>
-                        <h5>Simpan Bukti Pendaftaran</h5>
-                            Simpan bukti pendaftaran atau salin nomor pendaftaran anda untuk informasi lebih lanjut.
-                        </p>
-                    </div>
-
-                </div>
-
-                <hr>
-
-                <div class="d-flex mb-4">
-
-                    <div class="me-4">
-                        <span class="badge bg-primary fs-6">3</span>
-                    </div>
-
-                    <div>
-                        <h5>Periksa Email</h5>
-                        <p class="text-muted mb-0">
-                            Periksa Email yang anda cantumkan secara berkala untuk mengakses informasi lebih lanjut mengenai pendaftaran anda.
-                        </p>
-                    </div>
-
-                </div>
-
-                <hr>
-
-                <div class="d-flex mb-4">
-
-                    <div class="me-4">
-                        <span class="badge bg-primary fs-6">4</span>
-                    </div>
-
-                    <div>
-                        <h5>Periksa Status Pendaftaran</h5>
-                        <p class="text-muted mb-0">
-                            Calon siswa dapat melihat status pendaftaran secara online dengan menggunakan nomor pendaftaran dan tanggal lahir anak.
-                        </p>
-                    </div>
-
-                </div>
-
-                <hr>
-
-                <div class="d-flex mb-4">
-
-                    <div class="me-4">
-                        <span class="badge bg-success fs-6">5</span>
-                    </div>
-                    <div>
-                        <h5>Daftar Ulang</h5>
-                        <p class="text-muted mb-0">
-                            Peserta yang diterima wajib melakukan daftar ulang.
-                        </p>
-                    </div>
-                </div>
-                <hr>
-                <div class="d-flex">
-                    <div class="me-4">
-                        <span class="badge bg-success fs-6">✓</span>
-                    </div>
-                    <div>
-                        <h5>Resmi Menjadi Siswa</h5>
-                        <p class="text-muted mb-0">
-                            Akun siswa dibuat dan siap mengikuti kegiatan belajar.
-                        </p>
-                    </div>
-                </div>
-            </div>
+            </section>
         </div>
     </div>
-</div>  
 
-    
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Alur Pendaftaran</h2>
+        <p class="text-muted mb-0">Pilih jalur pendaftaran yang sesuai, karena persyaratannya berbeda.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <section class="card shadow-soft h-100">
+                <div class="card-body p-4">
+                    <h3 class="h5 fw-bold mb-3">Murid Baru (PPDB)</h3>
+                    <ol class="mb-0">
+                        <li class="mb-2">Isi formulir PPDB dan unggah dokumen yang diminta.</li>
+                        <li class="mb-2">Simpan bukti dan nomor pendaftaran.</li>
+                        <li class="mb-2">Pantau hasil melalui email atau menu <strong>Cek Status &gt; PPDB</strong>.</li>
+                        <li>Jika diterima, lakukan daftar ulang melalui menu <strong>Daftar Ulang &gt; PPDB</strong>.</li>
+                    </ol>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-6">
+            <section class="card shadow-soft h-100">
+                <div class="card-body p-4">
+                    <h3 class="h5 fw-bold mb-3">Murid Pindahan</h3>
+                    <ol class="mb-3">
+                        <li class="mb-2">Siapkan surat pindah, surat keluar Dapodik, printout NISN, rapor, akta kelahiran, dan kartu keluarga.</li>
+                        <li class="mb-2">Isi formulir pindahan dan unggah seluruh dokumen persyaratan.</li>
+                        <li class="mb-2">Simpan nomor pendaftaran dan pantau verifikasi melalui email atau menu <strong>Cek Status &gt; Pindahan</strong>.</li>
+                        <li>Jika diterima, konfirmasi daftar ulang melalui tautan token yang dikirim ke email.</li>
+                    </ol>
+                    <p class="small text-muted mb-0">Penempatan kelas/rombel ditentukan sekolah setelah verifikasi dokumen dan daftar ulang.</p>
+                </div>
+            </section>
+        </div>
+    </div>
 </div>
 
 @endsection

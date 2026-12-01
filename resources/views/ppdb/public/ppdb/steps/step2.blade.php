@@ -13,6 +13,7 @@
                     <span class="visually-hidden">Memuat...</span>
                 </span>
             </div>
+
             <div class="invalid-feedback"></div>
         </div>
 
@@ -53,8 +54,20 @@
         </div>
 
         <div class="col-12">
-            <label for="alamat" class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
+            <label for="alamat" class="form-label">Alamat Jalan <span class="text-danger">*</span></label>
             <textarea id="alamat" name="alamat" class="form-control" rows="3" placeholder="Jl. Mawar No. 15, Perumahan ABC" required></textarea>
+            <div class="invalid-feedback"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label for="dusun" class="form-label">Nama Dusun <span class="text-danger">*</span></label>
+            <input id="dusun" name="dusun" type="text" class="form-control" maxlength="100" placeholder="Masukkan nama dusun" required>
+            <div class="invalid-feedback"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label for="kode_pos" class="form-label">Kode Pos <span class="text-danger">*</span></label>
+            <input id="kode_pos" name="kode_pos" type="text" inputmode="numeric" maxlength="5" class="form-control" placeholder="Contoh: 40111" required>
             <div class="invalid-feedback"></div>
         </div>
     </div>
@@ -285,5 +298,22 @@
         step2Fields.kecamatan.addEventListener('change', handleKecamatanChange);
 
         loadWilayah();
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const kodePos = document.getElementById('kode_pos');
+        const dusun = document.getElementById('dusun');
+
+        kodePos?.addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '').slice(0, 5);
+        });
+
+        dusun?.addEventListener('blur', function () {
+            this.value = this.value.trim()
+                .replace(/\s+/g, ' ')
+                .replace(/\b\w/g, (letter) => letter.toUpperCase());
+        });
     });
 </script>

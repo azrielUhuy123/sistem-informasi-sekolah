@@ -185,12 +185,12 @@
                     <span class="wizard-connector" data-wizard-connector="2" data-status="pending" aria-hidden="true"></span>
                     <div class="wizard-step-item" data-wizard-step="3" data-status="pending" role="listitem">
                         <span class="wizard-indicator bi bi-circle" data-wizard-indicator data-status="pending" aria-hidden="true"></span>
-                        <span class="wizard-step-label" id="labelStep3">Asal Sekolah</span>
+                        <span class="wizard-step-label" id="labelStep3">Data Ayah</span>
                     </div>
                     <span class="wizard-connector" data-wizard-connector="3" data-status="pending" aria-hidden="true"></span>
                     <div class="wizard-step-item" data-wizard-step="4" data-status="pending" role="listitem">
                         <span class="wizard-indicator bi bi-circle" data-wizard-indicator data-status="pending" aria-hidden="true"></span>
-                        <span class="wizard-step-label" id="labelStep4">Orang Tua</span>
+                        <span class="wizard-step-label" id="labelStep4">Data Ibu</span>
                     </div>
                     <span class="wizard-connector" data-wizard-connector="4" data-status="pending" aria-hidden="true"></span>
                     <div class="wizard-step-item" data-wizard-step="5" data-status="pending" role="listitem">
@@ -200,7 +200,12 @@
                     <span class="wizard-connector" data-wizard-connector="5" data-status="pending" aria-hidden="true"></span>
                     <div class="wizard-step-item" data-wizard-step="6" data-status="pending" role="listitem">
                         <span class="wizard-indicator bi bi-circle" data-wizard-indicator data-status="pending" aria-hidden="true"></span>
-                        <span class="wizard-step-label" id="labelStep6">Data Periodik & Dokumen</span>
+                        <span class="wizard-step-label" id="labelStep6">Data Periodik</span>
+                    </div>
+                    <span class="wizard-connector" data-wizard-connector="6" data-status="pending" aria-hidden="true"></span>
+                    <div class="wizard-step-item" data-wizard-step="7" data-status="pending" role="listitem">
+                        <span class="wizard-indicator bi bi-circle" data-wizard-indicator data-status="pending" aria-hidden="true"></span>
+                        <span class="wizard-step-label" id="labelStep7">Registrasi Peserta Didik</span>
                     </div>
                 </div>
 
@@ -211,10 +216,10 @@
 
                     @include('ppdb.public.ppdb.steps.step1')
                     @include('ppdb.public.ppdb.steps.step2')
-                    @include('ppdb.public.ppdb.steps.step3')
                     @include('ppdb.public.ppdb.steps.step4')
                     @include('ppdb.public.ppdb.steps.step5')
                     @include('ppdb.public.ppdb.steps.step6')
+                    @include('ppdb.public.ppdb.steps.step7')
                 </form>
             </div>
         </div>
@@ -227,10 +232,11 @@
         const wizardSteps = [
             'Data Pribadi',
             'Data Alamat',
-            'Asal Sekolah',
-            'Data Orang Tua/Wali',
+            'Data Ayah',
+            'Data Ibu',
             'Kontak',
-            'Data Periodik & Dokumen',
+            'Data Periodik',
+            'Registrasi Peserta Didik',
         ].map((name, index) => ({
             name,
             labelId: `labelStep${index + 1}`,
@@ -439,10 +445,11 @@
             const errorsByStep = {
                 'Data Pribadi': [],
                 'Data Alamat': [],
-                'Asal Sekolah': [],
-                'Data Orang Tua/Wali': [],
+                'Data Ayah': [],
+                'Data Ibu': [],
                 'Kontak': [],
-                'Data Periodik & Dokumen': [],
+                'Data Periodik': [],
+                'Registrasi Peserta Didik': [],
             };
             const getField = (id) => document.getElementById(id);
             const pushError = (group, message) => {
@@ -476,7 +483,7 @@
                             : `${label} harus berformat ${extensions.join(', ').toUpperCase()}.`;
                     },
                 });
-                pushError('Data Periodik & Dokumen', message);
+                pushError('Registrasi Peserta Didik', message);
                 if (message) setFieldError(input, message);
             };
 
@@ -495,34 +502,44 @@
             checkField('nomor_akta', 'Data Pribadi', { required: false, label: 'Nomor akta', pattern: /^.{1,30}$/, message: 'Nomor akta maksimal 30 karakter.' });
             checkField('agama', 'Data Pribadi', { required: true, label: 'Agama' });
             checkField('kewarganegaraan', 'Data Pribadi', { required: true, label: 'Kewarganegaraan' });
-
             checkField('provinsi', 'Data Alamat', { required: true, label: 'Provinsi' });
             checkField('kabupaten', 'Data Alamat', { required: true, label: 'Kabupaten/Kota' });
             checkField('kecamatan', 'Data Alamat', { required: true, label: 'Kecamatan' });
             checkField('desa', 'Data Alamat', { required: true, label: 'Kelurahan/Desa' });
+            checkField('alamat', 'Data Alamat', { required: true, label: 'Alamat Jalan' });
+            checkField('dusun', 'Data Alamat', { required: true, label: 'Nama Dusun' });
+            checkField('kode_pos', 'Data Alamat', { required: true, label: 'Kode Pos', pattern: /^\d{5}$/, message: 'Kode Pos harus terdiri dari 5 digit angka.' });
             checkField('rt', 'Data Alamat', { required: true, label: 'RT', pattern: /^\d{1,3}$/, message: 'RT harus berupa 1 sampai 3 digit angka.' });
             checkField('rw', 'Data Alamat', { required: true, label: 'RW', pattern: /^\d{1,3}$/, message: 'RW harus berupa 1 sampai 3 digit angka.' });
-            checkField('alamat', 'Data Alamat', { required: true, label: 'Alamat lengkap' });
 
             const schoolType = getField('jenis_pendidikan_asal')?.value || '';
-            checkField('jenis_pendidikan_asal', 'Asal Sekolah', { required: true, label: 'Jenis pendidikan asal' });
+            checkField('jenis_pendidikan_asal', 'Registrasi Peserta Didik', { required: true, label: 'Pendidikan asal' });
             if (schoolType && schoolType !== 'Belum Pernah Sekolah') {
-                checkField('nama_sekolah_asal', 'Asal Sekolah', { required: true, label: 'Nama sekolah asal' });
-                checkField('nisn_sekolah_asal', 'Asal Sekolah', { required: true, label: 'NISN sekolah asal', pattern: /^\d{10}$/, message: 'NISN harus terdiri dari 10 digit angka.' });
+                checkField('nama_sekolah_asal', 'Registrasi Peserta Didik', { required: true, label: 'Nama Sekolah Asal' });
+                checkField('nisn_sekolah_asal', 'Registrasi Peserta Didik', { required: true, label: 'NISN asal', pattern: /^\d{10}$/, message: 'NISN harus terdiri dari 10 digit angka.' });
             }
 
-            ['ayah', 'ibu'].forEach((parent) => {
-                const parentLabel = parent === 'ayah' ? 'Ayah' : 'Ibu';
-                checkField(`nama_${parent}`, 'Data Orang Tua/Wali', { required: true, label: `Nama ${parentLabel}`, pattern: /^[\p{L}\s'.-]+$/u, message: `Nama ${parentLabel} hanya boleh berisi huruf.` });
+            [
+                ['ayah', 'Ayah'],
+                ['ibu', 'Ibu'],
+            ].forEach(([parent, parentLabel]) => {
+                const group = parent === 'ayah' ? 'Data Ayah' : 'Data Ibu';
+                checkField(`nama_${parent}`, group, { required: true, label: `Nama ${parentLabel} kandung`, pattern: /^[\p{L}\s'.-]+$/u, message: `Nama ${parentLabel} hanya boleh berisi huruf.` });
                 const nik = getField(`nik_${parent}`);
                 if (nik?.value.trim()) {
-                    checkField(`nik_${parent}`, 'Data Orang Tua/Wali', { required: false, label: `NIK ${parentLabel}`, pattern: /^\d{16}$/, message: `NIK ${parentLabel} harus terdiri dari 16 digit angka.` });
+                    checkField(`nik_${parent}`, group, { required: false, label: `NIK ${parentLabel}`, pattern: /^\d{16}$/, message: `NIK ${parentLabel} harus terdiri dari 16 digit angka.` });
                 }
-                checkField(`tempat_lahir_${parent}`, 'Data Orang Tua/Wali', { required: true, label: `Tempat lahir ${parentLabel}` });
-                checkField(`tanggal_lahir_${parent}`, 'Data Orang Tua/Wali', { required: true, label: `Tanggal lahir ${parentLabel}` });
-                checkField(`agama_${parent}`, 'Data Orang Tua/Wali', { required: true, label: `Agama ${parentLabel}` });
-                checkField(`pendidikan_${parent}`, 'Data Orang Tua/Wali', { required: true, label: `Pendidikan ${parentLabel}` });
-                checkField(`pekerjaan_${parent}`, 'Data Orang Tua/Wali', { required: true, label: `Pekerjaan ${parentLabel}` });
+                checkField(`tahun_lahir_${parent}`, group, {
+                    required: !getField(`tanggal_lahir_${parent}`)?.value,
+                    label: `Tahun lahir ${parentLabel}`,
+                    pattern: /^\d{4}$/,
+                    message: `Tahun lahir ${parentLabel} harus 4 digit angka.`,
+                });
+                checkField(`tempat_lahir_${parent}`, group, { required: true, label: `Tempat lahir ${parentLabel}` });
+                checkField(`tanggal_lahir_${parent}`, group, { required: true, label: `Tanggal lahir ${parentLabel}` });
+                checkField(`agama_${parent}`, group, { required: true, label: `Agama ${parentLabel}` });
+                checkField(`pendidikan_${parent}`, group, { required: true, label: `Pendidikan ${parentLabel}` });
+                checkField(`pekerjaan_${parent}`, group, { required: false, label: `Pekerjaan ${parentLabel}` });
             });
 
             checkField('nomor_hp', 'Kontak', { required: true, label: 'Nomor HP/WhatsApp', pattern: /^08\d{8,11}$/, message: 'Nomor HP/WhatsApp harus diawali 08 dan terdiri dari 10-13 digit.' });
@@ -542,7 +559,7 @@
                 ['tinggi_badan', 'Tinggi badan', 30, 250, false],
                 ['berat_badan', 'Berat badan', 5, 150, false],
             ].forEach(([id, label, min, max, integer]) => {
-                checkField(id, 'Data Periodik & Dokumen', {
+                checkField(id, 'Data Periodik', {
                     required: true,
                     label,
                     custom: (value) => {
@@ -556,6 +573,26 @@
                 });
             });
 
+            checkField('lingkar_kepala', 'Data Periodik', {
+                required: false,
+                label: 'Lingkar kepala',
+                custom: (value) => value && (!Number.isFinite(Number(value)) || Number(value) < 20 || Number(value) > 100)
+                    ? 'Lingkar kepala harus antara 20 sampai 100 cm.'
+                    : null,
+            });
+            checkField('jarak_sekolah', 'Data Periodik', { required: true, label: 'Jarak tempat tinggal ke sekolah' });
+            checkField('jarak_km', 'Data Periodik', {
+                required: true,
+                label: 'Jarak tempat tinggal',
+                custom: (value) => {
+                    if (!value) return null;
+                    const number = Number(value);
+                    return Number.isFinite(number) && number >= 0
+                        ? null
+                        : 'Jarak harus berupa angka dalam kilometer.';
+                },
+            });
+
             checkFile('kartu_keluarga', 'Kartu keluarga', true, ['pdf', 'jpg', 'jpeg']);
             checkFile('ktp', 'KTP orang tua', true, ['pdf', 'jpg', 'jpeg']);
             checkFile('ijazah', 'Ijazah terakhir', false, ['pdf', 'jpg', 'jpeg']);
@@ -563,7 +600,7 @@
             checkFile('kartu_kip', 'Kartu KIP', false, ['pdf', 'jpg', 'jpeg']);
             checkFile('foto', 'Pas foto', true, ['jpg', 'jpeg', 'png']);
 
-            checkField('declaration', 'Data Periodik & Dokumen', {
+            checkField('declaration', 'Registrasi Peserta Didik', {
                 required: true,
                 label: 'Pernyataan',
                 custom: (value, input) => input?.checked ? null : 'Pernyataan wajib disetujui.',

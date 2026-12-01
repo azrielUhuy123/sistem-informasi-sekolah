@@ -15,12 +15,16 @@
                 $docs = [
                     'surat_pindah' => '1. Surat Pindah dari Sekolah',
                     'surat_keluar_dapodik' => '2. Print Out Surat Keluar dari Dapodik',
-                    'printout_nisn' => '3. Print Out NISN',
                     'raport' => '4. Raport',
                     'akta_lahir' => '5. FC Akte Kelahiran',
                     'kartu_keluarga' => '6. FC Kartu Keluarga',
                 ];
             @endphp
+
+            <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                <span class="fw-semibold">3. NISN (10 Digit)</span>
+                <span>{{ $pendaftar->nisn_sekolah_asal ?: 'Belum ada' }}</span>
+            </div>
 
             @foreach($docs as $field => $label)
                 <div class="d-flex justify-content-between align-items-center border-bottom py-2">
@@ -34,6 +38,15 @@
                     @endif
                 </div>
             @endforeach
+
+            @if($pendaftar->printout_nisn)
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <span class="fw-semibold">Lampiran Print Out NISN lama</span>
+                    <a href="{{ route('tu.pindahan.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'printout_nisn']) }}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                        Lihat Berkas
+                    </a>
+                </div>
+            @endif
 
             @if(in_array($pendaftar->status, ['pending', 'verifikasi']))
                 <div class="d-flex gap-2 mt-4">

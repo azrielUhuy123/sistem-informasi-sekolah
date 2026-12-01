@@ -19,16 +19,18 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use App\Exports\RekapPpdbExport;
+use App\Services\NisGeneratorService;
 use App\Services\PpdbReportService;
-use App\Mail\PpdbPendaftaranMail;
+use App\Services\CohortClassStructureService;
 use App\Mail\PpdbDaftarUlangCredentialsMail;
+use App\Mail\PpdbPendaftaranMail;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 
 use App\Enums\UserRole;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 class PendaftarController extends Controller
 {
@@ -350,58 +352,11 @@ class PendaftarController extends Controller
             return false;
         }
     }
-    private function generateNis(PpdbPendaftar $pendaftar)
-    {
-        $tahunAjaran = TahunAjaran::findOrFail($pendaftar->tahun_ajaran_id);
-
-        /*
-        |-------------------------------------------------------------
-        | Format tahun
-        | 2025/2026 -> 2526
-        | 2026/2027 -> 2627
-        |-------------------------------------------------------------
-        */
-        preg_match('/(\d{4})\/(\d{4})/', $tahunAjaran->tahun, $match);
-
-        if (!$match) {
-            throw new \Exception('Format tahun ajaran tidak valid.');
-        }
-
-        $prefix =
-            substr($match[1], -2) .
-            substr($match[2], -2);
-
-        // SD selalu masuk kelas 1
-        $tingkat = 1;
-
-        $prefixLengkap = $prefix . '.' . $tingkat . '.';
-
-        // Cari NIS terakhir dengan prefix yang sama
-        $last = Siswa::where('nis', 'like', $prefixLengkap . '%')
-            ->orderByDesc('nis')
-            ->first();
-
-        if ($last) {
-
-            $lastUrut = (int) substr($last->nis, -3);
-
-            $urut = $lastUrut + 1;
-
-        } else {
-
-            $urut = 1;
-
-        }
-
-        return $prefixLengkap .
-            str_pad($urut, 3, '0', STR_PAD_LEFT);
-    }
     public function daftarUlang()
     {
-        $data = PpdbPendaftar::where(
-            'status',
-            'diterima'
-        )->paginate(20);
+        $data = PpdbPendaftar::with(['siswa.user'])
+            ->where('status', 'diterima')
+            ->paginate(20);
 
         return view(
             'ppdb.pendaftar.daftar-ulang',
@@ -409,9 +364,12 @@ class PendaftarController extends Controller
         );
     }
 
-    public function konfirmasiDaftarUlang(PpdbPendaftar $pendaftar)
+    public function konfirmasiDaftarUlang(
+        PpdbPendaftar $pendaftar,
+        CohortClassStructureService $classStructure
+    )
     {
-        $result = DB::transaction(function () use ($pendaftar) {
+        $result = DB::transaction(function () use ($pendaftar, $classStructure) {
             $pendaftar = PpdbPendaftar::whereKey($pendaftar->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -439,12 +397,13 @@ class PendaftarController extends Controller
                     'keterangan' => 'Angkatan ' . $tahunAjaran->tahun
                 ]
             );
+            $classStructure->ensureEntryGrade($angkatan);
 
-            $nis = $this->generateNis($pendaftar);
+            $tempUsername = $pendaftar->no_pendaftaran ?: ('ppdb-' . $pendaftar->id);
 
             /*
             |--------------------------------------------------------------------------
-            | Buat Akun User
+            | Buat Akun User (username sementara, akses tetap via NIS setelah generate)
             |--------------------------------------------------------------------------
             */
 
@@ -454,7 +413,7 @@ class PendaftarController extends Controller
 
                 'email' => $pendaftar->email,
 
-                'username' => $nis,
+                'username' => $tempUsername,
 
                 'password' => Hash::make(Str::random(64)),
 
@@ -468,14 +427,9 @@ class PendaftarController extends Controller
                 'must_change_password' => true,
             ]);
 
-            $resetUrl = route('password.reset', [
-                'token' => Password::createToken($user),
-                'email' => $user->email,
-            ]);
-
             /*
             |--------------------------------------------------------------------------
-            | Buat Data Siswa
+            | Buat Data Siswa (NIS belum digenerate, menunggu penempatan kelas & batch)
             |--------------------------------------------------------------------------
             */
 
@@ -487,7 +441,7 @@ class PendaftarController extends Controller
 
                 'nama' => $pendaftar->nama,
 
-                'nis' => $nis,
+                'nis' => null,
 
                 'nisn' => null,
 
@@ -526,12 +480,6 @@ class PendaftarController extends Controller
 
             return [
                 'siswa_id' => $siswa->id,
-                'credentials' => [
-                    'recipient' => $pendaftar->email,
-                    'student_name' => $pendaftar->nama,
-                    'nis' => $nis,
-                    'reset_url' => $resetUrl,
-                ],
             ];
         });
 
@@ -546,34 +494,89 @@ class PendaftarController extends Controller
             );
         }
 
-        $mailFailed = false;
-
-        try {
-            Mail::to($result['credentials']['recipient'])->send(
-                new PpdbDaftarUlangCredentialsMail(
-                    $result['credentials']['student_name'],
-                    $result['credentials']['nis'],
-                    $result['credentials']['reset_url'],
-                )
-            );
-        } catch (\Throwable $exception) {
-            $mailFailed = true;
-
-            Log::error('Email kredensial daftar ulang gagal dikirim.', [
-                'pendaftar_id' => $pendaftar->getKey(),
-                'exception' => get_class($exception),
-            ]);
-        }
-
-        $response = back()->with(
+        return back()->with(
             'success',
             'Daftar ulang berhasil dikonfirmasi.'
         );
+    }
 
-        if ($mailFailed) {
+    public function generateNisIndex(Request $request, NisGeneratorService $nisService)
+    {
+        $semua = TahunAjaran::orderByDesc('id')->get();
+        $tahunId = $request->input('tahun_ajaran_id', TahunAjaran::aktif()?->id);
+        $tahun = $semua->firstWhere('id', (int) $tahunId);
+
+        $preview = $tahun ? $nisService->preview($tahun) : [];
+        $belumDitempatkan = $tahun ? $nisService->countBelumDitempatkan($tahun) : 0;
+
+        return view('ppdb.pendaftar.generate-nis', compact(
+            'semua',
+            'tahun',
+            'preview',
+            'belumDitempatkan'
+        ));
+    }
+
+    public function generateNisStore(Request $request, NisGeneratorService $nisService)
+    {
+        $request->validate([
+            'tahun_ajaran_id' => ['required', 'exists:tahun_ajaran,id'],
+            'konfirmasi' => ['required', 'accepted'],
+        ]);
+
+        $tahun = TahunAjaran::findOrFail($request->tahun_ajaran_id);
+
+        $result = DB::transaction(fn () => $nisService->generateBatch($tahun));
+
+        if ($result['generated'] === 0) {
+            return back()->with('error', 'Tidak ada siswa yang siap di-generate NIS.');
+        }
+
+        $mailFailures = 0;
+        $students = Siswa::with('user')
+            ->whereIn('id', $result['generated_student_ids'])
+            ->get();
+
+        foreach ($students as $siswa) {
+            $user = $siswa->user;
+            if (! $user || ! $user->email) {
+                $mailFailures++;
+                Log::warning('Email aktivasi NIS PPDB tidak dikirim karena akun/email siswa tidak tersedia.', [
+                    'siswa_id' => $siswa->id,
+                ]);
+                continue;
+            }
+
+            try {
+                $resetUrl = route('password.reset', [
+                    'token' => Password::createToken($user),
+                    'email' => $user->email,
+                ]);
+
+                Mail::to($user->email)->send(new PpdbDaftarUlangCredentialsMail(
+                    $siswa->nama,
+                    (string) $siswa->nis,
+                    $resetUrl,
+                ));
+            } catch (\Throwable $exception) {
+                $mailFailures++;
+                Log::error('Email aktivasi NIS PPDB gagal dikirim.', [
+                    'siswa_id' => $siswa->id,
+                    'exception' => get_class($exception),
+                ]);
+            }
+        }
+
+        $message = "NIS berhasil di-generate untuk {$result['generated']} siswa.";
+        if ($result['skipped'] > 0) {
+            $message .= " {$result['skipped']} siswa dilewati (NIS sudah ada).";
+        }
+
+        $response = back()->with('success', $message);
+        if ($mailFailures > 0) {
             $response->with(
                 'warning',
-                'Akun siswa berhasil dibuat, tetapi email informasi akun gagal dikirim.'
+                "Email aktivasi gagal dikirim untuk {$mailFailures} akun. Operator dapat membuat kartu aktivasi dari Master Data Siswa."
             );
         }
 

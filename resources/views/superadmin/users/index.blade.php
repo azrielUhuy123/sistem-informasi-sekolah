@@ -3,7 +3,7 @@
 @section('title', 'Manajemen Pengguna')
 
 @section('content')
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
     <x-table.page-header
         icon="bi-people"
         eyebrow="Manajemen Akun / Pengguna"
@@ -83,5 +83,5 @@
 
         <x-table.pagination :paginator="$users->appends(request()->except('page'))" :show-summary="true" />
     </x-table.card>
-</div>
+</x-table.page>
 @endsection

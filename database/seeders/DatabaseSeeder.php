@@ -43,6 +43,7 @@ class DatabaseSeeder extends Seeder
         $this->seedTeacher('Guru', 'guru@example.com', 'guru123', '9000000000000012', 'guru', 'guru.dashboard');
 
         $this->call(KelasMasterSeeder::class);
+        $this->call(MasterAkademikAwalSeeder::class);
 
         $this->call(HariJamSeeder::class);
 

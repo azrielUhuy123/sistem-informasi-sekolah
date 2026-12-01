@@ -65,7 +65,7 @@ class User extends Authenticatable
                 'ppdb.dashboard' => '/tu/ppdb/dashboard',
                 'ekskul.dashboard' => '/guru/ekskul/dashboard',
                 'guru.dashboard' => '/guru/dashboard-gurubidang',
-                'operator.employees' => '/tu/pegawai/perubahan',
+                'operator.employees' => '/tu/datakepegawaian',
                 'operator.accounts' => '/tu/akun',
             ] as $menu => $url) {
                 if ($this->hasFeature($menu)) {

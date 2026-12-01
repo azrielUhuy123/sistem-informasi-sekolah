@@ -3,7 +3,7 @@
 @section('title', 'Akses Fitur Pengguna')
 
 @section('content')
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
     <x-table.page-header
         icon="bi-shield-lock"
         eyebrow="Manajemen Akun / Akses Fitur"
@@ -92,5 +92,5 @@
 
         <x-table.pagination :paginator="$users" :show-summary="true" />
     </x-table.card>
-</div>
+</x-table.page>
 @endsection

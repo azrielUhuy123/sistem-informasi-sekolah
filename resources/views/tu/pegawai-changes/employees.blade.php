@@ -4,11 +4,19 @@
 
 @section('content')
 
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
 
-    <x-table.page-header
-        icon="bi-person-vcard"
-        eyebrow="Data Kepegawaian"
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'Operator'],            
+            [
+                'label' => 'Data Kepegawaian',
+                'url' => route('tu.datakepegawaian.index'),
+            ],
+        ]"
+    />
+
+    <x-table.page-header        
         title="Data Kepegawaian"
         description="Kelola data pegawai sekolah."
     />
@@ -19,46 +27,105 @@
     <x-alert.flash key="error" type="danger"/>
     {{-- CARD --}}
     <x-table.card
-        title="Daftar Pegawai"
-        subtitle="Seluruh pegawai pada SDN Mekar Jaya."
-        :count="$data->count()"
-        count-label="data"
+        title="Data Kepegawaian"
+        subtitle="Kelola data pegawai sekolah."
+        :count="$data->total()"
+        count-label="pegawai"
     >
+        <x-slot:headerActions>
+            <nav class="dt-employee-navigation" aria-label="Navigasi Manajemen Kepegawaian">
+                <a
+                    href="{{ route('tu.datakepegawaian.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('tu.datakepegawaian.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('tu.datakepegawaian.index')) aria-current="page" @endif
+                >
+                    Data Pegawai
+                </a>
+                <a
+                    href="{{ route('tu.pegawai-changes.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('tu.pegawai-changes.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('tu.pegawai-changes.index')) aria-current="page" @endif
+                >
+                    Verifikasi Perubahan
+                </a>
+            </nav>
+        </x-slot:headerActions>
 
         <x-slot:toolbar>
-            <x-table.local-toolbar
-                search-id="searchInput"
-                search-label="Cari pegawai"
-                search-placeholder="Cari pegawai..."
+            <x-table.toolbar
+                table-id="dt-tu-employee-data"
+                :action="route('tu.datakepegawaian.index')"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
+                search-label="Cari data pegawai"
+                search-placeholder="Cari pegawai, NIP, atau jabatan..."
+                :filters="false"
+                :filter-options="$jabatanOptions"
+                filter-name="jabatan"
+                :filter-value="$selectedJabatan"
+                filter-label="Filter"
+                filter-menu-title="Jabatan"
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
+                :creatable="true"
+                :create-url="route('tu.datakepegawaian.create')"
+                create-label="Tambah Pegawai"
             >
-                <x-button.add
-                    :href="route('tu.datakepegawaian.create')"
-                    label="Tambah Pegawai"
-                />
-            </x-table.local-toolbar>
+                <x-slot:columnMenu>
+                    @foreach ([
+                        'employee' => 'Pegawai',
+                        'status' => 'Status',
+                        'account' => 'Akun',
+                        'message' => 'Pesan',
+                        'action' => 'Aksi',
+                    ] as $column => $label)
+                        <label class="dt-column-menu__option">
+                            <input type="checkbox" data-dt-column="{{ $column }}" checked>
+                            <span>{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </x-slot:columnMenu>
+            </x-table.toolbar>
         </x-slot:toolbar>
+        <x-table.chips
+            :criteria="[
+                [
+                    'name' => 'search',
+                    'label' => 'Search',
+                    'value' => $search,
+                ],
+                [
+                    'name' => 'jabatan',
+                    'label' => 'Jabatan',
+                    'value' => $selectedJabatan,
+                ],
+            ]"
+        />
 
         <div class="table-responsive dt-siswa-table-wrap">
-            <table class="table table-hover align-middle dt-table">
+            <table id="dt-tu-employee-data" class="table table-hover align-middle dt-table">
+                <colgroup>
+                    <col data-dt-column="employee">
+                    <col data-dt-column="status">
+                    <col data-dt-column="account">
+                    <col data-dt-column="message">
+                    <col data-dt-column="action">
+                </colgroup>
                 <thead>
                     <tr> 
-                        <x-table.heading width="70px">No</x-table.heading>
-                        <x-table.heading>Nama Pegawai &amp; NIP</x-table.heading>
-                        <x-table.heading width="150px">Status</x-table.heading>
-                        <x-table.heading width="150px">Akun</x-table.heading>
-                        <x-table.heading width="150px">Pesan</x-table.heading>
-                        <x-table.heading width="90px">Aksi</x-table.heading>
+                        <x-table.heading column="employee">Nama Pegawai &amp; NIP</x-table.heading>
+                        <x-table.heading width="150px" column="status">Status</x-table.heading>
+                        <x-table.heading width="150px" column="account">Akun</x-table.heading>
+                        <x-table.heading width="150px" column="message">Pesan</x-table.heading>
+                        <x-table.heading width="90px" column="action">Aksi</x-table.heading>
                     </tr>
                 </thead>
-                <tbody id="tablePegawai">
+                <tbody>
                     @forelse($data as $row)
                         <tr>
-                            <td>
-                                <span class="badge bg-light text-dark rounded-circle">
-                                    {{ $loop->iteration }}
-                                </span>
-                            </td>
-                            <td>
+                            <td data-dt-column="employee">
                                 <div class="d-flex align-items-center">
                                     <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
                                         <i class="bi bi-person-fill fs-4"></i>
@@ -75,7 +142,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td>
+                            <td data-dt-column="status">
                                 @if($row->approval_status == 'approved')
                                     <span class="badge-status aktif">
                                         <i class="bi bi-check-circle-fill me-2"></i> Valid
@@ -91,7 +158,7 @@
                                 @endif
                             </td>
                             {{-- AKUN --}}
-                            <td>
+                            <td data-dt-column="account">
                                 @if($row->approval_status == 'approved')
                                     @if(!$row->user)
                                         <form
@@ -113,7 +180,7 @@
                                 @endif
                             </td>
                             {{-- PESAN --}}
-                            <td>
+                            <td data-dt-column="message">
                                 @if($row->approval_status == 'rejected')
                                     <button
                                         class="btn btn-primary btn-sm"
@@ -130,7 +197,7 @@
                                 @endif
                             </td>
                             {{-- AKSI --}}
-                            <td>
+                            <td data-dt-column="action">
                                 <x-table.actions>                                
                                     <li>
                                         <a class="dropdown-item" href="{{ route('tu.datakepegawaian.show', $row->id) }}">
@@ -164,19 +231,19 @@
                         </tr>
                     @empty
                         <x-table.empty
-                            :colspan="6"
-                            title="Belum ada pegawai yang terdaftar"
-                            description="Saat ini belum ada pegawai yang terdaftar pada sekolah ini."
+                            :colspan="5"
+                            title="Tidak ada data pegawai yang sesuai dengan pencarian atau filter."
                         />
                     @endforelse
                 </tbody>
             </table>    
         </div>
+        <x-table.pagination :paginator="$data" :show-summary="true" />
     </x-table.card>
 
     {{-- MODAL PESAN --}}
-@foreach ($data as $row)
-    @if ($row->approval_status === 'rejected')
+        @foreach ($data as $row)
+            @if ($row->approval_status === 'rejected')
         <div
             class="modal fade"
             id="messageModal{{ $row->id }}"
@@ -314,10 +381,9 @@
                 </div>
             </div>
         </div>
-    @endif
-@endforeach
-
-
+            @endif
+        @endforeach
+</x-table.page>
 @endsection
 
 @push('scripts')
@@ -413,37 +479,5 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 </script>
-
-{{-- SEARCH --}}
-<script>
-
-    const searchInput =
-        document.getElementById('searchInput');
-
-    searchInput.addEventListener('keyup', function () {
-
-        const keyword =
-            this.value.toLowerCase();
-
-        const rows =
-            document.querySelectorAll(
-                '#tablePegawai tr'
-            );
-
-        rows.forEach(row => {
-
-            const text =
-                row.innerText.toLowerCase();
-
-            row.style.display =
-                text.includes(keyword)
-                ? ''
-                : 'none';
-
-        });
-    });
-
-</script>
-
 
 @endpush

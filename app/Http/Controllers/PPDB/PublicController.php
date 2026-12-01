@@ -5,6 +5,7 @@ namespace App\Http\Controllers\PPDB;
 use App\Http\Controllers\Controller;
 use App\Models\PpdbPendaftar;
 use App\Models\PpdbSetting;
+use App\Models\PindahanSetting;
 use App\Models\TahunAjaran;
 use App\Models\PpdbOrangtua;
 use App\Services\BusinessNotificationService;
@@ -74,6 +75,8 @@ class PublicController extends Controller
             'rt' => ['required', 'digits_between:1,3'],
             'rw' => ['required', 'digits_between:1,3'],
             'alamat' => ['required', 'string', 'max:255'],
+            'dusun' => ['required', 'string', 'max:100'],
+            'kode_pos' => ['required', 'digits:5'],
 
             'jenis_pendidikan_asal' => ['required', 'in:TK,RA,SPS,KB,TPA,Lainnya,Belum Pernah Sekolah'],
             'nama_sekolah_asal' => [$schoolRequired ? 'required' : 'nullable', 'string', 'max:150'],
@@ -81,20 +84,24 @@ class PublicController extends Controller
 
             'nama_ayah' => ['required', 'string', 'max:100', 'regex:/^[\pL\s\'.-]+$/u'],
             'nik_ayah' => ['nullable', 'digits:16'],
-            'tempat_lahir_ayah' => ['required', 'string', 'max:100'],
+            'tahun_lahir_ayah' => ['required', 'integer', 'digits:4', 'between:1900,'.date('Y')],
             'tanggal_lahir_ayah' => ['required', 'date'],
+            'tempat_lahir_ayah' => ['required', 'string', 'max:100'],
             'agama_ayah' => ['required', 'in:Islam,Kristen Protestan,Kristen Katolik,Hindu,Buddha,Konghucu'],
             'pendidikan_ayah' => ['required', 'in:Tidak/Belum Sekolah,SD,SMP,SMA/SMK,Diploma I,Diploma II,Diploma III,Diploma IV,Sarjana (S1),Magister (S2),Doktor (S3)'],
-            'pekerjaan_ayah' => ['required', 'in:Tidak/Belum Bekerja,Mengurus Rumah Tangga (IRT),Petani,Nelayan,Buruh,Pedagang,Wiraswasta,Pegawai Swasta,Pegawai BUMN,PNS,TNI,POLRI,Guru,Dosen,Tenaga Kesehatan,Pengemudi/Ojek Online,Pensiunan,Lainnya'],
+            'pekerjaan_ayah' => ['nullable', 'in:Tidak/Belum Bekerja,Mengurus Rumah Tangga (IRT),Petani,Nelayan,Buruh,Pedagang,Wiraswasta,Pegawai Swasta,Pegawai BUMN,PNS,TNI,POLRI,Guru,Dosen,Tenaga Kesehatan,Pengemudi/Ojek Online,Pensiunan,Lainnya'],
+            'penghasilan_ayah' => ['nullable', 'in:<500.000,500.000-999.999,1.000.000-1.999.999,2.000.000-4.999.999,>5.000.000'],
             'penghasilan_ayah' => ['nullable', 'in:<500.000,500.000-999.999,1.000.000-1.999.999,2.000.000-4.999.999,>5.000.000'],
 
             'nama_ibu' => ['required', 'string', 'max:100', 'regex:/^[\pL\s\'.-]+$/u'],
             'nik_ibu' => ['nullable', 'digits:16'],
-            'tempat_lahir_ibu' => ['required', 'string', 'max:100'],
+            'tahun_lahir_ibu' => ['required', 'integer', 'digits:4', 'between:1900,'.date('Y')],
             'tanggal_lahir_ibu' => ['required', 'date'],
+            'tempat_lahir_ibu' => ['required', 'string', 'max:100'],
             'agama_ibu' => ['required', 'in:Islam,Kristen Protestan,Kristen Katolik,Hindu,Buddha,Konghucu'],
             'pendidikan_ibu' => ['required', 'in:Tidak/Belum Sekolah,SD,SMP,SMA/SMK,Diploma I,Diploma II,Diploma III,Diploma IV,Sarjana (S1),Magister (S2),Doktor (S3)'],
-            'pekerjaan_ibu' => ['required', 'in:Tidak/Belum Bekerja,Mengurus Rumah Tangga (IRT),Petani,Nelayan,Buruh,Pedagang,Wiraswasta,Pegawai Swasta,Pegawai BUMN,PNS,TNI,POLRI,Guru,Dosen,Tenaga Kesehatan,Pengemudi/Ojek Online,Pensiunan,Lainnya'],
+            'pekerjaan_ibu' => ['nullable', 'in:Tidak/Belum Bekerja,Mengurus Rumah Tangga (IRT),Petani,Nelayan,Buruh,Pedagang,Wiraswasta,Pegawai Swasta,Pegawai BUMN,PNS,TNI,POLRI,Guru,Dosen,Tenaga Kesehatan,Pengemudi/Ojek Online,Pensiunan,Lainnya'],
+            'penghasilan_ibu' => ['nullable', 'in:<500.000,500.000-999.999,1.000.000-1.999.999,2.000.000-4.999.999,>5.000.000'],
             'penghasilan_ibu' => ['nullable', 'in:<500.000,500.000-999.999,1.000.000-1.999.999,2.000.000-4.999.999,>5.000.000'],
 
             'nomor_hp' => ['required', 'regex:/^08\d{8,11}$/'],
@@ -103,6 +110,9 @@ class PublicController extends Controller
 
             'tinggi_badan' => ['required', 'numeric', 'decimal:0,1', 'min:30', 'max:250'],
             'berat_badan' => ['required', 'numeric', 'decimal:0,1', 'min:5', 'max:150'],
+            'lingkar_kepala' => ['nullable', 'numeric', 'decimal:0,1', 'min:20', 'max:100'],
+            'jarak_sekolah' => ['required', 'in:kurang_dari_1_km,lebih_dari_1_km'],
+            'jarak_km' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
             'anak_ke' => ['required', 'integer', 'min:1', 'max:20'],
             'jumlah_saudara' => ['required', 'integer', 'min:0', 'max:20'],
 
@@ -264,6 +274,12 @@ class PublicController extends Controller
                 'provinsi'
                     => $request->provinsi,
 
+                'dusun'
+                    => $request->dusun,
+
+                'kode_pos'
+                    => $request->kode_pos,
+
                 'nomor_hp'
                     => $request->nomor_hp,
 
@@ -281,6 +297,15 @@ class PublicController extends Controller
 
                 'jumlah_saudara'
                     => $request->jumlah_saudara,
+
+                'lingkar_kepala'
+                    => $request->lingkar_kepala,
+
+                'jarak_sekolah'
+                    => $request->jarak_sekolah,
+
+                'jarak_km'
+                    => $request->jarak_km,
 
                 'foto'
                     => $uploadedFiles['foto'] ?? null,
@@ -319,7 +344,8 @@ class PublicController extends Controller
                     => $request->tempat_lahir_ayah,
 
                 'tanggal_lahir'
-                    => $request->tanggal_lahir_ayah,
+                    => $request->tanggal_lahir_ayah
+                        ?: ($request->tahun_lahir_ayah ? $request->tahun_lahir_ayah.'-01-01' : null),
 
                 'agama'
                     => $request->agama_ayah,
@@ -352,7 +378,8 @@ class PublicController extends Controller
                     => $request->tempat_lahir_ibu,
 
                 'tanggal_lahir'
-                    => $request->tanggal_lahir_ibu,
+                    => $request->tanggal_lahir_ibu
+                        ?: ($request->tahun_lahir_ibu ? $request->tahun_lahir_ibu.'-01-01' : null),
 
                 'agama'
                     => $request->agama_ibu,
@@ -485,6 +512,7 @@ class PublicController extends Controller
     public function informasi()
     {
         $tahunAjaranId = current_tahun_id();
+        $tahunAjaran = TahunAjaran::find($tahunAjaranId);
         $setting = PpdbSetting::with(
             'tahunAjaran'
         )
@@ -492,9 +520,18 @@ class PublicController extends Controller
             ->orderBy('id')
             ->first();
 
+        $pindahanSetting = PindahanSetting::query()
+            ->where('tahun_ajaran_id', $tahunAjaranId)
+            ->where('status', 'dibuka')
+            ->orderByDesc('id')
+            ->first() ?? PindahanSetting::query()
+                ->where('tahun_ajaran_id', $tahunAjaranId)
+                ->orderByDesc('id')
+                ->first();
+
         return view(
             'ppdb.public.informasi',
-            compact('setting')
+            compact('setting', 'pindahanSetting', 'tahunAjaran')
         );
     }
 

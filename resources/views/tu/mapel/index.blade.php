@@ -3,11 +3,11 @@
 @section('title', 'Mata Pelajaran')
 
 @section('content')
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
     <x-table.breadcrumb
         :items="[
             ['label' => 'Operator'],
-            ['label' => 'Master Data'],
+            ['label' => 'Kelola akademik'],
             ['label' => 'Mata Pelajaran'],
         ]"
     />
@@ -158,5 +158,5 @@
             />
         </div>
     </x-table.card>
-</div>
+</x-table.page>
 @endsection

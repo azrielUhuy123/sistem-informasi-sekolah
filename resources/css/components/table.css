@@ -1124,6 +1124,7 @@
 }
 
 .dt-card .dt-table--fixed,
+.dt-page .dt-card .dt-siswa-table,
 .dt-siswa-page .dt-card .dt-siswa-table {
     width: 100%;
     min-width: var(--dt-table-min-width, 48rem);
@@ -1159,6 +1160,7 @@
 }
 
 .dt-card .dt-table tbody th[scope="row"],
+.dt-page .dt-siswa-table tbody th[scope="row"],
 .dt-siswa-page .dt-siswa-table tbody th[scope="row"] {
     padding: var(--dt-cell-padding-y) var(--dt-cell-padding-x);
     border-bottom: 1px solid var(--dt-color-border);
@@ -1242,6 +1244,7 @@
 }
 
 .dt-card .badge-status.dt-status-badge,
+.dt-page .badge-status.dt-siswa-status,
 .dt-siswa-page .badge-status.dt-siswa-status {
     gap: .4rem;
     padding: .45rem .65rem;
@@ -1250,18 +1253,21 @@
 }
 
 .dt-card .badge-status.aktif.dt-status-badge,
+.dt-page .badge-status.aktif.dt-siswa-status,
 .dt-siswa-page .badge-status.aktif.dt-siswa-status {
     background: var(--dt-color-status-active-bg);
     color: var(--dt-color-status-active-text);
 }
 
 .dt-card .badge-status.nonaktif.dt-status-badge,
+.dt-page .badge-status.nonaktif.dt-siswa-status,
 .dt-siswa-page .badge-status.nonaktif.dt-siswa-status {
     background: var(--dt-color-status-inactive-bg);
     color: var(--dt-color-status-inactive-text);
 }
 
 .dt-card .badge-status.dt-status-badge i,
+.dt-page .badge-status.dt-siswa-status i,
 .dt-siswa-page .badge-status.dt-siswa-status i {
     font-size: .45rem;
 }

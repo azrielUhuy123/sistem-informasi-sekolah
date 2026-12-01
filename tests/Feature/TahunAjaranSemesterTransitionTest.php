@@ -51,12 +51,47 @@ class TahunAjaranSemesterTransitionTest extends TestCase
             ->assertSee('Aktif Berjalan')
             ->assertSee($fixture['ganjil']->tahun)
             ->assertSee('Mulai 01/07/2026')
-            ->assertSee('<strong>1</strong>', false)
-            ->assertSee('<strong>2</strong>', false)
-            ->assertSee('Rombel Aktif')
-            ->assertSee('Siswa Terdaftar')
-            ->assertSee('Guru Pengampu')
             ->assertSee('Lanjut ke Semester Genap');
+    }
+
+    public function test_year_index_prefers_the_latest_active_period_when_multiple_periods_are_active(): void
+    {
+        $fixture = $this->makeTransitionFixture();
+        $fixture['genap']->update(['status' => 'aktif']);
+        TahunAjaran::create([
+            'tahun' => '2099/2100',
+            'semester' => 'Ganjil',
+            'status' => 'draft',
+        ]);
+
+        $this->actingAs(User::factory()->create(['role' => 'superadmin']))
+            ->get(route('tu.tahun.index'))
+            ->assertOk()
+            ->assertSee($fixture['ganjil']->tahun)
+            ->assertSee('Semester genap sedang berjalan')
+            ->assertSee('Penutupan Tahun Ajaran')
+            ->assertDontSee('Lanjut ke Semester Genap');
+    }
+
+    public function test_completed_ganjil_period_is_reconciled_when_genap_is_already_active(): void
+    {
+        $fixture = $this->makeTransitionFixture();
+        $fixture['ganjil']->update([
+            'status' => 'aktif',
+            'tanggal_akhir' => '2026-11-25',
+        ]);
+        $fixture['genap']->update([
+            'status' => 'aktif',
+            'tanggal_mulai' => '2026-11-25',
+        ]);
+
+        $migration = require database_path(
+            'migrations/2026_11_29_150000_reconcile_completed_active_ganjil_periods.php'
+        );
+        $migration->up();
+
+        $this->assertSame('selesai', $fixture['ganjil']->fresh()->status);
+        $this->assertSame('aktif', $fixture['genap']->fresh()->status);
     }
 
     public function test_ganjil_placement_is_copied_to_genap_without_closing_source(): void

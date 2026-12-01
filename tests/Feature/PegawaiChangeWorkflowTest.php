@@ -141,6 +141,99 @@ class PegawaiChangeWorkflowTest extends TestCase
         ]);
     }
 
+    public function test_operator_employee_management_tabs_render_their_corresponding_lists(): void
+    {
+        $operator = $this->createAssignedTeacher('operator', ['operator.employees']);
+        $teacher = $this->createAssignedTeacher('guru', ['guru.schedule']);
+        $teacher->pegawai()->update(['jabatan' => 'Guru']);
+        $changeRequest = $this->makeRequest(
+            $teacher,
+            $teacher->pegawai->nama,
+            'Nama Baru'
+        );
+        $otherTeacher = $this->createAssignedTeacher('guru', ['guru.schedule']);
+        $otherTeacher->pegawai()->update(['jabatan' => 'Staf']);
+        $otherChangeRequest = $this->makeRequest(
+            $otherTeacher,
+            $otherTeacher->pegawai->nama,
+            'Nama Lain'
+        );
+
+        $this->actingAs($operator)
+            ->get(route('tu.datakepegawaian.index'))
+            ->assertOk()
+            ->assertSee('Data Pegawai')
+            ->assertSee(route('tu.pegawai-changes.index'), false)
+            ->assertSee($teacher->pegawai->nama);
+
+        $this->actingAs($operator)
+            ->get(route('tu.pegawai-changes.index', [
+                'search' => $teacher->pegawai->nama,
+                'jabatan' => ['Guru'],
+            ]))
+            ->assertOk()
+            ->assertSee('Verifikasi Perubahan')
+            ->assertSee('#'.$changeRequest->id)
+            ->assertSee($teacher->pegawai->nama)
+            ->assertDontSee('#'.$otherChangeRequest->id)
+            ->assertSee(route('tu.datakepegawaian.index'), false)
+            ->assertSee('data-dt-global-search', false)
+            ->assertSee('Filter')
+            ->assertSee('Kolom')
+            ->assertSee('Refresh');
+    }
+
+    public function test_employee_data_tab_searches_filters_and_paginates_server_side(): void
+    {
+        $operator = $this->createAssignedTeacher('operator', ['operator.employees']);
+
+        for ($number = 1; $number <= 26; $number++) {
+            $timestamp = now()->addSeconds($number);
+            DataKepegawaian::create([
+                'nama' => sprintf('Page Data %02d', $number),
+                'nip' => sprintf('PAGE-%03d', $number),
+                'jabatan' => 'Guru',
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
+            ]);
+        }
+
+        DataKepegawaian::create([
+            'nama' => 'Page Data Excluded Staff',
+            'nip' => 'PAGE-STAFF',
+            'jabatan' => 'Staf',
+        ]);
+
+        $filters = [
+            'search' => 'Page Data',
+            'jabatan' => ['Guru'],
+        ];
+
+        $this->actingAs($operator)
+            ->get(route('tu.datakepegawaian.index', $filters))
+            ->assertOk()
+            ->assertSee('Page Data 01')
+            ->assertSee('Page Data 25')
+            ->assertDontSee('Page Data 26')
+            ->assertDontSee('Page Data Excluded Staff')
+            ->assertSee('data-dt-global-search', false)
+            ->assertSee('data-dt-column="employee"', false)
+            ->assertSee('dt-filter-chips', false)
+            ->assertSee('Filter')
+            ->assertSee('Kolom')
+            ->assertSee('Refresh')
+            ->assertSee('Tambah Pegawai')
+            ->assertDontSee('data-dt-column="number"', false)
+            ->assertDontSee('No</th>', false)
+            ->assertSee('page=2', false);
+
+        $this->actingAs($operator)
+            ->get(route('tu.datakepegawaian.index', $filters + ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Page Data 26')
+            ->assertDontSee('Page Data Excluded Staff');
+    }
+
     public function test_inactive_or_unapproved_operator_cannot_verify_changes(): void
     {
         $teacher = $this->createAssignedTeacher('guru', ['guru.schedule']);

@@ -56,7 +56,9 @@ class TahunAjaran extends Model
      */
     public static function current()
     {
-        return self::where('status', 'aktif')->first();
+        return self::where('status', 'aktif')
+            ->orderByDesc('id')
+            ->first();
     }
 
     /**

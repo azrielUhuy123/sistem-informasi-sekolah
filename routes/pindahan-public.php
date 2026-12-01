@@ -6,7 +6,7 @@ use App\Http\Controllers\PPDB\PindahanPublicController;
 Route::prefix('ppdb/pindahan')
     ->name('ppdb.pindahan.')
     ->group(function () {
-        Route::get('/', [PindahanPublicController::class, 'informasi'])->name('informasi');
+        Route::get('/', fn () => redirect()->route('ppdb.informasi'))->name('informasi');
         Route::get('/alur', [PindahanPublicController::class, 'alur'])->name('alur');
         Route::get('/daftar', [PindahanPublicController::class, 'create'])->name('create');
         Route::post('/daftar', [PindahanPublicController::class, 'store'])->name('store');

@@ -81,9 +81,13 @@
                         </td>
                         
                         <td>
-                            @if($item->siswa)
-                                <span class="fw-semibold">
+                            @if($item->siswa?->nis)
+                                <span class="fw-semibold font-monospace">
                                     {{ $item->siswa->nis }}
+                                </span>
+                            @elseif($item->siswa)
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-clock me-1"></i> Menunggu Generate
                                 </span>
                             @else
                                 -

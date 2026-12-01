@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use App\Services\CohortClassStructureService;
 class TahunAjaranController extends Controller
 {
     /**
@@ -38,11 +39,22 @@ class TahunAjaranController extends Controller
             ->withQueryString();
 
         $tahunAktif = TahunAjaran::current();
+        $tahunTarget = null;
         $jumlahRombelAktif = 0;
         $jumlahSiswaTerdaftar = 0;
         $jumlahGuruPengampu = 0;
 
         if ($tahunAktif) {
+            if ($tahunAktif->semester === 'Genap') {
+                $tahunBerikutnya = $this->tahunBerikutnya($tahunAktif->tahun);
+                $tahunTarget = $tahunBerikutnya
+                    ? TahunAjaran::where('tahun', $tahunBerikutnya)
+                        ->where('semester', 'Ganjil')
+                        ->where('status', 'draft')
+                        ->first()
+                    : null;
+            }
+
             $penempatanAktif = PenempatanSiswa::query()
                 ->where('tahun_ajaran_id', $tahunAktif->id)
                 ->whereNull('tanggal_keluar');
@@ -62,6 +74,7 @@ class TahunAjaranController extends Controller
         return view('tu.tahun.index', compact(
             'tahun',
             'tahunAktif',
+            'tahunTarget',
             'jumlahRombelAktif',
             'jumlahSiswaTerdaftar',
             'jumlahGuruPengampu'
@@ -283,7 +296,7 @@ class TahunAjaranController extends Controller
         return view('tu.tahun.detail', compact('tahun'));
     }
 
-    public function tutupTahun()
+    public function tutupTahun(CohortClassStructureService $classStructure)
     {
         $genap = TahunAjaran::where('status', 'aktif')
             ->where('semester', 'Genap')
@@ -311,14 +324,14 @@ class TahunAjaranController extends Controller
             return back()->with('error', "Periode tujuan {$tahunTujuan} Ganjil harus berstatus Draft.");
         }
 
-        $hasil = $this->annualRollover($genap->id, $ganjilTujuan->id, ['aktif']);
+        $hasil = $this->annualRollover($genap->id, $ganjilTujuan->id, ['aktif'], $classStructure);
 
         return back()->with(
             'success',
             "Penutupan Tahun Ajaran dan Kenaikan Kelas berhasil. Tahun Ajaran {$tahunTujuan} Ganjil diaktifkan. {$this->ringkasanAnnualRollover($hasil)}"
         );
     }
-    public function aktifkan($id)
+    public function aktifkan($id, CohortClassStructureService $classStructure)
     {
         $ta = TahunAjaran::findOrFail($id);
 
@@ -365,7 +378,7 @@ class TahunAjaranController extends Controller
                     return back()->with('error', "Periode sumber {$tahunSumber} Genap harus berstatus Selesai terlebih dahulu.");
                 }
 
-                $hasil = $this->annualRollover($genapSumber->id, $ta->id, ['selesai']);
+                $hasil = $this->annualRollover($genapSumber->id, $ta->id, ['selesai'], $classStructure);
 
                 return back()->with(
                     'success',
@@ -378,17 +391,26 @@ class TahunAjaranController extends Controller
             }
         }
 
-        $ta->update([
-            'status' => 'aktif',
-            'tanggal_mulai' => $ta->tanggal_mulai ?? now()->toDateString(),
-        ]);
+        DB::transaction(function () use ($ta, $classStructure) {
+            $lockedYear = TahunAjaran::whereKey($ta->id)->lockForUpdate()->firstOrFail();
+            $classStructure->ensureEntryGradeForYear($lockedYear->tahun);
+            $lockedYear->update([
+                'status' => 'aktif',
+                'tanggal_mulai' => $lockedYear->tanggal_mulai ?? now()->toDateString(),
+            ]);
+        });
 
         return back()->with('success', 'Tahun ajaran berhasil diaktifkan');
     }
 
-    private function annualRollover(int $sourceId, int $targetId, array $sourceStatuses): array
+    private function annualRollover(
+        int $sourceId,
+        int $targetId,
+        array $sourceStatuses,
+        CohortClassStructureService $classStructure
+    ): array
     {
-        return DB::transaction(function () use ($sourceId, $targetId, $sourceStatuses) {
+        return DB::transaction(function () use ($sourceId, $targetId, $sourceStatuses, $classStructure) {
             $genap = TahunAjaran::whereKey($sourceId)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -411,6 +433,8 @@ class TahunAjaranController extends Controller
                 ]);
             }
 
+            $classStructure->ensureEntryGradeForYear($ganjil->tahun);
+
             $periodeAktifLain = TahunAjaran::where('status', 'aktif')
                 ->where('id', '!=', $genap->id)
                 ->exists();
@@ -430,8 +454,18 @@ class TahunAjaranController extends Controller
                 ->lockForUpdate()
                 ->get();
 
+            $targetClassBySourceId = [];
+            foreach ($placements->pluck('kelas.kelasGrup')->filter()->unique('id') as $sourceGroup) {
+                $targetClassBySourceId += $classStructure->ensureNextGrade($sourceGroup);
+            }
+
             $plans = [];
             $seenStudents = [];
+            $decisions = KeputusanKenaikan::where('tahun_ajaran_id', $genap->id)
+                ->whereIn('siswa_id', $placements->pluck('siswa_id')->unique())
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('siswa_id');
 
             foreach ($placements as $placement) {
                 if (isset($seenStudents[$placement->siswa_id])) {
@@ -453,80 +487,46 @@ class TahunAjaranController extends Controller
                 }
 
                 if (
-                    !$siswa->angkatan_id ||
                     !$grupAsal->angkatan_id ||
-                    (int) $siswa->angkatan_id !== (int) $grupAsal->angkatan_id
+                    !$siswa->angkatan_id
                 ) {
                     throw ValidationException::withMessages([
-                        'siswa' => "Angkatan siswa pada penempatan sebelumnya {$placement->id} tidak sesuai dengan kelas asal.",
+                        'siswa' => "Angkatan siswa atau kelas pada penempatan sebelumnya {$placement->id} belum lengkap.",
                     ]);
                 }
 
-                $mengulangTingkatVI = false;
-
-                if ($kelasMasterAsal->tingkat === 'VI') {
-                    $keputusan = KeputusanKenaikan::where('siswa_id', $siswa->id)
-                        ->where('kelas_id', $kelasAsal->id)
-                        ->where('tahun_ajaran_id', $genap->id)
-                        ->lockForUpdate()
-                        ->get();
-
-                    if ($keputusan->count() !== 1 || $keputusan->first()->approval_status !== 'approved') {
-                        throw ValidationException::withMessages([
-                            'siswa' => "Keputusan kenaikan siswa tingkat VI pada penempatan {$placement->id} belum final.",
-                        ]);
-                    }
-
-                    $mengulangTingkatVI = $keputusan->first()->status === 'tinggal';
-                    $tingkatTujuan = $mengulangTingkatVI ? 'VI' : 'LULUS';
-                } else {
-                    $tingkatTujuan = TingkatKelasHelper::berikutnya($kelasMasterAsal->tingkat);
-                }
-
-                if (!$tingkatTujuan) {
+                $keputusan = $decisions->get($siswa->id);
+                if ($keputusan && (int) $keputusan->kelas_id !== (int) $kelasAsal->id) {
                     throw ValidationException::withMessages([
-                        'siswa' => "Tingkat tujuan untuk penempatan siswa {$placement->id} tidak dapat ditentukan.",
+                        'siswa' => "Keputusan kenaikan siswa pada penempatan {$placement->id} tidak sesuai dengan kelas sumber.",
                     ]);
                 }
 
+                $naikDisetujui = $keputusan
+                    && $keputusan->approval_status === 'approved'
+                    && $keputusan->status === 'naik';
+                $lulus = $naikDisetujui && $kelasMasterAsal->tingkat === 'VI';
                 $kelasTujuan = null;
                 $placementTujuan = null;
 
-                if ($tingkatTujuan !== 'LULUS') {
-                    $prefixKelasAsal = $mengulangTingkatVI
-                        ? 'VI'
-                        : $kelasMasterAsal->tingkat;
-                    $rombel = str_starts_with($kelasAsal->nama_kelas, $prefixKelasAsal)
-                        ? substr($kelasAsal->nama_kelas, strlen($prefixKelasAsal))
-                        : '';
-
-                    if (!preg_match('/^[A-Za-z]+$/', $rombel)) {
+                if ($naikDisetujui && !$lulus) {
+                    $tingkatTujuan = TingkatKelasHelper::berikutnya($kelasMasterAsal->tingkat);
+                    if (!$tingkatTujuan || $tingkatTujuan === 'LULUS') {
                         throw ValidationException::withMessages([
-                            'kelas' => "Kode rombel pada penempatan siswa sebelumnya {$placement->id} tidak valid.",
+                            'siswa' => "Tingkat tujuan untuk penempatan siswa {$placement->id} tidak dapat ditentukan.",
                         ]);
                     }
 
-                    $namaKelasTujuan = $tingkatTujuan . $rombel;
+                    $kelasTujuan = $targetClassBySourceId[$kelasAsal->id] ?? null;
 
-                    $kelasTujuan = Kelas::where('nama_kelas', $namaKelasTujuan)
-                        ->whereHas('kelasGrup', function ($query) use ($siswa, $tingkatTujuan) {
-                            $query->where('angkatan_id', $siswa->angkatan_id)
-                                ->whereHas('kelasMaster', function ($query) use ($tingkatTujuan) {
-                                    $query->where('tingkat', $tingkatTujuan);
-                                });
-                        })
-                        ->first();
-
-                    if (
-                        !$kelasTujuan ||
-                        (int) $kelasTujuan->kelasGrup?->angkatan_id !== (int) $siswa->angkatan_id ||
-                        $kelasTujuan->kelasGrup?->kelasMaster?->tingkat !== $tingkatTujuan
-                    ) {
+                    if (!$kelasTujuan || $kelasTujuan->kelasGrup?->kelasMaster?->tingkat !== $tingkatTujuan) {
                         throw ValidationException::withMessages([
-                            'kelas' => "Kelas tujuan {$namaKelasTujuan} untuk penempatan siswa {$placement->id}, tingkat {$kelasMasterAsal->tingkat}, Angkatan {$siswa->angkatan_id} tidak tersedia.",
+                            'kelas' => "Kelas tujuan tingkat {$tingkatTujuan} untuk penempatan siswa {$placement->id} tidak dapat disiapkan.",
                         ]);
                     }
+                }
 
+                if ($kelasTujuan) {
                     $placementsTujuan = PenempatanSiswa::where('siswa_id', $siswa->id)
                         ->where('tahun_ajaran_id', $ganjil->id)
                         ->whereNull('tanggal_keluar')
@@ -546,24 +546,21 @@ class TahunAjaranController extends Controller
                             'siswa' => 'Penempatan siswa pada periode berikutnya menunjuk ke kelas yang berbeda.',
                         ]);
                     }
-                } else {
-                    $placementTujuan = PenempatanSiswa::where('siswa_id', $siswa->id)
-                        ->where('tahun_ajaran_id', $ganjil->id)
-                        ->whereNull('tanggal_keluar')
-                        ->lockForUpdate()
-                        ->first();
-
-                    if ($placementTujuan) {
-                        throw ValidationException::withMessages([
-                            'siswa' => 'Siswa tingkat VI sudah memiliki penempatan siswa aktif pada periode berikutnya.',
-                        ]);
-                    }
+                } elseif (PenempatanSiswa::where('siswa_id', $siswa->id)
+                    ->where('tahun_ajaran_id', $ganjil->id)
+                    ->whereNull('tanggal_keluar')
+                    ->lockForUpdate()
+                    ->exists()) {
+                    throw ValidationException::withMessages([
+                        'siswa' => 'Siswa tanpa keputusan promosi sudah memiliki penempatan aktif pada periode tujuan.',
+                    ]);
                 }
 
                 $plans[] = [
                     'source' => $placement,
                     'target_class' => $kelasTujuan,
                     'target_placement' => $placementTujuan,
+                    'lulus' => $lulus,
                 ];
             }
 
@@ -571,12 +568,17 @@ class TahunAjaranController extends Controller
             $dibuat = 0;
             $sudahAda = 0;
             $lulus = 0;
+            $belumDitempatkan = 0;
 
             foreach ($plans as $plan) {
                 $plan['source']->update(['tanggal_keluar' => $tanggalRollover]);
 
                 if (!$plan['target_class']) {
-                    $lulus++;
+                    if ($plan['lulus']) {
+                        $lulus++;
+                    } else {
+                        $belumDitempatkan++;
+                    }
                     continue;
                 }
 
@@ -604,7 +606,7 @@ class TahunAjaranController extends Controller
                 'tanggal_mulai' => $tanggalRollover,
             ]);
 
-            return compact('dibuat', 'sudahAda', 'lulus');
+            return compact('dibuat', 'sudahAda', 'lulus', 'belumDitempatkan');
         });
     }
 
@@ -628,7 +630,7 @@ class TahunAjaranController extends Controller
 
     private function ringkasanAnnualRollover(array $hasil): string
     {
-        return "Penempatan siswa dibuat: {$hasil['dibuat']}; sudah ada: {$hasil['sudahAda']}; ditutup sebagai LULUS: {$hasil['lulus']}.";
+        return "Penempatan dibuat untuk siswa naik: {$hasil['dibuat']}; sudah ada: {$hasil['sudahAda']}; belum ditempatkan otomatis: {$hasil['belumDitempatkan']}; lulus: {$hasil['lulus']}.";
     }
     public function lanjutSemester()
     {

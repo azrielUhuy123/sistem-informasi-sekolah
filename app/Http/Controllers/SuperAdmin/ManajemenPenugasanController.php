@@ -4,12 +4,14 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\DataKepegawaian;
+use App\Models\Guru;
 use App\Models\Penugasan;
 use App\Models\PenugasanItem;
 use App\Models\PembinaEkskul;
 use App\Models\PengampuMapel;
 use App\Models\TahunAjaran;
 use App\Models\WaliKelas;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -145,6 +147,10 @@ class ManajemenPenugasanController extends Controller
 
             foreach ($records as $penugasan) {
                 $this->validatePublish($penugasan, $activeYearId);
+            }
+
+            if ($requiresActiveYear) {
+                $this->validateWaliClassAssignments($records, (int) $activeYearId);
             }
 
             foreach ($records as $penugasan) {
@@ -321,6 +327,46 @@ class ManajemenPenugasanController extends Controller
                     ->where('id', '!=', $penugasan->id))
                 ->exists();
             if ($exists) abort(422, 'Penugasan aktif ganda tidak diperbolehkan.');
+        }
+    }
+
+    private function validateWaliClassAssignments(EloquentCollection $records, int $activeYearId): void
+    {
+        $teacherByClass = [];
+
+        foreach ($records as $record) {
+            $guruId = (int) Guru::query()
+                ->where('data_kepegawaian_id', $record->data_kepegawaian_id)
+                ->value('id');
+
+            foreach ($record->items->where('type', 'wali') as $item) {
+                foreach ($item->details as $detail) {
+                    if (! $detail->kelas_id) {
+                        continue;
+                    }
+
+                    $classId = (int) $detail->kelas_id;
+                    $existingAssignment = WaliKelas::query()
+                        ->where('kelas_id', $classId)
+                        ->first();
+
+                    if (
+                        $existingAssignment
+                        && (
+                            (int) $existingAssignment->guru_id !== $guruId
+                            || (int) $existingAssignment->tahun_ajaran_id !== $activeYearId
+                        )
+                    ) {
+                        abort(422, 'Kelas tersebut sudah memiliki wali kelas. Pilih kelas lain atau cabut penugasan lama terlebih dahulu.');
+                    }
+
+                    if (isset($teacherByClass[$classId]) && $teacherByClass[$classId] !== $guruId) {
+                        abort(422, 'Kelas yang sama tidak dapat ditugaskan kepada lebih dari satu wali kelas.');
+                    }
+
+                    $teacherByClass[$classId] = $guruId;
+                }
+            }
         }
     }
 

@@ -20,7 +20,7 @@
 
 @endphp
 
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
 
     <x-table.page-header
         icon="bi-calendar-week"
@@ -266,4 +266,5 @@
 
 </style>
 
+</x-table.page>
 @endsection

@@ -3,6 +3,7 @@
     $canYear = $user->hasFeature('operator.school_year');
     $canClasses = $user->hasFeature('operator.classes');
     $canStudents = $user->hasFeature('operator.students');
+    $canGenerateNis = $user->hasFeature('operator.nis_generate');
     $canTeachers = $user->hasFeature('operator.teachers');
     $canSubjects = $user->hasFeature('operator.subjects');
     $canSchedule = $user->hasFeature('operator.schedule');
@@ -11,7 +12,7 @@
     $canEmployees = $user->hasFeature('operator.employees');
     $canAccounts = $user->hasFeature('operator.accounts');
     $canSearch = $user->hasFeature('operator.search');
-    $showSchoolMenu = $canClasses || $canStudents || $canTeachers || $canSubjects || $canSchedule || $canExtracurriculars;
+    $showSchoolMenu = $canClasses || $canStudents || $canGenerateNis || $canTeachers || $canSubjects || $canSchedule || $canExtracurriculars;
     $hasOperatorAccess = $user->hasAnyAssignmentMenu(array_keys(config('assignment_menus.types.operator.menus', [])));
 @endphp
 
@@ -51,7 +52,7 @@
             <i class="bi bi-chevron-right dropdown-arrow" id="arrowSekolah"></i>
         </button>
 
-        <div class="submenu {{ request()->is('tu/kelas*') || request()->is('tu/siswa*') || request()->is('tu/guru*') || request()->is('tu/jadwal-final*') || request()->is('tu/mapel*') || request()->is('tu/ekskul*') ? 'show' : '' }}" id="menuSekolah">
+        <div class="submenu {{ request()->is('tu/kelas*') || request()->is('tu/siswa*') || request()->is('tu/ppdb/generate-nis*') || request()->is('tu/guru*') || request()->is('tu/jadwal-final*') || request()->is('tu/mapel*') || request()->is('tu/ekskul*') ? 'show' : '' }}" id="menuSekolah">
             @if($canClasses)
                 <a class="menu-item" href="{{ route('tu.kelas.index') }}">
                     <div class="menu-left"><i class="bi bi-people"></i><span>Kelas</span></div>
@@ -60,6 +61,11 @@
             @if($canStudents)
                 <a class="menu-item" href="{{ route('tu.siswa.index') }}">
                     <div class="menu-left"><i class="bi bi-mortarboard"></i><span>Siswa</span></div>
+                </a>
+            @endif
+            @if($canGenerateNis)
+                <a class="menu-item {{ request()->is('tu/ppdb/generate-nis*') ? 'active' : '' }}" href="{{ route('tu.ppdb.generate-nis.index') }}">
+                    <div class="menu-left"><i class="bi bi-key"></i><span>Generate NIS</span></div>
                 </a>
             @endif
             @if($canTeachers)
@@ -95,11 +101,9 @@
         </button>
 
         <div class="submenu {{ request()->is('tu/dokumen*') || request()->is('tu/pengajuan-surat*') || request()->is('tu/nomor-surat*') ? 'show' : '' }}" id="menuArsip">
-            <a class="menu-item" href="{{ route('tu.dokumen.sekolah') }}">
+            <a class="menu-item {{ request()->routeIs('tu.dokumen.sekolah', 'tu.dokumen.siswa') ? 'active' : '' }}"
+                href="{{ route('tu.dokumen.sekolah') }}">
                 <div class="menu-left"><i class="bi bi-file-earmark-text"></i><span>Arsip Dokumen</span></div>
-            </a>
-            <a class="menu-item" href="{{ route('tu.dokumen.siswa') }}">
-                <div class="menu-left"><i class="bi bi-mortarboard-fill"></i><span>Arsip Dokumen Siswa</span></div>
             </a>
             <a class="menu-item" href="{{ route('tu.pengajuan-surat.index') }}">
                 <div class="menu-left"><i class="bi bi-send-check"></i><span>Pengajuan Surat</span></div>
@@ -111,12 +115,9 @@
     @endif
 
     @if($canEmployees)
-        <a class="menu-item" href="{{ route('tu.datakepegawaian.index') }}">
-            <div class="menu-left"><i class="bi bi-people-fill"></i><span>Data Kepegawaian</span></div>
-        </a>
-        <a class="menu-item {{ request()->is('tu/pegawai/perubahan*') ? 'active' : '' }}"
-            href="{{ route('tu.pegawai-changes.index') }}">
-            <div class="menu-left"><i class="bi bi-person-check"></i><span>Verifikasi Perubahan</span></div>
+        <a class="menu-item {{ request()->routeIs('tu.datakepegawaian.*', 'tu.pegawai-changes.*') ? 'active' : '' }}"
+            href="{{ route('tu.datakepegawaian.index') }}">
+            <div class="menu-left"><i class="bi bi-people-fill"></i><span>Manajemen Kepegawaian</span></div>
         </a>
     @endif
 

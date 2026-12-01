@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
 
     <x-table.page-header
         icon="bi-envelope"
@@ -89,6 +89,6 @@
         </div>
         <x-table.pagination :paginator="$nomorSurat" />
     </x-table.card>
-</div>
+</x-table.page>
 
 @endsection

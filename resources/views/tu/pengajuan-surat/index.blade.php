@@ -4,11 +4,16 @@
 
 @section('content')
 
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'Operator'],
+            ['label' => 'Arsip & Dokumen'],
+            ['label' => 'Pengajuan Surat'],            
+        ]"
+    />
 
-    <x-table.page-header
-        icon="bi-file-earmark-text"
-        eyebrow="Administrasi / Pengajuan Surat"
+    <x-table.page-header        
         title="Data Pengajuan Surat"
         description="Kelola pengajuan surat atau laporan untuk divalidasi kepala sekolah."
     />
@@ -22,55 +27,92 @@
     <x-table.card
         title="Daftar Pengajuan Surat"
         subtitle="Seluruh Pengajuan Surat pada SDN Mekar Jaya"
-        :count="$pengajuan->count()"
+        :count="$pengajuan->total()"
         count-label="data"
     >
  
         <x-slot:toolbar>
-            <x-table.local-toolbar
-                search-id="searchInput"
+            <x-table.toolbar
+                table-id="dt-tu-pengajuan-surat"
+                :action="route('tu.pengajuan-surat.index')"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
                 search-label="Cari pengajuan surat"
-                search-placeholder="Cari dokumen..."
+                search-placeholder="Nama atau kategori surat..."
+                :filter-groups="[
+                    [
+                        'name' => 'kategori',
+                        'title' => 'Kategori',
+                        'options' => $kategoriOptions,
+                        'selected' => $selectedKategori,
+                    ],
+                    [
+                        'name' => 'status',
+                        'title' => 'Status',
+                        'options' => $statusOptions,
+                        'selected' => $selectedStatus,
+                    ],
+                ]"
+                filter-label="Filter"
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
+                :creatable="true"
+                :create-url="route('tu.pengajuan-surat.create')"
+                create-label="Tambah Dokumen"
             >
-                <x-button.add
-                    :href="route('tu.pengajuan-surat.create')"
-                    label="Tambah Dokumen Sekolah"
-                />
-            </x-table.local-toolbar>
+                <x-slot:columnMenu>
+                    @foreach ([
+                        'document' => 'Nama dokumen',
+                        'category' => 'Kategori',
+                        'status' => 'Status',
+                        'action' => 'Aksi',
+                    ] as $column => $label)
+                        <label class="dt-column-menu__option">
+                            <input type="checkbox" data-dt-column="{{ $column }}" checked>
+                            <span>{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </x-slot:columnMenu>
+            </x-table.toolbar>
         </x-slot:toolbar>
+
+        <x-table.chips
+            :criteria="[
+                ['name' => 'search', 'label' => 'Search', 'value' => $search],
+                ['name' => 'kategori', 'label' => 'Kategori', 'value' => $selectedKategori],
+                ['name' => 'status', 'label' => 'Status', 'value' => $selectedStatus],
+            ]"
+        />
+
         <div class="table-responsive dt-siswa-table-wrap">
-            <table class="table table-hover align-middle dt-table">
+            <table id="dt-tu-pengajuan-surat" class="table table-hover align-middle dt-table">
+                <colgroup>
+                    <col data-dt-column="document">
+                    <col data-dt-column="category">
+                    <col data-dt-column="status">
+                    <col data-dt-column="action">
+                </colgroup>
                 <thead>
                     <tr>
-                        <x-table.heading width="70px">No</x-table.heading>
-                        <x-table.heading>Nama Dokumen</x-table.heading>
-                        <x-table.heading width="150px">Kategori</x-table.heading>
-                        <x-table.heading width="150px">Status</x-table.heading>
-                        <x-table.heading width="90px">Aksi</x-table.heading>
+                        <x-table.heading column="document">Nama Dokumen</x-table.heading>
+                        <x-table.heading width="150px" column="category">Kategori</x-table.heading>
+                        <x-table.heading width="150px" column="status">Status</x-table.heading>
+                        <x-table.heading width="90px" column="action">Aksi</x-table.heading>
                     </tr>
                 </thead>
-                <tbody id="tablePengajuan">
+                <tbody>
                     @forelse($pengajuan as $row)
                         <tr>
-                            <td>
-                                <span class="badge bg-light text-dark rounded-circle">
-                                    {{ $loop->iteration }}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center">                                    
-                                    <div>
-                                        <div class="fw-semibold">{{ $row->nama_surat }}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="badge bg-teal rounded-pill px-3 py-2">
+                            <td data-dt-column="document" class="fw-semibold">{{ $row->nama_surat }}</td>
+                            <td data-dt-column="category">
+                                
                                     {{ $row->kategori_surat }}
-                                </span>
+                                
                             </td>
-                            <td>
-                                @if($row->status == 'draft')
+                            <td data-dt-column="status">
+                                @if(in_array($row->status, ['draft', 'pending'], true))
                                     <span class="badge-status pending">
                                         <i class="bi bi-hourglass-split me-2"></i> Validasi
                                     </span>
@@ -84,7 +126,7 @@
                                     </span>
                                 @endif
                             </td>
-                            <td>
+                            <td data-dt-column="action">
                                 <x-table.actions>                                 
                                     <li>
                                         <a class="dropdown-item" href="{{ route('tu.pengajuan-surat.show', $row->id) }}">
@@ -117,86 +159,16 @@
                         </tr>
                     @empty
                         <x-table.empty
-                            :colspan="5"
-                            title="Belum ada pengajuan surat"
-                            description="Pengajuan surat belum tersedia."
+                            :colspan="4"
+                            title="Tidak ada pengajuan surat yang sesuai dengan pencarian atau filter."
                         />
                     @endforelse
                 </tbody>
             </table>
         </div>
+
+        <x-table.pagination :paginator="$pengajuan" :show-summary="true"/>
     </x-table.card>
 
-</div>
-<style>
-
-.surat-icon{
-
-    width:50px;
-
-    height:50px;
-
-    border-radius:16px;
-
-    background:linear-gradient(135deg,#2563eb,#0f4c81);
-
-    color:#fff;
-
-    display:flex;
-
-    align-items:center;
-
-    justify-content:center;
-
-    font-size:1.2rem;
-
-    flex-shrink:0;
-
-}
-
-@media(max-width:768px){
-
-    .surat-icon{
-
-        width:42px;
-
-        height:42px;
-
-        font-size:1rem;
-
-    }
-
-}
-
-</style>
-{{-- SEARCH --}}
-<script>
-
-    const searchInput =
-        document.getElementById('searchInput');
-
-    searchInput.addEventListener('keyup', function () {
-
-        const keyword =
-            this.value.toLowerCase();
-
-        const rows =
-            document.querySelectorAll(
-                '#tablePengajuan tr'
-            );
-
-        rows.forEach(row => {
-
-            const text =
-                row.innerText.toLowerCase();
-
-            row.style.display =
-                text.includes(keyword)
-                ? ''
-                : 'none';
-
-        });
-    });
-
-</script>
+</x-table.page>
 @endsection

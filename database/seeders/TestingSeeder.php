@@ -22,6 +22,8 @@ class TestingSeeder extends Seeder
             );
         }
 
+        $this->call(MasterAkademikAwalSeeder::class);
+
         /*
         |--------------------------------------------------------------------------
         | Data Kepegawaian Testing

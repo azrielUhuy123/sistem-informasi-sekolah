@@ -3,7 +3,7 @@
 @section('title', 'Pengampu Mapel')
 
 @section('content')
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
     <x-table.page-header
         icon="bi-book"
         eyebrow="Data Akademik / Penugasan"
@@ -249,7 +249,7 @@
         </div>
         
     </x-table.card>    
-</div>
+</x-table.page>
 
 @if ($guruTerpilih)
     <script>

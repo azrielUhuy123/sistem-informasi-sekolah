@@ -3,7 +3,7 @@
 @section('title', 'Monitoring Data Pegawai')
 
 @section('content')
-<div class="container-fluid dt-siswa-page">
+<x-table.page>
     <x-table.breadcrumb
         :items="[
             [
@@ -144,5 +144,5 @@
     </div>
         <x-table.pagination :paginator="$employees" :show-summary="true" />
     </x-table.card>
-</div>
+</x-table.page>
 @endsection

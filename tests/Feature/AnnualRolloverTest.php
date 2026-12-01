@@ -15,6 +15,7 @@ use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use App\Services\CohortClassStructureService;
 use Tests\TestCase;
 
 class AnnualRolloverTest extends TestCase
@@ -31,6 +32,7 @@ class AnnualRolloverTest extends TestCase
     public function test_grade_one_placement_moves_to_grade_two_in_the_same_cohort(): void
     {
         $fixture = $this->makeRolloverFixture('I');
+        $this->createDecision($fixture, 'naik', 'approved');
         $this->assertSame('I', $fixture['sourceClass']->kelasGrup->kelasMaster->tingkat);
         $this->assertSame($fixture['sourcePeriod']->id, TahunAjaran::where('status', 'aktif')->where('semester', 'Genap')->value('id'));
         $this->assertSame(1, PenempatanSiswa::where('tahun_ajaran_id', $fixture['sourcePeriod']->id)->whereNull('tanggal_keluar')->count());
@@ -54,6 +56,7 @@ class AnnualRolloverTest extends TestCase
     public function test_grade_two_placement_moves_to_grade_three(): void
     {
         $fixture = $this->makeRolloverFixture('II');
+        $this->createDecision($fixture, 'naik', 'approved');
 
         $this->post('/tu/tahun/tutup')->assertSessionHas('success');
 
@@ -63,10 +66,59 @@ class AnnualRolloverTest extends TestCase
     public function test_grade_five_placement_moves_to_grade_six(): void
     {
         $fixture = $this->makeRolloverFixture('V');
+        $this->createDecision($fixture, 'naik', 'approved');
 
         $this->post('/tu/tahun/tutup')->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'VIA');
+    }
+
+    public function test_missing_pending_and_tinggal_decisions_do_not_create_target_placements(): void
+    {
+        $fixture = $this->makeRolloverFixture('I', studentCount: 3);
+        $placements = PenempatanSiswa::where('tahun_ajaran_id', $fixture['sourcePeriod']->id)
+            ->orderBy('id')
+            ->get();
+
+        foreach ([
+            [$placements[0], 'tinggal', 'approved'],
+            [$placements[1], 'naik', 'pending'],
+        ] as [$placement, $status, $approvalStatus]) {
+            $studentFixture = $fixture;
+            $studentFixture['siswa'] = Siswa::findOrFail($placement->siswa_id);
+            $this->createDecision($studentFixture, $status, $approvalStatus);
+        }
+
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+
+        $this->assertSame(0, PenempatanSiswa::where('tahun_ajaran_id', $fixture['targetPeriod']->id)
+            ->whereNull('tanggal_keluar')
+            ->count());
+        $this->assertSame(3, PenempatanSiswa::where('tahun_ajaran_id', $fixture['sourcePeriod']->id)
+            ->whereNotNull('tanggal_keluar')
+            ->count());
+    }
+
+    public function test_approved_promotion_can_continue_in_a_different_cohort_class(): void
+    {
+        $fixture = $this->makeRolloverFixture('I');
+        $sourceClass = Kelas::where('nama_kelas', 'IA')
+            ->whereHas('kelasGrup', fn ($query) => $query->where('angkatan_id', $fixture['otherAngkatan']->id))
+            ->firstOrFail();
+        $targetClass = $this->createClass($fixture['otherAngkatan'], 'II', 'IIA');
+        $fixture['sourceClass'] = $sourceClass;
+        $fixture['sourcePlacement']->update(['kelas_id' => $sourceClass->id]);
+        $this->createDecision($fixture, 'naik', 'approved');
+
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+
+        $targetPlacement = PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
+            ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
+            ->whereNull('tanggal_keluar')
+            ->firstOrFail();
+
+        $this->assertSame($targetClass->id, $targetPlacement->kelas_id);
+        $this->assertNotSame($fixture['siswa']->angkatan_id, $targetClass->kelasGrup->angkatan_id);
     }
 
     public function test_grade_six_closes_source_without_creating_a_grade_seven_placement(): void
@@ -75,7 +127,7 @@ class AnnualRolloverTest extends TestCase
         $this->createDecision($fixture, 'naik', 'approved');
 
         $this->post('/tu/tahun/tutup')
-            ->assertSessionHas('success', fn (string $message) => str_contains($message, 'ditutup sebagai LULUS: 1'));
+            ->assertSessionHas('success', fn (string $message) => str_contains($message, 'lulus: 1'));
 
         $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
         $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
@@ -83,6 +135,52 @@ class AnnualRolloverTest extends TestCase
             ->count());
         $this->assertSame('selesai', $fixture['sourcePeriod']->fresh()->status);
         $this->assertSame('aktif', $fixture['targetPeriod']->fresh()->status);
+    }
+
+    public function test_first_ganjil_activation_creates_default_grade_one_rooms_only(): void
+    {
+        $targetPeriod = TahunAjaran::create([
+            'tahun' => '2027/2028',
+            'semester' => 'Ganjil',
+            'status' => 'draft',
+        ]);
+
+        $this->post(route('tu.tahun.aktifkan', $targetPeriod))
+            ->assertSessionHas('success');
+
+        $cohort = Angkatan::where('tahun', 2027)->firstOrFail();
+        $gradeOne = KelasGrup::where('angkatan_id', $cohort->id)
+            ->whereHas('kelasMaster', fn ($query) => $query->where('tingkat', 'I'))
+            ->firstOrFail();
+
+        $this->assertSame(
+            ['IA', 'IB', 'IC', 'ID'],
+            Kelas::where('kelas_grup_id', $gradeOne->id)->orderBy('nama_kelas')->pluck('nama_kelas')->all()
+        );
+        $this->assertSame(1, KelasGrup::where('angkatan_id', $cohort->id)->count());
+
+        app(CohortClassStructureService::class)->ensureEntryGrade($cohort);
+        $this->assertSame(4, Kelas::where('kelas_grup_id', $gradeOne->id)->count());
+    }
+
+    public function test_rollover_creates_grade_one_for_preexisting_target_cohort_and_clones_only_grade_one_rooms(): void
+    {
+        $fixture = $this->makeRolloverFixture('I');
+        $this->createDecision($fixture, 'naik', 'approved');
+        Kelas::whereHas('kelasGrup', fn ($query) => $query
+            ->where('angkatan_id', $fixture['otherAngkatan']->id))
+            ->forceDelete();
+
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+
+        $targetEntryGroup = KelasGrup::where('angkatan_id', $fixture['otherAngkatan']->id)
+            ->whereHas('kelasMaster', fn ($query) => $query->where('tingkat', 'I'))
+            ->firstOrFail();
+        $this->assertSame(
+            ['IA'],
+            Kelas::where('kelas_grup_id', $targetEntryGroup->id)->pluck('nama_kelas')->all()
+        );
+        $this->assertSame(1, KelasGrup::where('angkatan_id', $fixture['otherAngkatan']->id)->count());
     }
 
     public function test_grade_six_approved_naik_closes_placement_without_creating_a_target(): void
@@ -99,22 +197,17 @@ class AnnualRolloverTest extends TestCase
         $this->assertSame($fixture['angkatan']->id, $fixture['siswa']->fresh()->angkatan_id);
     }
 
-    public function test_grade_six_approved_tinggal_repeats_same_cohort_and_rombel(): void
+    public function test_grade_six_approved_tinggal_has_no_automatic_target_placement(): void
     {
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $this->createDecision($fixture, 'tinggal', 'approved');
 
         $this->post('/tu/tahun/tutup')->assertSessionHas('success');
 
-        $targetPlacement = PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
+        $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
             ->whereNull('tanggal_keluar')
-            ->firstOrFail();
-
-        $this->assertSame($fixture['sourceClass']->id, $targetPlacement->kelas_id);
-        $this->assertSame('VI', $targetPlacement->kelas->kelasGrup->kelasMaster->tingkat);
-        $this->assertSame($fixture['angkatan']->id, $targetPlacement->kelas->kelasGrup->angkatan_id);
-        $this->assertSame($fixture['angkatan']->id, $fixture['siswa']->fresh()->angkatan_id);
+            ->count());
         $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
     }
 
@@ -182,7 +275,7 @@ class AnnualRolloverTest extends TestCase
         $this->assertSame(1, (int) $user->fresh()->is_active);
     }
 
-    public function test_superadmin_approval_for_grade_one_still_moves_the_placement(): void
+    public function test_superadmin_approval_records_decision_without_moving_placement_until_rollover(): void
     {
         $fixture = $this->makeRolloverFixture('I');
         $decision = $this->createDecision($fixture, 'naik', 'pending');
@@ -198,11 +291,20 @@ class AnnualRolloverTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame('approved', $decision->fresh()->approval_status);
-        $this->assertNotNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
-        $this->assertDatabaseHas('penempatan_siswa', [
+        $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
+        $this->assertDatabaseMissing('penempatan_siswa', [
             'siswa_id' => $fixture['siswa']->id,
             'kelas_id' => $targetClass->id,
             'tahun_ajaran_id' => $fixture['sourcePeriod']->id,
+            'tanggal_keluar' => null,
+        ]);
+
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+
+        $this->assertDatabaseHas('penempatan_siswa', [
+            'siswa_id' => $fixture['siswa']->id,
+            'kelas_id' => $targetClass->id,
+            'tahun_ajaran_id' => $fixture['targetPeriod']->id,
             'tanggal_keluar' => null,
         ]);
     }
@@ -307,7 +409,7 @@ class AnnualRolloverTest extends TestCase
             ->count());
     }
 
-    public function test_valid_multi_student_approval_batch_is_approved_as_a_whole(): void
+    public function test_valid_multi_student_approval_batch_waits_for_annual_rollover(): void
     {
         $fixture = $this->makeRolloverFixture('I', studentCount: 2);
         $sourcePlacements = PenempatanSiswa::where('kelas_id', $fixture['sourceClass']->id)
@@ -335,11 +437,17 @@ class AnnualRolloverTest extends TestCase
         $this->assertSame(2, $decisions->filter(fn (KeputusanKenaikan $decision) =>
             $decision->fresh()->approval_status === 'approved'
         )->count());
-        $this->assertSame(0, PenempatanSiswa::where('kelas_id', $fixture['sourceClass']->id)
+        $this->assertSame(2, PenempatanSiswa::where('kelas_id', $fixture['sourceClass']->id)
             ->where('tahun_ajaran_id', $fixture['sourcePeriod']->id)
             ->whereNull('tanggal_keluar')
             ->count());
-        $this->assertSame(2, PenempatanSiswa::where('tahun_ajaran_id', $fixture['sourcePeriod']->id)
+        $this->assertSame(0, PenempatanSiswa::where('tahun_ajaran_id', $fixture['targetPeriod']->id)
+            ->whereNull('tanggal_keluar')
+            ->count());
+
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+
+        $this->assertSame(2, PenempatanSiswa::where('tahun_ajaran_id', $fixture['targetPeriod']->id)
             ->whereNull('tanggal_keluar')
             ->whereHas('kelas', fn ($query) => $query->where('nama_kelas', 'IIA'))
             ->count());
@@ -362,7 +470,7 @@ class AnnualRolloverTest extends TestCase
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
     }
 
-    public function test_superadmin_vi_reject_keeps_source_placement_open_and_rejected_is_not_final(): void
+    public function test_superadmin_vi_reject_is_skipped_by_rollover_and_source_history_is_closed(): void
     {
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $decision = $this->createDecision($fixture, 'naik', 'pending');
@@ -378,7 +486,11 @@ class AnnualRolloverTest extends TestCase
         $this->assertSame('rejected', $decision->fresh()->approval_status);
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
         $this->withoutMiddleware();
-        $this->assertRolloverRejected($fixture);
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
+        $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
+            ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
+            ->count());
     }
 
     public function test_superadmin_approval_from_wrong_year_is_not_found(): void
@@ -450,7 +562,7 @@ class AnnualRolloverTest extends TestCase
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
     }
 
-    public function test_approval_rejects_student_cohort_mismatch_and_wrong_class_scope(): void
+    public function test_approval_rejects_missing_placement_and_wrong_class_scope(): void
     {
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $wrongCohortStudent = Siswa::create([
@@ -482,9 +594,9 @@ class AnnualRolloverTest extends TestCase
         $this->from('/tu/tahun')
             ->post('/tu/tahun/tutup')
             ->assertRedirect('/tu/tahun')
-            ->assertSessionHasErrors('siswa');
+            ->assertSessionHas('success');
 
-        $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
+        $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
 
         $otherClass = $this->createClass($fixture['angkatan'], 'VI', 'VIB');
         $wrongClassDecision = KeputusanKenaikan::create([
@@ -501,7 +613,7 @@ class AnnualRolloverTest extends TestCase
             ->patch(route('superadmin.monitoring-kenaikan.approve', $otherClass), [
                 'confirmation' => 'NAIK KELAS',
             ])
-            ->assertSessionHasErrors('siswa');
+            ->assertNotFound();
 
         $this->assertSame('pending', $wrongClassDecision->fresh()->approval_status);
         $this->assertSame('pending', $decision->fresh()->approval_status);
@@ -532,7 +644,7 @@ class AnnualRolloverTest extends TestCase
             ->count());
     }
 
-    public function test_route_approved_vi_decision_is_consumed_by_annual_rollover(): void
+    public function test_route_approved_vi_tinggal_decision_leaves_student_unplaced_after_rollover(): void
     {
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $decision = $this->createDecision($fixture, 'tinggal', 'pending');
@@ -550,38 +662,49 @@ class AnnualRolloverTest extends TestCase
     $this->withoutMiddleware();
         $this->post('/tu/tahun/tutup')->assertSessionHas('success');
 
-        $targetPlacement = PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
+    $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
             ->whereNull('tanggal_keluar')
-            ->firstOrFail();
-        $this->assertSame($fixture['sourceClass']->id, $targetPlacement->kelas_id);
+        ->count());
         $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
     }
 
-    public function test_grade_six_without_a_decision_is_not_rolled_over(): void
+    public function test_grade_six_without_a_decision_is_closed_without_a_target_placement(): void
     {
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
 
-        $this->assertRolloverRejected($fixture);
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
+        $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
+            ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
+            ->count());
     }
 
-    public function test_grade_six_pending_decision_is_not_rolled_over(): void
+    public function test_grade_six_pending_decision_is_closed_without_a_target_placement(): void
     {
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $this->createDecision($fixture, 'naik', 'pending');
 
-        $this->assertRolloverRejected($fixture);
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
+        $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
+            ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
+            ->count());
     }
 
-    public function test_grade_six_rejected_decision_is_not_rolled_over(): void
+    public function test_grade_six_rejected_decision_is_closed_without_a_target_placement(): void
     {
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $this->createDecision($fixture, 'naik', 'rejected');
 
-        $this->assertRolloverRejected($fixture);
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
+        $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
+            ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
+            ->count());
     }
 
-    public function test_grade_six_pending_student_aborts_the_entire_batch(): void
+    public function test_grade_six_pending_student_is_skipped_without_aborting_the_batch(): void
     {
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false, studentCount: 2);
         $placements = PenempatanSiswa::where('tahun_ajaran_id', $fixture['sourcePeriod']->id)
@@ -593,10 +716,12 @@ class AnnualRolloverTest extends TestCase
         $firstFixture['sourceClass'] = Kelas::findOrFail($placements[0]->kelas_id);
         $this->createDecision($firstFixture, 'naik', 'approved');
 
-        $this->assertRolloverRejected($fixture);
-
-        $this->assertSame(2, PenempatanSiswa::where('tahun_ajaran_id', $fixture['sourcePeriod']->id)
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->assertSame(0, PenempatanSiswa::where('tahun_ajaran_id', $fixture['targetPeriod']->id)
             ->whereNull('tanggal_keluar')
+            ->count());
+        $this->assertSame(2, PenempatanSiswa::where('tahun_ajaran_id', $fixture['sourcePeriod']->id)
+            ->whereNotNull('tanggal_keluar')
             ->count());
     }
 
@@ -620,11 +745,11 @@ class AnnualRolloverTest extends TestCase
         $this->assertRolloverRejected($fixture);
     }
 
-    public function test_grade_six_tinggal_rejects_invalid_source_rombel_before_mutation(): void
+    public function test_non_graduating_promotion_requires_valid_source_rombel_before_mutation(): void
     {
-        $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
-        $fixture['sourceClass']->update(['nama_kelas' => 'VI1']);
-        $this->createDecision($fixture, 'tinggal', 'approved');
+        $fixture = $this->makeRolloverFixture('I');
+        $fixture['sourceClass']->update(['nama_kelas' => 'I1']);
+        $this->createDecision($fixture, 'naik', 'approved');
 
         $this->from('/tu/tahun')
             ->post('/tu/tahun/tutup')
@@ -636,41 +761,43 @@ class AnnualRolloverTest extends TestCase
         $this->assertSame('draft', $fixture['targetPeriod']->fresh()->status);
     }
 
-    public function test_target_class_from_another_cohort_is_not_used(): void
+    public function test_target_class_from_another_cohort_is_not_used_when_creating_the_next_grade(): void
     {
         $fixture = $this->makeRolloverFixture('I', createTargetClass: false);
-        $this->createClass($fixture['otherAngkatan'], 'II', 'IIA');
+        $this->createDecision($fixture, 'naik', 'approved');
+        $foreignClass = $this->createClass($fixture['otherAngkatan'], 'II', 'IIA');
 
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/tutup')
-            ->assertRedirect('/tu/tahun')
-            ->assertSessionHasErrors('kelas');
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
 
-        $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
-        $this->assertSame('aktif', $fixture['sourcePeriod']->fresh()->status);
-        $this->assertSame('draft', $fixture['targetPeriod']->fresh()->status);
-        $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
+        $this->assertRollover($fixture, 'IIA');
+        $targetPlacement = PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
-            ->count());
+            ->firstOrFail();
+        $this->assertNotSame($foreignClass->id, $targetPlacement->kelas_id);
     }
 
-    public function test_missing_target_class_keeps_source_placement_open(): void
+    public function test_rollover_creates_missing_next_grade_group_and_rombel(): void
     {
         $fixture = $this->makeRolloverFixture('I', createTargetClass: false);
+        $this->createClass($fixture['angkatan'], 'I', 'IB');
+        $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/tutup')
-            ->assertRedirect('/tu/tahun')
-            ->assertSessionHasErrors('kelas');
+        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
 
-        $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
-        $this->assertSame('aktif', $fixture['sourcePeriod']->fresh()->status);
-        $this->assertSame('draft', $fixture['targetPeriod']->fresh()->status);
+        $this->assertRollover($fixture, 'IIA');
+        $targetGroup = KelasGrup::where('angkatan_id', $fixture['angkatan']->id)
+            ->whereHas('kelasMaster', fn ($query) => $query->where('tingkat', 'II'))
+            ->firstOrFail();
+        $this->assertSame(
+            ['IIA', 'IIB'],
+            Kelas::where('kelas_grup_id', $targetGroup->id)->orderBy('nama_kelas')->pluck('nama_kelas')->all()
+        );
     }
 
     public function test_repeating_annual_rollover_does_not_duplicate_target_placement(): void
     {
         $fixture = $this->makeRolloverFixture('I');
+        $this->createDecision($fixture, 'naik', 'approved');
 
         $this->post('/tu/tahun/tutup')->assertSessionHas('success');
         $this->post('/tu/tahun/tutup')->assertSessionHas('error');
@@ -684,6 +811,7 @@ class AnnualRolloverTest extends TestCase
     public function test_existing_matching_target_placement_is_preserved_without_a_duplicate(): void
     {
         $fixture = $this->makeRolloverFixture('I');
+        $this->createDecision($fixture, 'naik', 'approved');
         $targetClass = Kelas::where('nama_kelas', 'IIA')
             ->whereHas('kelasGrup', fn ($query) => $query->where('angkatan_id', $fixture['angkatan']->id))
             ->firstOrFail();
@@ -709,6 +837,7 @@ class AnnualRolloverTest extends TestCase
     public function test_activating_the_target_after_source_was_already_closed_uses_same_rollover(): void
     {
         $fixture = $this->makeRolloverFixture('I');
+        $this->createDecision($fixture, 'naik', 'approved');
         $fixture['sourcePeriod']->update(['status' => 'selesai']);
 
         $this->post('/tu/tahun/' . $fixture['targetPeriod']->id . '/aktifkan')
@@ -720,6 +849,7 @@ class AnnualRolloverTest extends TestCase
     public function test_activation_uses_exact_previous_year_genap_not_latest_finished_period(): void
     {
         $fixture = $this->makeRolloverFixture('I');
+        $this->createDecision($fixture, 'naik', 'approved');
         $fixture['sourcePeriod']->update(['status' => 'selesai']);
         TahunAjaran::create([
             'tahun' => '2110/2111',
@@ -753,6 +883,7 @@ class AnnualRolloverTest extends TestCase
     public function test_rollover_uses_the_active_genap_period_not_the_latest_finished_ganjil(): void
     {
         $fixture = $this->makeRolloverFixture('I');
+        $this->createDecision($fixture, 'naik', 'approved');
         $finishedGanjil = TahunAjaran::create([
             'tahun' => '2089/2090',
             'semester' => 'Ganjil',
@@ -798,6 +929,14 @@ class AnnualRolloverTest extends TestCase
     public function test_batch_failure_rolls_back_all_placements_and_period_statuses(): void
     {
         $fixture = $this->makeRolloverFixture('I', studentCount: 2);
+        $sourcePlacements = PenempatanSiswa::where('tahun_ajaran_id', $fixture['sourcePeriod']->id)
+            ->whereNull('tanggal_keluar')
+            ->get();
+        foreach ($sourcePlacements as $sourcePlacement) {
+            $studentFixture = $fixture;
+            $studentFixture['siswa'] = Siswa::findOrFail($sourcePlacement->siswa_id);
+            $this->createDecision($studentFixture, 'naik', 'approved');
+        }
         $targetPeriodId = $fixture['targetPeriod']->id;
         $targetInserts = 0;
         $insertPrefix = 'insert into ' . DB::connection()->getQueryGrammar()->wrapTable('penempatan_siswa') . ' ';
@@ -934,6 +1073,7 @@ class AnnualRolloverTest extends TestCase
 
         $angkatan = Angkatan::create(['tahun' => $angkatanYear]);
         $otherAngkatan = Angkatan::create(['tahun' => $angkatanYear + 1]);
+        $this->createClass($otherAngkatan, 'I', 'IA');
         $kelasMasterAsal = KelasMaster::firstOrCreate(['tingkat' => $sourceGrade]);
         $suffix = 'A';
         $kelasAsal = $this->createClass($angkatan, $sourceGrade, $sourceGrade . $suffix, $kelasMasterAsal);

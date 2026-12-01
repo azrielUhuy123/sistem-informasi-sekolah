@@ -3,30 +3,156 @@
 @section('title', 'Verifikasi Perubahan Data Pegawai')
 
 @section('content')
-<div class="container-fluid py-4">
-    <h3 class="mb-1">Antrean Verifikasi Perubahan Data</h3>
-    <p class="text-muted mb-4">Hanya pengajuan Guru lain yang dapat diverifikasi.</p>
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'Operator'],
+            [
+                'label' => 'Data Kepegawaian',
+                'url' => route('tu.datakepegawaian.index'),
+            ],
+            [
+                'label' => 'Verifikasi Perubahan',
+                'url' => route('tu.pegawai-changes.index'),
+            ],
+        ]"
+    />
 
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
+    <x-table.page-header        
+        title="Verifikasi Perubahan Data Pegawai"
+        description="Periksa pengajuan perubahan data pegawai yang menunggu verifikasi."
+    />
 
-    @forelse ($requests as $changeRequest)
-        <a class="card shadow-sm border-0 mb-3 text-decoration-none text-reset"
-            href="{{ route('tu.pegawai-changes.show', $changeRequest) }}">
-            <div class="card-body d-flex justify-content-between align-items-center">
-                <div>
-                    <strong>{{ $changeRequest->pegawai->nama }}</strong>
-                    <div class="small text-muted">Pengajuan #{{ $changeRequest->id }} · {{ $changeRequest->created_at->format('d-m-Y H:i') }}</div>
-                    <div class="small">{{ $changeRequest->items->where('status', 'pending')->count() }} item menunggu</div>
-                </div>
-                <span class="badge text-bg-warning">Menunggu verifikasi</span>
-            </div>
-        </a>
-    @empty
-        <div class="alert alert-info">Tidak ada pengajuan yang menunggu verifikasi.</div>
-    @endforelse
+    <x-alert.flash key="success" type="success"/>
+    <x-alert.flash key="error" type="danger"/>
 
-    {{ $requests->links() }}
-</div>
+    <x-table.card
+        title="Pengajuan Perubahan Data"
+        subtitle="Pengajuan dengan item yang masih menunggu verifikasi."
+        :count="$requests->total()"
+        count-label="pengajuan"
+    >
+        <x-slot:headerActions>
+            <nav class="dt-employee-navigation" aria-label="Navigasi Manajemen Kepegawaian">
+                <a
+                    href="{{ route('tu.datakepegawaian.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('tu.datakepegawaian.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('tu.datakepegawaian.index')) aria-current="page" @endif
+                >
+                    Data Pegawai
+                </a>
+                <a
+                    href="{{ route('tu.pegawai-changes.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('tu.pegawai-changes.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('tu.pegawai-changes.index')) aria-current="page" @endif
+                >
+                    Verifikasi Perubahan
+                </a>
+            </nav>
+        </x-slot:headerActions>
+
+        <x-slot:toolbar>
+            <x-table.toolbar
+                table-id="dt-tu-employee-changes"
+                :action="route('tu.pegawai-changes.index')"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
+                search-label="Cari pengajuan perubahan"
+                search-placeholder="Nama pegawai, NIP, atau nomor pengajuan..."
+                :filters="false"
+                :filter-options="$jabatanOptions"
+                filter-name="jabatan"
+                :filter-value="$selectedJabatan"
+                filter-label="Filter"
+                filter-menu-title="Jabatan"
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
+            >
+                <x-slot:columnMenu>
+                    @foreach ([
+                        'request' => 'Pengajuan',
+                        'employee' => 'Pegawai',
+                        'created' => 'Tanggal pengajuan',
+                        'items' => 'Item menunggu',
+                        'status' => 'Status',
+                        'action' => 'Aksi',
+                    ] as $column => $label)
+                        <label class="dt-column-menu__option">
+                            <input type="checkbox" data-dt-column="{{ $column }}" checked>
+                            <span>{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </x-slot:columnMenu>
+            </x-table.toolbar>
+        </x-slot:toolbar>
+
+        <x-table.chips
+            :criteria="[
+                [
+                    'name' => 'search',
+                    'label' => 'Search',
+                    'value' => $search,
+                ],
+                [
+                    'name' => 'jabatan',
+                    'label' => 'Jabatan',
+                    'value' => $selectedJabatan,
+                ],
+            ]"
+        />
+
+        <div class="table-responsive dt-siswa-table-wrap">
+            <table id="dt-tu-employee-changes" class="table table-hover align-middle dt-table">
+                <colgroup>
+                    <col data-dt-column="request">
+                    <col data-dt-column="employee">
+                    <col data-dt-column="created">
+                    <col data-dt-column="items">
+                    <col data-dt-column="status">
+                    <col data-dt-column="action">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <x-table.heading width="150px" column="request">Pengajuan</x-table.heading>
+                        <x-table.heading column="employee">Pegawai</x-table.heading>
+                        <x-table.heading width="190px" column="created">Tanggal Pengajuan</x-table.heading>
+                        <x-table.heading width="150px" column="items">Item Menunggu</x-table.heading>
+                        <x-table.heading width="170px" column="status">Status</x-table.heading>
+                        <x-table.heading width="120px" column="action">Aksi</x-table.heading>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($requests as $changeRequest)
+                        <tr>
+                            <td class="fw-semibold" data-dt-column="request">#{{ $changeRequest->id }}</td>
+                            <td data-dt-column="employee">{{ $changeRequest->pegawai->nama }}</td>
+                            <td data-dt-column="created">{{ $changeRequest->created_at->format('d-m-Y H:i') }}</td>
+                            <td data-dt-column="items">{{ $changeRequest->items->where('status', 'pending')->count() }}</td>
+                            <td data-dt-column="status">
+                                <span class="badge text-bg-warning">Menunggu verifikasi</span>
+                            </td>
+                            <td data-dt-column="action">
+                                <a
+                                    class="btn btn-sm btn-outline-primary dt-siswa-detail"
+                                    href="{{ route('tu.pegawai-changes.show', $changeRequest) }}"
+                                >
+                                    Periksa <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <x-table.empty
+                            :colspan="6"
+                            title="Tidak ada pengajuan yang menunggu verifikasi."
+                        />
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <x-table.pagination :paginator="$requests" :show-summary="true" />
+    </x-table.card>
+</x-table.page>
 @endsection

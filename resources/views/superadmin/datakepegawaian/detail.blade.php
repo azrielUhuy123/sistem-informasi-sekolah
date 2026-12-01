@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <div class="container-fluid dt-siswa-page">
+    <x-table.page>
         @php
             $from = request()->query('from');
 
@@ -409,6 +409,6 @@
             </div>
         </div>
 
-    </div>
+    </x-table.page>
 
 @endsection
