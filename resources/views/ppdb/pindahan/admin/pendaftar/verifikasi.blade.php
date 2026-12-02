@@ -27,7 +27,7 @@
                                 <td>{{ $item->nama }}</td>
                                 <td>Kelas {{ $item->tingkat_tujuan }}</td>
                                 <td>
-                                    <a href="{{ route('tu.pindahan.pendaftar.form-verifikasi', $item) }}" class="btn btn-sm btn-primary">Periksa Berkas</a>
+                                    <a href="{{ route('operator.pindahan.pendaftar.form-verifikasi', $item) }}" class="btn btn-sm btn-primary">Periksa Berkas</a>
                                 </td>
                             </tr>
                         @empty

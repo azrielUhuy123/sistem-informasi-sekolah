@@ -11,8 +11,8 @@ Route::middleware([
         'role:guru',
         'menu.route'
     ])
-    ->prefix('tu/pindahan')
-    ->name('tu.pindahan.')
+    ->prefix('operator/pindahan')
+    ->name('operator.pindahan.')
     ->group(function () {
         Route::get('/dashboard', [PindahanDashboardController::class, 'index'])->name('dashboard');
 

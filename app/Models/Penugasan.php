@@ -8,6 +8,7 @@ class Penugasan extends Model
 {
     protected $fillable = [
         'data_kepegawaian_id',
+        'tahun_ajaran_id',
         'assigned_by',
         'status',
         'published_at',
@@ -26,6 +27,11 @@ class Penugasan extends Model
     public function pegawai()
     {
         return $this->belongsTo(DataKepegawaian::class, 'data_kepegawaian_id');
+    }
+
+    public function tahunAjaran()
+    {
+        return $this->belongsTo(TahunAjaran::class);
     }
 
     public function items()

@@ -45,7 +45,7 @@ class RuanganController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.ruangan.index')
+            ->route('operator.ruangan.index')
             ->with('success', 'Ruangan berhasil ditambahkan.');
     }
 
@@ -80,7 +80,7 @@ class RuanganController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.ruangan.index')
+            ->route('operator.ruangan.index')
             ->with('success', 'Ruangan berhasil diperbarui.');
     }
 

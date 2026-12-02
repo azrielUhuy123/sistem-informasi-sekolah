@@ -31,7 +31,7 @@
                                 <td>Kelas {{ $item->tingkat_tujuan }}</td>
                                 <td><span class="badge bg-secondary">{{ ucfirst($item->status) }}</span></td>
                                 <td>
-                                    <a href="{{ route('tu.pindahan.pendaftar.show', $item) }}" class="btn btn-sm btn-primary">Detail</a>
+                                    <a href="{{ route('operator.pindahan.pendaftar.show', $item) }}" class="btn btn-sm btn-primary">Detail</a>
                                 </td>
                             </tr>
                         @empty

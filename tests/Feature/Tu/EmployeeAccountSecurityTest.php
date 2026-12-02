@@ -29,7 +29,7 @@ class EmployeeAccountSecurityTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->post(route('tu.datakepegawaian.request-account', $employee))
+            ->post(route('operator.datakepegawaian.request-account', $employee))
             ->assertRedirect();
 
         $user = User::where('pegawai_id', $employee->id)->firstOrFail();
@@ -67,7 +67,7 @@ class EmployeeAccountSecurityTest extends TestCase
         $this->assertGuest();
 
         $response = $this->actingAs($operator->fresh())
-            ->post(route('tu.akun.reset-password', $user))
+            ->post(route('operator.akun.reset-password', $user))
             ->assertOk()
             ->assertViewIs('tu.akun.password-reset-link')
             ->assertHeader('Cache-Control', 'no-store, private');
@@ -118,7 +118,7 @@ class EmployeeAccountSecurityTest extends TestCase
         $oldPassword = $user->getRawOriginal('password');
 
         $response = $this->actingAs($operator)
-            ->post(route('tu.akun.reset-password', $user))
+            ->post(route('operator.akun.reset-password', $user))
             ->assertOk();
         $token = basename(parse_url($response->viewData('resetUrl'), PHP_URL_PATH));
 
@@ -147,10 +147,10 @@ class EmployeeAccountSecurityTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->post(route('tu.akun.reset-password', $kepsek))
+            ->post(route('operator.akun.reset-password', $kepsek))
             ->assertForbidden();
 
-        $this->post(route('tu.akun.toggle-status', $kepsek))
+        $this->post(route('operator.akun.toggle-status', $kepsek))
             ->assertForbidden();
 
         $this->assertFalse($kepsek->fresh()->is_active);
@@ -178,7 +178,7 @@ class EmployeeAccountSecurityTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->post(route('tu.akun.toggle-status', $user))
+            ->post(route('operator.akun.toggle-status', $user))
             ->assertStatus(409);
 
         $this->actingAs($admin)
@@ -233,18 +233,18 @@ class EmployeeAccountSecurityTest extends TestCase
         ]);
 
         $this->actingAs($unpublished)
-            ->post(route('tu.datakepegawaian.request-account', $employee))
+            ->post(route('operator.datakepegawaian.request-account', $employee))
             ->assertForbidden();
 
         $wrongType = $this->createAssignedTeacher('ppdb', ['operator.employees']);
         $this->actingAs($wrongType)
-            ->post(route('tu.datakepegawaian.request-account', $employee))
+            ->post(route('operator.datakepegawaian.request-account', $employee))
             ->assertForbidden();
 
         $legacyRole = $this->createAssignedTeacher('operator', ['operator.employees']);
         DB::table('users')->where('id', $legacyRole->id)->update(['role' => 'tu']);
         $this->actingAs($legacyRole)
-            ->post(route('tu.datakepegawaian.request-account', $employee))
+            ->post(route('operator.datakepegawaian.request-account', $employee))
             ->assertForbidden();
 
         $this->assertDatabaseMissing('users', ['pegawai_id' => $employee->id]);
@@ -260,7 +260,7 @@ class EmployeeAccountSecurityTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->post(route('tu.datakepegawaian.create-account', $employee))
+            ->post(route('operator.datakepegawaian.create-account', $employee))
             ->assertForbidden();
 
         $this->assertDatabaseMissing('users', ['pegawai_id' => $employee->id]);
@@ -277,7 +277,7 @@ class EmployeeAccountSecurityTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->post(route('tu.datakepegawaian.request-account', $employee))
+            ->post(route('operator.datakepegawaian.request-account', $employee))
             ->assertForbidden();
 
         $this->assertDatabaseMissing('users', ['pegawai_id' => $employee->id]);
@@ -295,7 +295,7 @@ class EmployeeAccountSecurityTest extends TestCase
 
         DB::table('users')->where('id', $operator->id)->update(['is_active' => false]);
 
-        $this->post(route('tu.datakepegawaian.request-account', $employee))
+        $this->post(route('operator.datakepegawaian.request-account', $employee))
             ->assertRedirect(route('login'));
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['pegawai_id' => $employee->id]);
@@ -313,7 +313,7 @@ class EmployeeAccountSecurityTest extends TestCase
 
         DB::table('users')->where('id', $operator->id)->update(['approval_status' => 'pending']);
 
-        $this->post(route('tu.datakepegawaian.request-account', $employee))
+        $this->post(route('operator.datakepegawaian.request-account', $employee))
             ->assertRedirect(route('login'));
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['pegawai_id' => $employee->id]);
@@ -333,7 +333,7 @@ class EmployeeAccountSecurityTest extends TestCase
             ->where('data_kepegawaian_id', $operator->pegawai_id)
             ->update(['status' => 'revoked']);
 
-        $this->post(route('tu.datakepegawaian.request-account', $employee))
+        $this->post(route('operator.datakepegawaian.request-account', $employee))
             ->assertForbidden();
         $this->assertDatabaseMissing('users', ['pegawai_id' => $employee->id]);
     }

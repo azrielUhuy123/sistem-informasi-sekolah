@@ -377,7 +377,7 @@
         </div>
         <div class="sticky-bottom bg-white border border-light-subtle py-3 mt-4">
             <div class="d-flex justify-content-between align-items-center">                
-                <a href="{{ route('tu.guru.index') }}" class="btn btn-outline-secondary rounded-3 ml-4">
+                <a href="{{ route('operator.guru.index') }}" class="btn btn-outline-secondary rounded-3 ml-4">
                     <i class="bi bi-chevron-left me-1"></i> Kembali
                 </a>                
             </div>

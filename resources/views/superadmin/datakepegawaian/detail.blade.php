@@ -402,7 +402,7 @@
                         <i class="bi bi-chevron-left me-1"></i> Kembali
                     </a>
                 @else
-                    <a href="{{ route('tu.datakepegawaian.index') }}" class="btn btn-outline-secondary rounded-3 ml-4">
+                    <a href="{{ route('operator.datakepegawaian.index') }}" class="btn btn-outline-secondary rounded-3 ml-4">
                         <i class="bi bi-chevron-left me-1"></i> Kembali
                     </a>
                 @endif

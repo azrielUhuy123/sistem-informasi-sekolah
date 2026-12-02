@@ -38,7 +38,7 @@
                             <td>{{ $item->tanggal_pendaftaran }}</td>
                             <td><span class="badge-status nonaktif">Ditolak</span></td>
                             <td>
-                                <a href="{{ route('tu.ppdb.pendaftar.show', $item) }}" class="btn btn-primary btn-sm rounded-pill px-3">
+                                <a href="{{ route('operator.ppdb.pendaftar.show', $item) }}" class="btn btn-primary btn-sm rounded-pill px-3">
                                     Detail <i class="bi bi-chevron-right ms-1"></i>
                                 </a>
                             </td>

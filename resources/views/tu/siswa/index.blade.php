@@ -120,7 +120,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="tu-siswa-table"
-                :action="route('tu.siswa.index')"
+                :action="route('operator.siswa.index')"
                 :searchable="true"
                 search-name="search"
                 :search-value="request('search')"
@@ -153,7 +153,7 @@
         >
             <form
                 method="POST"
-                action="{{ route('tu.siswa.bulk') }}"
+                action="{{ route('operator.siswa.bulk') }}"
                 id="bulkForm"
                 data-dt-bulk-form
             >
@@ -239,12 +239,12 @@
                             <td data-dt-column="action">
                                 <x-table.actions label="Aksi {{ $row->nama }}">
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.siswa.show', $row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.siswa.show', $row->id) }}">
                                             <i class="bi bi-eye me-2" aria-hidden="true"></i> Detail Siswa
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.siswa.edit', $row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.siswa.edit', $row->id) }}">
                                             <i class="bi bi-pencil-square me-2" aria-hidden="true"></i> Edit Data
                                         </a>
                                     </li>
@@ -253,7 +253,7 @@
                                         <li>
                                             <a
                                                 class="dropdown-item"
-                                                href="{{ route('tu.penempatan-siswa.edit', $row->penempatanAktif->id) }}"
+                                                href="{{ route('operator.penempatan-siswa.edit', $row->penempatanAktif->id) }}"
                                             >
                                                 <i class="bi bi-arrow-left-right me-2" aria-hidden="true"></i>
                                                 Penempatan / Mutasi Rombel
@@ -265,7 +265,7 @@
                                         @if ($row->trashed())
                                             <form
                                                 method="POST"
-                                                action="{{ route('tu.siswa.restore', $row->id) }}"
+                                                action="{{ route('operator.siswa.restore', $row->id) }}"
                                                 data-dt-confirm
                                                 data-dt-confirm-title="Aktifkan siswa?"
                                                 data-dt-confirm-message="Siswa {{ $row->nama }} akan diaktifkan kembali."
@@ -279,7 +279,7 @@
                                         @else
                                             <form
                                                 method="POST"
-                                                action="{{ route('tu.siswa.destroy', $row->id) }}"
+                                                action="{{ route('operator.siswa.destroy', $row->id) }}"
                                                 data-dt-confirm
                                                 data-dt-confirm-title="Nonaktifkan siswa?"
                                                 data-dt-confirm-message="Siswa {{ $row->nama }} akan dinonaktifkan."

@@ -33,7 +33,7 @@ class AkunPasswordResetTest extends TestCase
         $operatorTeacher = $this->createAssignedTeacher('operator', ['operator.accounts']);
 
         $response = $this->actingAs($operatorTeacher)
-            ->post(route('tu.akun.reset-password', $student))
+            ->post(route('operator.akun.reset-password', $student))
             ->assertOk()
             ->assertViewIs('tu.akun.password-reset-link')
             ->assertHeader('Cache-Control', 'no-store, private');

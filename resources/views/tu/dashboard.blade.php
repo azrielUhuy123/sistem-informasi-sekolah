@@ -96,7 +96,7 @@
                     <div class="row g-3">
                         @if($user->hasFeature('operator.classes'))
                         <div class="col-12 col-md-6">
-                            <a href="{{ route('tu.kelas.index') }}" class="text-decoration-none">
+                            <a href="{{ route('operator.kelas.index') }}" class="text-decoration-none">
                                 <div class="border rounded-4 p-3 h-100 quick-link">
                                     <div class="d-flex align-items-center mb-2">
                                         <div class="rounded-circle bg-primary bg-opacity-10 p-2 me-2">
@@ -112,7 +112,7 @@
 
                         @if($user->hasFeature('operator.students'))
                         <div class="col-12 col-md-6">
-                            <a href="{{ route('tu.siswa.index') }}" class="text-decoration-none">
+                            <a href="{{ route('operator.siswa.index') }}" class="text-decoration-none">
                                 <div class="border rounded-4 p-3 h-100 quick-link">
                                     <div class="d-flex align-items-center mb-2">
                                         <div class="rounded-circle bg-success bg-opacity-10 p-2 me-2">
@@ -128,7 +128,7 @@
 
                         @if($user->hasFeature('operator.subjects'))
                         <div class="col-12 col-md-6">
-                            <a href="{{ route('tu.mapel.index') }}" class="text-decoration-none">
+                            <a href="{{ route('operator.mapel.index') }}" class="text-decoration-none">
                                 <div class="border rounded-4 p-3 h-100 quick-link">
                                     <div class="d-flex align-items-center mb-2">
                                         <div class="rounded-circle bg-warning bg-opacity-10 p-2 me-2">
@@ -144,7 +144,7 @@
 
                         @if($user->hasFeature('operator.documents'))
                         <div class="col-12 col-md-6">
-                            <a href="{{ route('tu.dokumen.sekolah') }}" class="text-decoration-none">
+                            <a href="{{ route('operator.dokumen.sekolah') }}" class="text-decoration-none">
                                 <div class="border rounded-4 p-3 h-100 quick-link">
                                     <div class="d-flex align-items-center mb-2">
                                         <div class="rounded-circle bg-info bg-opacity-10 p-2 me-2">

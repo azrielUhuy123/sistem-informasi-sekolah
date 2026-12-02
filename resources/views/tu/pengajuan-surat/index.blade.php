@@ -34,7 +34,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-tu-pengajuan-surat"
-                :action="route('tu.pengajuan-surat.index')"
+                :action="route('operator.pengajuan-surat.index')"
                 :searchable="true"
                 search-name="search"
                 :search-value="$search"
@@ -58,8 +58,11 @@
                 :column-toggle="true"
                 :refreshable="true"
                 :refresh-url="request()->fullUrl()"
+                :exportable="$pengajuan->total() > 0"
+                :export-url="route('operator.pengajuan-surat.export', request()->except('page'))"
+                export-label="Export Excel"
                 :creatable="true"
-                :create-url="route('tu.pengajuan-surat.create')"
+                :create-url="route('operator.pengajuan-surat.create')"
                 create-label="Tambah Dokumen"
             >
                 <x-slot:columnMenu>
@@ -112,10 +115,8 @@
                                 
                             </td>
                             <td data-dt-column="status">
-                                @if(in_array($row->status, ['draft', 'pending'], true))
-                                    <span class="badge-status pending">
-                                        <i class="bi bi-hourglass-split me-2"></i> Validasi
-                                    </span>
+                                @if(in_array($row->status, ['draft', 'pending'], true))                                    
+                                    <i class="bi bi-clock"></i> Menunggu                                    
                                 @elseif($row->status == 'disetujui')
                                     <span class="badge-status aktif">
                                         <i class="bi bi-check-circle-fill me-2"></i> Valid
@@ -129,18 +130,18 @@
                             <td data-dt-column="action">
                                 <x-table.actions>                                 
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.pengajuan-surat.show', $row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.pengajuan-surat.show', $row->id) }}">
                                             <i class="bi bi-eye me-2"></i> Detail
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.pengajuan-surat.edit', $row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.pengajuan-surat.edit', $row->id) }}">
                                             <i class="bi bi-pencil-square me-2"></i> Edit
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <form action="{{ route('tu.pengajuan-surat.destroy', $row->id) }}"
+                                        <form action="{{ route('operator.pengajuan-surat.destroy', $row->id) }}"
                                             method="POST"
                                             >
                                             @csrf

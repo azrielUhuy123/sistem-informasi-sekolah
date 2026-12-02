@@ -25,7 +25,7 @@
             </div>
         @endif
 
-        <form action="{{ route('tu.datakepegawaian.store') }}" method="POST">
+        <form action="{{ route('operator.datakepegawaian.store') }}" method="POST">
             @csrf
 
             <div class="row g-4">
@@ -349,7 +349,7 @@
 
             <div class="sticky-bottom bg-white border border-light-subtle py-3 mt-4">
                 <div class="d-flex justify-content-between align-items-center">
-                    <a href="{{ route('tu.datakepegawaian.index') }}" class="btn btn-outline-secondary rounded-3 ms-4">
+                    <a href="{{ route('operator.datakepegawaian.index') }}" class="btn btn-outline-secondary rounded-3 ms-4">
                         <i class="bi bi-chevron-left me-1"></i> Kembali
                     </a>
                     <button type="submit" class="btn btn-primary me-4">

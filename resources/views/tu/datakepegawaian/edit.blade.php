@@ -21,7 +21,7 @@
         </div>
     @endif
 
-    <form action="{{ route('tu.datakepegawaian.update', $pegawai->id) }}" method="POST">
+    <form action="{{ route('operator.datakepegawaian.update', $pegawai->id) }}" method="POST">
         @csrf
         @method('PUT')
 
@@ -121,7 +121,7 @@
         </div>
 
         <div class="d-flex justify-content-between">
-            <a href="{{ route('tu.datakepegawaian.index') }}" class="btn btn-outline-secondary">Kembali</a>
+            <a href="{{ route('operator.datakepegawaian.index') }}" class="btn btn-outline-secondary">Kembali</a>
             <button type="submit" class="btn btn-primary">Simpan Administrasi</button>
         </div>
     </form>

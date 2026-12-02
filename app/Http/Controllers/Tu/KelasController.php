@@ -13,8 +13,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\WaliKelas;
 use App\Models\Guru;
+use App\Exports\RombelSiswaExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\KelasExport;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -107,7 +109,7 @@ class KelasController extends Controller
     {
         $kelasGrup = KelasGrup::findOrFail($kelasGrupId);
 
-        return redirect()->route('tu.kelas.rombel.index', $kelasGrup->id);
+        return redirect()->route('operator.kelas.rombel.index', $kelasGrup->id);
     }
 
     /**
@@ -148,18 +150,18 @@ class KelasController extends Controller
 
         if ($result['status'] === 'stale') {
             return redirect()
-                ->route('tu.kelas.rombel.index', $kelasGrupId)
+                ->route('operator.kelas.rombel.index', $kelasGrupId)
                 ->with('error', 'Daftar rombel berubah. Periksa nama berikutnya, lalu coba lagi.');
         }
 
         if ($result['status'] === 'confirmation-required') {
             return redirect()
-                ->route('tu.kelas.rombel.index', $kelasGrupId)
+                ->route('operator.kelas.rombel.index', $kelasGrupId)
                 ->with('error', 'Rombel di atas C memerlukan konfirmasi. Tinjau peringatan, lalu coba lagi.');
         }
 
         return redirect()
-            ->route('tu.kelas.rombel.index', $kelasGrupId)
+            ->route('operator.kelas.rombel.index', $kelasGrupId)
             ->with('success', 'Rombel ' . $result['name'] . ' berhasil ditambahkan.');
     }
 
@@ -236,7 +238,7 @@ class KelasController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.kelas.rombel.index', $rombel->kelas_grup_id)
+            ->route('operator.kelas.rombel.index', $rombel->kelas_grup_id)
             ->with('success', 'Rombel berhasil diperbarui.');
     }
 
@@ -328,7 +330,7 @@ class KelasController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.kelas.index')
+            ->route('operator.kelas.index')
             ->with('success', 'Grup kelas berhasil dibuat');
     }
 
@@ -355,14 +357,14 @@ class KelasController extends Controller
 
         if ($hasActiveStudents) {
             return redirect()
-                ->route('tu.kelas.rombel.index', $rombel->kelas_grup_id)
+                ->route('operator.kelas.rombel.index', $rombel->kelas_grup_id)
                 ->with('error', 'Rombel tidak dapat dihapus karena masih memiliki siswa aktif.');
         }
 
         $rombel->delete();
 
         return redirect()
-            ->route('tu.kelas.rombel.index', $rombel->kelas_grup_id)
+            ->route('operator.kelas.rombel.index', $rombel->kelas_grup_id)
             ->with('success', 'Rombel berhasil dihapus.');
     }
 
@@ -399,21 +401,11 @@ class KelasController extends Controller
         $search = trim($validated['search'] ?? '');
         $genders = array_values(array_unique($validated['gender'] ?? []));
 
-        $penempatan = (clone $baseQuery)
-            ->with('siswa')
-            ->whereHas('siswa', function ($query) use ($search, $genders) {
-                if ($search !== '') {
-                    $query->where(function ($query) use ($search) {
-                        $query->where('nama', 'like', "%{$search}%")
-                            ->orWhere('nis', 'like', "%{$search}%")
-                            ->orWhere('nisn', 'like', "%{$search}%");
-                    });
-                }
-
-                if ($genders !== []) {
-                    $query->whereIn('jenis_kelamin', $genders);
-                }
-            })
+        $penempatan = $this->filterRombelPlacements(
+            clone $baseQuery,
+            $search,
+            $genders
+        )
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -444,6 +436,63 @@ class KelasController extends Controller
             'persenLaki' => $persenLaki,
             'persenPerempuan' => $persenPerempuan,
         ]);
+    }
+
+    public function exportRombel(Request $request, Kelas $rombel)
+    {
+        $tahunAktif = TahunAjaran::current();
+
+        if (!$tahunAktif) {
+            abort(500, 'Tahun ajaran aktif belum diset');
+        }
+
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'gender' => ['sometimes', 'array'],
+            'gender.*' => ['required', 'string', 'in:L,P'],
+        ]);
+
+        $search = trim($validated['search'] ?? '');
+        $genders = array_values(array_unique($validated['gender'] ?? []));
+        $placements = $this->filterRombelPlacements(
+            PenempatanSiswa::where('kelas_id', $rombel->id)
+                ->where('tahun_ajaran_id', $tahunAktif->id)
+                ->whereNull('tanggal_keluar'),
+            $search,
+            $genders
+        )
+            ->latest()
+            ->get();
+
+        $rombel->loadMissing('kelasGrup.kelasMaster');
+        $tahunFile = str_replace('/', '-', $tahunAktif->tahun);
+
+        return Excel::download(
+            new RombelSiswaExport($placements),
+            "DAFTAR SISWA KELAS {$rombel->nama_kelas_label} TAHUN {$tahunFile}.xlsx"
+        );
+    }
+
+    private function filterRombelPlacements(
+        Builder $query,
+        string $search,
+        array $genders
+    ): Builder {
+        return $query
+            ->with(['siswa', 'kelas.kelasGrup.kelasMaster'])
+            ->whereHas('siswa', function ($query) use ($search, $genders) {
+                if ($search !== '') {
+                    $query->where(function ($query) use ($search) {
+                        $query->where('nama', 'like', "%{$search}%")
+                            ->orWhere('nis', 'like', "%{$search}%")
+                            ->orWhere('nisn', 'like', "%{$search}%");
+                    });
+                }
+
+                if ($genders !== []) {
+                    $query->whereIn('jenis_kelamin', $genders);
+                }
+            });
     }
 
     public function wali($id)
@@ -495,7 +544,7 @@ public function storeWali(Request $request, $id)
     ]);
 
     return redirect()
-        ->route('tu.kelas.rombel.index', $request->kelas_grup_id)
+        ->route('operator.kelas.rombel.index', $request->kelas_grup_id)
         ->with('success', 'Wali kelas berhasil disimpan');
     
 }

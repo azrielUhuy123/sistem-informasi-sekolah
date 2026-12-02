@@ -253,7 +253,7 @@ clearBtn.addEventListener("click", () => {
 /* AJAX SEARCH */
 async function doSearch(keyword) {
     try {
-        const url = "{{ route($routeSearch ?? 'tu.kelas.search') }}?q=" + encodeURIComponent(keyword);
+        const url = "{{ route($routeSearch ?? 'operator.kelas.search') }}?q=" + encodeURIComponent(keyword);
         const res = await fetch(url);
         const data = await res.json();
 
@@ -288,7 +288,7 @@ function renderTable(rows) {
                 <td data-col="tingkatan">${row.tingkatan}</td>
                 <td data-col="tahun_ajaran">${row.tahun_ajaran}</td>
                 <td data-col="aksi">
-                    <a href="/tu/kelas/${row.id}/edit" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="/operator/kelas/${row.id}/edit" class="btn btn-sm btn-warning">Edit</a>
                 </td>
             </tr>
         `;

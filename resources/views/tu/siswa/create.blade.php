@@ -20,7 +20,7 @@
             </div>
         @endif
 
-        <form action="{{ route('tu.siswa.store') }}" method="POST">
+        <form action="{{ route('operator.siswa.store') }}" method="POST">
             @csrf
 
             {{-- =========================
@@ -148,7 +148,7 @@
                 </button>
 
                 <a
-                    href="{{ route('tu.siswa.index', ['angkatan' => $angkatan]) }}"
+                    href="{{ route('operator.siswa.index', ['angkatan' => $angkatan]) }}"
                     class="btn btn-secondary"
                 >
                     Batal

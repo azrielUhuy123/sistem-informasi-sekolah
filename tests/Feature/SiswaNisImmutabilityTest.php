@@ -28,7 +28,7 @@ class SiswaNisImmutabilityTest extends TestCase
         $kelas = $this->createClass();
         $payload = $this->studentPayload($kelas->id, '7001001');
 
-        $this->post(route('tu.siswa.store'), $payload)
+        $this->post(route('operator.siswa.store'), $payload)
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -37,7 +37,7 @@ class SiswaNisImmutabilityTest extends TestCase
             'nama' => 'Siswa Uji',
         ]);
 
-        $this->post(route('tu.siswa.store'), $payload)
+        $this->post(route('operator.siswa.store'), $payload)
             ->assertSessionHasErrors('nis');
 
         $this->assertSame(1, Siswa::where('nis', '7001001')->count());
@@ -47,7 +47,7 @@ class SiswaNisImmutabilityTest extends TestCase
     {
         $siswa = $this->createStudent('7001002');
 
-        $this->put(route('tu.siswa.update', $siswa), [
+        $this->put(route('operator.siswa.update', $siswa), [
             'nama' => 'Nama Diperbarui',
             'nisn' => null,
             'jenis_kelamin' => 'L',
@@ -68,7 +68,7 @@ class SiswaNisImmutabilityTest extends TestCase
     {
         $siswa = $this->createStudent('7001003');
 
-        $this->put(route('tu.siswa.update', $siswa), [
+        $this->put(route('operator.siswa.update', $siswa), [
             'nama' => 'Nama Tidak Boleh Disimpan',
             'nis' => '7001999',
             'nisn' => null,
@@ -93,7 +93,7 @@ class SiswaNisImmutabilityTest extends TestCase
         $siswa = $this->createStudent('7001004');
         $this->actingAs(User::factory()->create());
 
-        $this->get(route('tu.siswa.edit', $siswa))
+        $this->get(route('operator.siswa.edit', $siswa))
             ->assertOk()
             ->assertSee('7001004')
             ->assertDontSee('name="nis"', false);

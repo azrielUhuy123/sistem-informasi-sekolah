@@ -167,7 +167,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-2">
 
                 <a
-                    href="{{ route('tu.pengajuan-surat.index') }}"
+                    href="{{ route('operator.pengajuan-surat.index') }}"
                     class="btn btn-outline-secondary rounded-3"
                 >
                     <i class="bi bi-chevron-left me-1"></i> <span class="desc-add">Kembali</span>                    

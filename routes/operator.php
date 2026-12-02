@@ -4,12 +4,13 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| TU CONTROLLERS
+| OPERATOR CONTROLLERS
 |--------------------------------------------------------------------------
 */
 use App\Http\Controllers\Tu\DashboardController;
 use App\Http\Controllers\Tu\KelasController;
 use App\Http\Controllers\Tu\SiswaController;
+use App\Http\Controllers\Tu\NisGeneratorController;
 use App\Http\Controllers\Tu\SearchController;
 use App\Http\Controllers\Tu\GuruController;
 use App\Http\Controllers\Tu\JadwalController;
@@ -34,18 +35,18 @@ use App\Http\Controllers\Tu\EmployeeManagementController;
 
 /*
 |--------------------------------------------------------------------------
-| TU ROUTES
+| OPERATOR ROUTES
 |--------------------------------------------------------------------------
 */
 Route::middleware([
         'auth',
         'approved',
         'role:guru',
-        'tu.mode',
+        'operator.mode',
         'menu.route',
     ])
-    ->prefix('tu')
-    ->name('tu.')
+    ->prefix('operator')
+    ->name('operator.')
     ->group(function () {
 
         /*
@@ -77,7 +78,7 @@ Route::middleware([
                 ) {
 
                     session([
-                        'tu_mode' => $mode
+                        'operator_mode' => $mode
                     ]);
 
                 }
@@ -91,7 +92,7 @@ Route::middleware([
         | KELAS & ROMBEL
         |--------------------------------------------------------------------------
         */
-        Route::middleware(['approved', 'tahun.aktif', 'feature:tu.academic'])
+        Route::middleware(['approved', 'tahun.aktif', 'feature:operator.academic'])
             ->prefix('kelas')
             ->name('kelas.')
             ->group(function () {
@@ -111,6 +112,10 @@ Route::middleware([
                     Route::get('/{id}/show',
                         [KelasController::class, 'showRombel']
                     )->name('show');
+
+                    Route::get('/{rombel}/export',
+                        [KelasController::class, 'exportRombel']
+                    )->name('export');
 
                     Route::get('/{kelas_grup}/create',
                         [KelasController::class, 'createRombel']
@@ -140,18 +145,28 @@ Route::middleware([
         | SISWA
         |--------------------------------------------------------------------------
         */
+        Route::get('/generate-nis', [NisGeneratorController::class, 'index'])
+            ->middleware('feature:operator.nis_generate')
+            ->name('generate-nis.index');
+        Route::get('/generate-nis/export', [NisGeneratorController::class, 'export'])
+            ->middleware('feature:operator.nis_generate')
+            ->name('generate-nis.export');
+        Route::post('/generate-nis', [NisGeneratorController::class, 'store'])
+            ->middleware('feature:operator.nis_generate')
+            ->name('generate-nis.store');
+
         Route::get('/siswa/search/ajax', [SiswaController::class, 'ajaxSearch'])
-            ->middleware('feature:tu.academic')
+            ->middleware('feature:operator.academic')
             ->name('siswa.search');
         Route::post('/siswa/bulk', [SiswaController::class, 'bulkAction'])->name('siswa.bulk');
         Route::post('/siswa/import', [SiswaController::class, 'importExcel'])->name('siswa.import');
         Route::post('/siswa/{id}/restore', [SiswaController::class, 'restore'])->name('siswa.restore');
         Route::delete('/siswa/{id}/force-delete', [SiswaController::class, 'forceDelete'])->name('siswa.forceDelete');
         Route::post('/siswa/{siswa}/reset-password', [SiswaController::class, 'resetPassword'])
-            ->middleware('feature:tu.academic')
+            ->middleware('feature:operator.academic')
             ->name('siswa.reset-password');
         Route::resource('siswa', SiswaController::class)
-            ->middleware('feature:tu.academic');
+            ->middleware('feature:operator.academic');
         /*
         |--------------------------------------------------------------------------
         | AJAX (ANGKATAN → GRUP → ROMBEL)
@@ -170,12 +185,12 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
         Route::get('/guru/search/ajax', [GuruController::class, 'ajaxSearch'])
-            ->middleware('feature:tu.academic')
+            ->middleware('feature:operator.academic')
             ->name('guru.search');
         Route::get('/guru/{id}/detail', [GuruController::class, 'detail'])->name('guru.detail');
         Route::resource('guru', GuruController::class)
             ->except(['create'])
-            ->middleware('feature:tu.academic');
+            ->middleware('feature:operator.academic');
 
         /*
         |--------------------------------------------------------------------------
@@ -194,11 +209,11 @@ Route::middleware([
         Route::get(
             '/jadwal-final',
             [JadwalFinalController::class, 'index']
-        )->middleware('feature:tu.academic')->name('jadwal-final.index');
+        )->middleware('feature:operator.academic')->name('jadwal-final.index');
         Route::post(
             '/jadwal-final/export',
             [JadwalFinalController::class, 'export']
-        )->middleware('feature:tu.academic')->name('jadwal-final.export');
+        )->middleware('feature:operator.academic')->name('jadwal-final.export');
         /*
         |--------------------------------------------------------------------------
         | MATA PELAJARAN
@@ -210,7 +225,7 @@ Route::middleware([
         Route::delete('/mapel/{id}/force-delete', [MataPelajaranController::class, 'forceDelete'])->name('mapel.forceDelete');
         Route::get('/mapel/{id}/detail', [MataPelajaranController::class, 'show'])->name('mapel.detail');
         Route::resource('mapel', MataPelajaranController::class)
-            ->middleware('feature:tu.academic');
+            ->middleware('feature:operator.academic');
 
         /*
         |--------------------------------------------------------------------------
@@ -223,7 +238,7 @@ Route::middleware([
         Route::delete('/tahun/{id}/force-delete', [TahunAjaranController::class, 'forceDelete'])->name('tahun.forceDelete');
         Route::resource('tahun', TahunAjaranController::class)
             ->except(['show'])
-            ->middleware('feature:tu.academic');
+            ->middleware('feature:operator.academic');
 
         Route::post('/tahun/tutup',
             [TahunAjaranController::class, 'tutupTahun']
@@ -243,10 +258,10 @@ Route::middleware([
         */
         Route::resource('ruangan', RuanganController::class)
             ->except(['show'])
-            ->middleware('feature:tu.academic');
+            ->middleware('feature:operator.academic');
         Route::resource('walikelas', WaliKelasController::class)
             ->except(['show', 'edit', 'update'])
-            ->middleware('feature:tu.academic');
+            ->middleware('feature:operator.academic');
 
          /*
         |--------------------------------------------------------------------------
@@ -256,12 +271,12 @@ Route::middleware([
 
         // Dokumen Sekolah
         Route::get('/dokumen-sekolah', [DokumenController::class, 'sekolah'])
-            ->middleware('feature:tu.documents')
+            ->middleware('feature:operator.documents')
             ->name('dokumen.sekolah');
 
         // Dokumen Siswa
         Route::get('/dokumen-siswa', [DokumenController::class, 'siswa'])
-            ->middleware('feature:tu.documents')
+            ->middleware('feature:operator.documents')
             ->name('dokumen.siswa');
 
         // Form Tambah Dokumen
@@ -293,12 +308,12 @@ Route::middleware([
             ->name('pegawai.employees');
 
         Route::get('/datakepegawaian', [EmployeeManagementController::class, 'employees'])
-            ->middleware('feature:tu.academic')
+            ->middleware('feature:operator.academic')
             ->name('datakepegawaian.index');
 
         Route::resource('datakepegawaian', DataKepegawaianController::class)
             ->except(['index'])
-            ->middleware('feature:tu.academic');
+            ->middleware('feature:operator.academic');
         Route::get(
     '/datakepegawaian/export/excel',
     [DataKepegawaianExportController::class, 'export']
@@ -331,44 +346,48 @@ Route::middleware([
         )->name('datakepegawaian.create-account');
 
         Route::get('/pengajuan-surat',[PengajuanSuratController::class, 'index'])
-            ->middleware('feature:tu.documents')
+            ->middleware('feature:operator.documents')
             ->name('pengajuan-surat.index');
 
+        Route::get('/pengajuan-surat/export', [PengajuanSuratController::class, 'exportExcel'])
+            ->middleware('feature:operator.documents')
+            ->name('pengajuan-surat.export');
+
         Route::get('/pengajuan-surat/create',[PengajuanSuratController::class, 'create'])
-            ->middleware('feature:tu.documents')
+            ->middleware('feature:operator.documents')
             ->name('pengajuan-surat.create');
 
         Route::post('/pengajuan-surat/store',[PengajuanSuratController::class, 'store'])
-            ->middleware('feature:tu.documents')
+            ->middleware('feature:operator.documents')
             ->name('pengajuan-surat.store');
 
         Route::get('/pengajuan-surat/{id}',[PengajuanSuratController::class, 'show'])
-            ->middleware('feature:tu.documents')
+            ->middleware('feature:operator.documents')
             ->name('pengajuan-surat.show');
 
         Route::get('/pengajuan-surat/{id}/edit', [PengajuanSuratController::class, 'edit'])
-            ->middleware('feature:tu.documents')
+            ->middleware('feature:operator.documents')
             ->name('pengajuan-surat.edit');
 
         Route::put(
             '/pengajuan-surat/{id}',
             [PengajuanSuratController::class, 'update']
-        )->middleware('feature:tu.documents')->name('pengajuan-surat.update');
+        )->middleware('feature:operator.documents')->name('pengajuan-surat.update');
 
         Route::delete(
             '/pengajuan-surat/{id}',
             [PengajuanSuratController::class, 'destroy']
-        )->middleware('feature:tu.documents')->name('pengajuan-surat.destroy');
+        )->middleware('feature:operator.documents')->name('pengajuan-surat.destroy');
 
         Route::get(
     '/nomor-surat',
     [NomorSuratTuController::class, 'index']
-        )->middleware('feature:tu.documents')->name('nomor-surat.index');
+        )->middleware('feature:operator.documents')->name('nomor-surat.index');
 
 Route::post(
     '/nomor-surat/generate',
     [NomorSuratTuController::class, 'generate']
-)->middleware('feature:tu.documents')->name('nomor-surat.generate');
+)->middleware('feature:operator.documents')->name('nomor-surat.generate');
 
 Route::get(
     '/kelas/{kelasGrup}/export',
@@ -380,7 +399,7 @@ Route::get(
         Route::resource(
             'ekskul',
             EkskulController::class
-        )->except(['show'])->middleware('feature:tu.academic');
+        )->except(['show'])->middleware('feature:operator.academic');
 
         /*
         |--------------------------------------------------------------------------
@@ -389,7 +408,7 @@ Route::get(
         */
         Route::prefix('penempatan-siswa')
             ->name('penempatan-siswa.')
-            ->middleware('feature:tu.academic')
+            ->middleware('feature:operator.academic')
             ->group(function () {
 
                 Route::get('/create', [PenempatanSiswaController::class, 'create'])->name('create');
@@ -423,7 +442,7 @@ Route::get(
         */
         Route::resource('angkatan', AngkatanController::class)
             ->except(['show'])
-            ->middleware('feature:tu.academic');
+            ->middleware('feature:operator.academic');
 
         Route::post('angkatan/{angkatan}/toggle',
             [AngkatanController::class, 'toggleAktif'])

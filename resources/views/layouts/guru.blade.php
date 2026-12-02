@@ -564,7 +564,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            fetch(`/tu/search-ajax?q=${query}`)
+            fetch(`/operator/search-ajax?q=${query}`)
                 .then(res => res.json())
                 .then(data => {
                     let html = "";
@@ -577,7 +577,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         html += `<div class="fw-bold px-2 pt-2">Siswa</div>`;
                         data.siswa.forEach(s => {
                             html += `
-                                <div class="p-2 search-item" onclick="window.location='/tu/siswa/${s.id}'">
+                                <div class="p-2 search-item" onclick="window.location='/operator/siswa/${s.id}'">
                                     <i class="bi bi-person me-2"></i> ${s.nama}
                                     <div class="small text-muted">${s.nis}</div>
                                 </div>
@@ -589,7 +589,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         html += `<div class="fw-bold px-2 pt-2">Kelas</div>`;
                         data.kelas.forEach(k => {
                             html += `
-                                <div class="p-2 search-item" onclick="window.location='/tu/kelas/${k.id}'">
+                                <div class="p-2 search-item" onclick="window.location='/operator/kelas/${k.id}'">
                                     <i class="bi bi-people me-2"></i> ${k.nama_kelas_label}
                                 </div>
                             `;

@@ -15,7 +15,7 @@
             {{-- ALERT --}}            
  
             <x-alert.flash key="error" type="danger"/>
-            <form action="{{ route('tu.mapel.update', $mapel->id) }}" method="POST">
+            <form action="{{ route('operator.mapel.update', $mapel->id) }}" method="POST">
                 
                 @csrf
                 @method('PUT')
@@ -36,7 +36,7 @@
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center mt-4">
-                    <a href="{{ route('tu.mapel.index') }}" class="btn btn-outline-secondary rounded-3">
+                    <a href="{{ route('operator.mapel.index') }}" class="btn btn-outline-secondary rounded-3">
                         <i class="bi bi-chevron-left me-1"></i> Kembali
                     </a>
                     <button type="submit" class="btn btn-primary rounded-3">

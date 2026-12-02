@@ -12,8 +12,8 @@ Route::middleware([
         'role:guru',
         'menu.route'
     ])
-    ->prefix('tu/ppdb')
-    ->name('tu.ppdb.')
+    ->prefix('operator/ppdb')
+    ->name('operator.ppdb.')
     ->group(function () {
 
         /*
@@ -148,13 +148,4 @@ Route::middleware([
             [PendaftarController::class, 'konfirmasiDaftarUlang']
         )->name('daftar-ulang.konfirmasi');
 
-        Route::get(
-            '/generate-nis',
-            [PendaftarController::class, 'generateNisIndex']
-        )->name('generate-nis.index');
-
-        Route::post(
-            '/generate-nis',
-            [PendaftarController::class, 'generateNisStore']
-        )->name('generate-nis.store');
     });

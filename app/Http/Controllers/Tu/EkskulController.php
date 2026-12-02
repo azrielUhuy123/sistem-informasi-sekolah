@@ -54,7 +54,7 @@ class EkskulController extends Controller
         Ekskul::create($request->all());
 
         return redirect()
-            ->route('tu.ekskul.index')
+            ->route('operator.ekskul.index')
             ->with(
                 'success',
                 'Ekskul berhasil ditambahkan'
@@ -85,7 +85,7 @@ class EkskulController extends Controller
         $ekskul->update($request->all());
 
         return redirect()
-            ->route('tu.ekskul.index')
+            ->route('operator.ekskul.index')
             ->with(
                 'success',
                 'Ekskul berhasil diupdate'

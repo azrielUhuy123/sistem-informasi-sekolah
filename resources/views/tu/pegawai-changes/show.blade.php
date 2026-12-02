@@ -44,12 +44,12 @@
                 </dl>
                 @if ($item->status === 'pending')
                     <div class="d-flex flex-wrap gap-2">
-                        <form method="POST" action="{{ route('tu.pegawai-changes.approve', $item) }}">
+                        <form method="POST" action="{{ route('operator.pegawai-changes.approve', $item) }}">
                             @csrf
                             @method('PATCH')
                             <button type="submit" class="btn btn-success">Setujui dan Terapkan</button>
                         </form>
-                        <form method="POST" action="{{ route('tu.pegawai-changes.reject', $item) }}" class="d-flex flex-grow-1 gap-2">
+                        <form method="POST" action="{{ route('operator.pegawai-changes.reject', $item) }}" class="d-flex flex-grow-1 gap-2">
                             @csrf
                             @method('PATCH')
                             <input name="reason" class="form-control" required maxlength="2000"
@@ -64,6 +64,6 @@
         </div>
     @endforeach
 
-    <a href="{{ route('tu.pegawai-changes.index') }}" class="btn btn-outline-secondary">Kembali ke Antrean</a>
+    <a href="{{ route('operator.pegawai-changes.index') }}" class="btn btn-outline-secondary">Kembali ke Antrean</a>
 </div>
 @endsection

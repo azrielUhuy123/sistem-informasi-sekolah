@@ -73,7 +73,7 @@ class BusinessNotificationTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->post(route('tu.datakepegawaian.create-account', $pegawai))
+            ->post(route('operator.datakepegawaian.create-account', $pegawai))
             ->assertRedirect();
 
         $pendingUser = User::where('pegawai_id', $pegawai->id)->firstOrFail();
@@ -320,7 +320,7 @@ class BusinessNotificationTest extends TestCase
             'message' => "Pendaftar {$pendaftar->no_pendaftaran} ({$pendaftar->nama}) menunggu verifikasi.",
             'category' => 'ppdb',
             'priority' => 'action_required',
-            'action_url' => route('tu.ppdb.verifikasi.index'),
+            'action_url' => route('operator.ppdb.verifikasi.index'),
             'action_label' => 'Verifikasi pendaftar',
             'entity_type' => PpdbPendaftar::class,
             'entity_id' => $pendaftar->id,
@@ -413,7 +413,7 @@ class BusinessNotificationTest extends TestCase
             'message' => "Pendaftar {$pendaftar->no_pendaftaran} ({$pendaftar->nama}) telah menyelesaikan daftar ulang.",
             'category' => 'ppdb',
             'priority' => 'action_required',
-            'action_url' => route('tu.ppdb.daftar-ulang.index'),
+            'action_url' => route('operator.ppdb.daftar-ulang.index'),
             'action_label' => 'Konfirmasi daftar ulang',
             'entity_type' => PpdbPendaftar::class,
             'entity_id' => $pendaftar->id,

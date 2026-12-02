@@ -2,16 +2,16 @@
 
 return [
     'features' => [
-        'tu.ppdb' => [
+        'operator.ppdb' => [
             'label' => 'Operasional PPDB',
             'roles' => [],
         ],
-        'tu.academic' => [
-            'label' => 'Administrasi Akademik TU',
+        'operator.academic' => [
+            'label' => 'Administrasi Akademik Operator',
             'roles' => [],
         ],
-        'tu.documents' => [
-            'label' => 'Dokumen dan Surat TU',
+        'operator.documents' => [
+            'label' => 'Dokumen dan Surat Operator',
             'roles' => [],
         ],
         'guru.academic' => [

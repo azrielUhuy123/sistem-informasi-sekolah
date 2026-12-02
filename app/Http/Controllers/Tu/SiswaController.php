@@ -147,7 +147,7 @@ class SiswaController extends Controller
 
         if (!$kelasId) {
             return redirect()
-                ->route('tu.siswa.index')
+                ->route('operator.siswa.index')
                 ->with('warning', 'Silakan pilih kelas (rombel) terlebih dahulu');
         }
 
@@ -224,7 +224,7 @@ class SiswaController extends Controller
 
         // 🔥 Kalau form biasa → redirect
         return redirect()
-            ->route('tu.siswa.index', [
+            ->route('operator.siswa.index', [
                 'angkatan' => Kelas::find($request->kelas_id)->kelasGrup->angkatan_id,
                 'rombel' => [$request->kelas_id],
             ])
@@ -386,7 +386,7 @@ public function ajaxTable(Request $request)
         }
 
         return redirect()
-            ->route('tu.siswa.index')
+            ->route('operator.siswa.index')
             ->with('success', 'Data siswa berhasil diperbarui.');
     }
 

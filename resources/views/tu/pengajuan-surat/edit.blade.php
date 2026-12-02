@@ -22,7 +22,7 @@
             {{-- ALERT --}}
             <x-alert.flash key="error" type="danger"/>
 
-            <form action="{{ route('tu.pengajuan-surat.update', $pengajuan->id) }}"
+            <form action="{{ route('operator.pengajuan-surat.update', $pengajuan->id) }}"
                   method="POST"
                   enctype="multipart/form-data">
 
@@ -135,7 +135,7 @@
                 {{-- BUTTON --}}
                 <div class="d-flex justify-content-between align-items-center mt-4">
 
-                    <a href="{{ route('tu.pengajuan-surat.index') }}"
+                    <a href="{{ route('operator.pengajuan-surat.index') }}"
                        class="btn btn-outline-secondary rounded-3">
                         <i class="bi bi-chevron-left me-1"></i>
                         Kembali

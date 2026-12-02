@@ -28,7 +28,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="tu-ekskul-table"
-                :action="route('tu.ekskul.index')"
+                :action="route('operator.ekskul.index')"
                 :searchable="true"
                 search-name="q"
                 :search-value="request('q')"
@@ -38,7 +38,7 @@
                 :refreshable="true"
                 :refresh-url="request()->fullUrl()"
                 :creatable="true"
-                :create-url="route('tu.ekskul.create')"
+                :create-url="route('operator.ekskul.create')"
                 create-label="Tambah Ekskul"
             >
                 <x-slot:columnMenu>
@@ -144,13 +144,13 @@
                             <td>
                                 <x-table.actions>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.ekskul.edit', $e->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.ekskul.edit', $e->id) }}">
                                             <i class="bi bi-pencil-square me-2"></i> Edit
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <form action="{{ route('tu.ekskul.destroy', $e->id) }}" method="POST">
+                                        <form action="{{ route('operator.ekskul.destroy', $e->id) }}" method="POST">
                                             @csrf
                                             @method('DELETE')
                                             <button

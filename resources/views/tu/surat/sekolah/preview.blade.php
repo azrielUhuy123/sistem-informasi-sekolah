@@ -6,7 +6,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="fw-bold">Preview Dokumen</h4>
 
-        <a href="{{ route('tu.arsip-dokumen.index') }}" class="btn btn-secondary">
+        <a href="{{ route('operator.arsip-dokumen.index') }}" class="btn btn-secondary">
             Kembali
         </a>
     </div>

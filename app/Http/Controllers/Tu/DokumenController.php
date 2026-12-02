@@ -140,13 +140,13 @@ class DokumenController extends Controller
         if ($request->jenis_dokumen == 'sekolah') {
 
             return redirect()
-                ->route('tu.dokumen.sekolah')
+                ->route('operator.dokumen.sekolah')
                 ->with('success', 'Dokumen sekolah berhasil ditambahkan');
 
         } else {
 
             return redirect()
-                ->route('tu.dokumen.siswa')
+                ->route('operator.dokumen.siswa')
                 ->with('success', 'Dokumen siswa berhasil ditambahkan');
 
         }
@@ -223,13 +223,13 @@ class DokumenController extends Controller
         if ($dokumen->jenis_dokumen == 'sekolah') {
 
             return redirect()
-                ->route('tu.dokumen.sekolah')
+                ->route('operator.dokumen.sekolah')
                 ->with('success', 'Dokumen sekolah berhasil diperbarui');
 
         } else {
 
             return redirect()
-                ->route('tu.dokumen.siswa')
+                ->route('operator.dokumen.siswa')
                 ->with('success', 'Dokumen siswa berhasil diperbarui');
 
         }

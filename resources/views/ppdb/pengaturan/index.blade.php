@@ -26,7 +26,7 @@
  
             <x-alert.flash key="error" type="danger"/>
             <form
-                action="{{ route('tu.ppdb.pengaturan.store') }}"
+                action="{{ route('operator.ppdb.pengaturan.store') }}"
                 method="POST"
             >
                 

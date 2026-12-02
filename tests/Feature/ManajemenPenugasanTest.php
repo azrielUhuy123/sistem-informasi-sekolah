@@ -113,10 +113,10 @@ class ManajemenPenugasanTest extends TestCase
 
         $this->actingAs($teacher)
             ->get(route('guru.switch-assignment', 'operator'))
-            ->assertRedirect(route('tu.dashboard'))
+            ->assertRedirect(route('operator.dashboard'))
             ->assertSessionHas('assignment_mode', 'operator');
 
-        $this->get(route('tu.dashboard'))
+        $this->get(route('operator.dashboard'))
             ->assertOk()
             ->assertSee('Dashboard Operator')
             ->assertSee('Manajemen Kepegawaian')
@@ -141,10 +141,10 @@ class ManajemenPenugasanTest extends TestCase
             ->assertDontSee('Data Pendaftar');
 
         $this->get(route('guru.switch-assignment', 'ppdb'))
-            ->assertRedirect(route('tu.ppdb.dashboard'))
+            ->assertRedirect(route('operator.ppdb.dashboard'))
             ->assertSessionHas('assignment_mode', 'ppdb');
 
-        $this->get(route('tu.ppdb.dashboard'))
+        $this->get(route('operator.ppdb.dashboard'))
             ->assertOk()
             ->assertSee('Data Pendaftar')
             ->assertDontSee('Dashboard Operator')
@@ -183,10 +183,10 @@ class ManajemenPenugasanTest extends TestCase
 
         $this->actingAs($teacher)
             ->get(route('guru.switch-assignment', 'operator'))
-            ->assertRedirect(route('tu.dashboard'))
+            ->assertRedirect(route('operator.dashboard'))
             ->assertSessionHas('assignment_mode', 'operator');
 
-        $this->get(route('tu.dashboard'))
+        $this->get(route('operator.dashboard'))
             ->assertOk()
             ->assertSee('Dashboard Operator')
             ->assertDontSee('Data Pendaftar')
@@ -202,10 +202,10 @@ class ManajemenPenugasanTest extends TestCase
 
         $this->assertTrue($teacher->hasFeature('operator.students'));
         $this->assertFalse($teacher->hasFeature('operator.teachers'));
-        $this->assertFalse($teacher->hasFeature('tu.academic'));
+        $this->assertFalse($teacher->hasFeature('operator.academic'));
 
         $this->actingAs($teacher)
-            ->get(route('tu.guru.search'))
+            ->get(route('operator.guru.search'))
             ->assertForbidden();
 
         Siswa::create([
@@ -214,7 +214,7 @@ class ManajemenPenugasanTest extends TestCase
             'jenis_kelamin' => 'L',
         ]);
         $this->actingAs($teacher)
-            ->get(route('tu.siswa.search', ['q' => 'Siswa AJAX']))
+            ->get(route('operator.siswa.search', ['q' => 'Siswa AJAX']))
             ->assertOk()
             ->assertJsonFragment(['nis' => '11000001']);
 
@@ -227,7 +227,7 @@ class ManajemenPenugasanTest extends TestCase
         $this->activeAssignment($employee, 'operator', ['operator.teachers']);
 
         $this->actingAs(User::where('pegawai_id', $employee->id)->firstOrFail())
-            ->get(route('tu.guru.search', ['q' => 'Guru Dicari']))
+            ->get(route('operator.guru.search', ['q' => 'Guru Dicari']))
             ->assertOk()
             ->assertJsonFragment([
                 'nama' => 'Guru Dicari',
@@ -238,7 +238,7 @@ class ManajemenPenugasanTest extends TestCase
     public function test_legacy_employee_detail_route_uses_existing_show_action_and_menu_access(): void
     {
         [$employee, , $teacher] = $this->employee('Guru Detail');
-        $detailUrl = route('tu.datakepegawaian.detail', $employee->id);
+        $detailUrl = route('operator.datakepegawaian.detail', $employee->id);
 
         $this->actingAs($teacher)->get($detailUrl)->assertForbidden();
 
@@ -267,7 +267,7 @@ class ManajemenPenugasanTest extends TestCase
         $angkatan = Angkatan::create(['tahun' => 2026, 'aktif' => true]);
 
         $this->actingAs($teacher)
-            ->post(route('tu.angkatan.toggle', $angkatan))
+            ->post(route('operator.angkatan.toggle', $angkatan))
             ->assertRedirect();
 
         $this->assertFalse((bool) $angkatan->fresh()->aktif);
@@ -312,7 +312,7 @@ class ManajemenPenugasanTest extends TestCase
 
         $this->assertTrue($teacher->hasFeature('operator.students'));
         $this->assertTrue($teacher->hasFeature('wali.classes'));
-        $this->actingAs($teacher)->get(route('tu.siswa.index'))->assertOk();
+        $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertOk();
         $this->actingAs($teacher)->get(route('guru.kelas-saya'))->assertOk();
 
         $this->actingAs($kepsek)
@@ -322,7 +322,7 @@ class ManajemenPenugasanTest extends TestCase
         $teacher->refresh();
         $this->assertFalse($teacher->hasFeature('operator.students'));
         $this->assertTrue($teacher->hasFeature('wali.classes'));
-        $this->actingAs($teacher)->get(route('tu.siswa.index'))->assertForbidden();
+        $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertForbidden();
         $this->actingAs($teacher)->get(route('guru.kelas-saya'))->assertOk();
         $this->assertDatabaseHas('penugasans', ['id' => $wali->id, 'status' => 'active']);
     }
@@ -335,27 +335,32 @@ class ManajemenPenugasanTest extends TestCase
         $second = $this->activeAssignment($employee, 'operator', ['operator.students']);
 
         $this->assertTrue($teacher->hasFeature('operator.students'));
-        $this->actingAs($teacher)->get(route('tu.siswa.index'))->assertOk();
+        $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertOk();
 
         $this->actingAs($kepsek)
             ->patchJson(route('superadmin.manajemen-penugasan.revoke', $first))
             ->assertOk();
 
         $this->assertTrue($teacher->fresh()->hasFeature('operator.students'));
-        $this->actingAs($teacher)->get(route('tu.siswa.index'))->assertOk();
+        $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertOk();
 
         $this->actingAs($kepsek)
             ->patchJson(route('superadmin.manajemen-penugasan.revoke', $second))
             ->assertOk();
 
         $this->assertFalse($teacher->fresh()->hasFeature('operator.students'));
-        $this->actingAs($teacher)->get(route('tu.siswa.index'))->assertForbidden();
+        $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertForbidden();
     }
 
     public function test_draft_menu_grants_stay_denied_through_edits_until_publication(): void
     {
         $kepsek = $this->kepsek();
         [$employee, , $teacher] = $this->employee();
+        TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
         $draftResponse = $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.store'), [
             'employee' => $employee->id,
             'assignmentKeys' => ['operator'],
@@ -365,7 +370,7 @@ class ManajemenPenugasanTest extends TestCase
         $draft = Penugasan::findOrFail($draftResponse->json('record.id'));
 
         $this->assertFalse($teacher->fresh()->hasFeature('operator.students'));
-        $this->actingAs($teacher)->get(route('tu.siswa.index'))->assertForbidden();
+        $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertForbidden();
 
         $this->actingAs($kepsek)->putJson(route('superadmin.manajemen-penugasan.update', $draft), [
             'employee' => $employee->id,
@@ -375,7 +380,7 @@ class ManajemenPenugasanTest extends TestCase
 
         $this->assertFalse($teacher->fresh()->hasFeature('operator.students'));
         $this->assertFalse($teacher->fresh()->hasFeature('operator.teachers'));
-        $this->actingAs($teacher)->get(route('tu.guru.index'))->assertForbidden();
+        $this->actingAs($teacher)->get(route('operator.guru.index'))->assertForbidden();
 
         $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.publish'), [
             'ids' => [$draft->id],
@@ -383,8 +388,8 @@ class ManajemenPenugasanTest extends TestCase
 
         $this->assertTrue($teacher->fresh()->hasFeature('operator.teachers'));
         $this->assertFalse($teacher->fresh()->hasFeature('operator.students'));
-        $this->actingAs($teacher)->get(route('tu.guru.index'))->assertOk();
-        $this->actingAs($teacher)->get(route('tu.siswa.index'))->assertForbidden();
+        $this->actingAs($teacher)->get(route('operator.guru.index'))->assertOk();
+        $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertForbidden();
     }
 
     public function test_assignments_are_isolated_between_teachers_and_revoking_one_does_not_affect_another(): void
@@ -399,10 +404,10 @@ class ManajemenPenugasanTest extends TestCase
         $this->assertFalse($teacherA->hasFeature('operator.teachers'));
         $this->assertTrue($teacherB->hasFeature('operator.teachers'));
         $this->assertFalse($teacherB->hasFeature('operator.students'));
-        $this->actingAs($teacherA)->get(route('tu.siswa.index'))->assertOk();
-        $this->actingAs($teacherA)->get(route('tu.guru.index'))->assertForbidden();
-        $this->actingAs($teacherB)->get(route('tu.guru.index'))->assertOk();
-        $this->actingAs($teacherB)->get(route('tu.siswa.index'))->assertForbidden();
+        $this->actingAs($teacherA)->get(route('operator.siswa.index'))->assertOk();
+        $this->actingAs($teacherA)->get(route('operator.guru.index'))->assertForbidden();
+        $this->actingAs($teacherB)->get(route('operator.guru.index'))->assertOk();
+        $this->actingAs($teacherB)->get(route('operator.siswa.index'))->assertForbidden();
 
         $this->actingAs($kepsek)
             ->patchJson(route('superadmin.manajemen-penugasan.revoke', $assignmentA))
@@ -410,8 +415,8 @@ class ManajemenPenugasanTest extends TestCase
 
         $this->assertFalse($teacherA->fresh()->hasFeature('operator.students'));
         $this->assertTrue($teacherB->fresh()->hasFeature('operator.teachers'));
-        $this->actingAs($teacherA)->get(route('tu.siswa.index'))->assertForbidden();
-        $this->actingAs($teacherB)->get(route('tu.guru.index'))->assertOk();
+        $this->actingAs($teacherA)->get(route('operator.siswa.index'))->assertForbidden();
+        $this->actingAs($teacherB)->get(route('operator.guru.index'))->assertOk();
     }
 
     public function test_draft_revoked_and_legacy_feature_overrides_never_grant_teacher_access(): void
@@ -429,13 +434,13 @@ class ManajemenPenugasanTest extends TestCase
 
         UserFeaturePermission::create([
             'user_id' => $teacher->id,
-            'feature_key' => 'tu.academic',
+            'feature_key' => 'operator.academic',
             'allowed' => true,
         ]);
 
         $this->assertFalse($teacher->fresh()->hasFeature('operator.accounts'));
         $this->assertFalse($teacher->fresh()->hasFeature('operator.teachers'));
-        $this->assertFalse($teacher->fresh()->hasFeature('tu.academic'));
+        $this->assertFalse($teacher->fresh()->hasFeature('operator.academic'));
     }
 
     public function test_kepsek_has_full_menu_access_and_students_are_denied_management_routes(): void
@@ -457,6 +462,11 @@ class ManajemenPenugasanTest extends TestCase
     {
         $kepsek = $this->kepsek();
         [$employee, , $teacher] = $this->employee();
+        TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
 
         $response = $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.store'), [
             'employee' => $employee->id,
@@ -481,7 +491,7 @@ class ManajemenPenugasanTest extends TestCase
         $invalid = $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.store'), [
             'employee' => $employee->id,
             'assignmentKeys' => ['operator'],
-            'menus' => ['operator' => ['tu.academic']],
+            'menus' => ['operator' => ['operator.academic']],
         ]);
         $invalid->assertUnprocessable();
     }
@@ -944,7 +954,7 @@ class ManajemenPenugasanTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->post(route('tu.datakepegawaian.request-account', $employee))
+            ->post(route('operator.datakepegawaian.request-account', $employee))
             ->assertRedirect();
 
         $user = User::where('pegawai_id', $employee->id)->firstOrFail();
@@ -966,7 +976,7 @@ class ManajemenPenugasanTest extends TestCase
         $this->activeAssignment($teacher->pegawai, 'ppdb', ['ppdb.dashboard']);
         $this->actingAs($teacher->fresh())
             ->get(route('spmb.dashboard'))
-            ->assertRedirect(route('tu.ppdb.dashboard'));
+            ->assertRedirect(route('operator.ppdb.dashboard'));
     }
 
     public function test_employee_with_assignment_history_cannot_be_deleted(): void
@@ -984,7 +994,7 @@ class ManajemenPenugasanTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->delete(route('tu.datakepegawaian.destroy', $employee))
+            ->delete(route('operator.datakepegawaian.destroy', $employee))
             ->assertRedirect()
             ->assertSessionHas('error');
 

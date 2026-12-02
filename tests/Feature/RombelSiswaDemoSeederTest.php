@@ -17,7 +17,7 @@ class RombelSiswaDemoSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_adds_five_synthetic_students_per_existing_rombel_idempotently(): void
+    public function test_it_adds_five_synthetic_students_without_nis_per_existing_rombel_idempotently(): void
     {
         $tahunAktif = TahunAjaran::create([
             'tahun' => '2026/2027',
@@ -52,7 +52,7 @@ class RombelSiswaDemoSeederTest extends TestCase
             $this->assertCount(5, $students);
             foreach ($students as $placement) {
                 $this->assertStringStartsWith('Siswa Demo ', $placement->siswa->nama);
-                $this->assertMatchesRegularExpression('/^\d+$/', $placement->siswa->nis);
+                $this->assertNull($placement->siswa->nis);
             }
         }
     }

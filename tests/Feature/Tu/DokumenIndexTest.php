@@ -42,7 +42,7 @@ class DokumenIndexTest extends TestCase
         ];
 
         $this->actingAs($operator)
-            ->get(route('tu.dokumen.sekolah', $filters))
+            ->get(route('operator.dokumen.sekolah', $filters))
             ->assertOk()
             ->assertSee('Dokumen Sekolah 01')
             ->assertSee('Dokumen Sekolah 25')
@@ -53,11 +53,11 @@ class DokumenIndexTest extends TestCase
             ->assertSee('Kolom')
             ->assertSee('Refresh')
             ->assertSee('Tambah Dokumen Sekolah')
-            ->assertSee(route('tu.dokumen.siswa'), false)
+            ->assertSee(route('operator.dokumen.siswa'), false)
             ->assertSee('page=2', false);
 
         $this->actingAs($operator)
-            ->get(route('tu.dokumen.sekolah', $filters + ['page' => 2]))
+            ->get(route('operator.dokumen.sekolah', $filters + ['page' => 2]))
             ->assertOk()
             ->assertSee('Dokumen Sekolah 26')
             ->assertDontSee('Dokumen Sekolah Eksternal');
@@ -80,12 +80,12 @@ class DokumenIndexTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->get(route('tu.dokumen.siswa'))
+            ->get(route('operator.dokumen.siswa'))
             ->assertOk()
             ->assertSee('Surat Siswa Aktif')
             ->assertDontSee('Surat Sekolah Tersembunyi')
             ->assertSee('Tambah Dokumen Siswa')
-            ->assertSee(route('tu.dokumen.sekolah'), false)
+            ->assertSee(route('operator.dokumen.sekolah'), false)
             ->assertSee('Dokumen Siswa')
             ->assertDontSee('Dokumen Sekolah</a>', false);
     }

@@ -46,7 +46,7 @@ class DataKepegawaianController extends Controller
     DataKepegawaian::create($validated);
 
     return redirect()
-        ->route('tu.datakepegawaian.index')
+        ->route('operator.datakepegawaian.index')
         ->with('success', 'Data pegawai berhasil ditambahkan!');
 }
 
@@ -94,7 +94,7 @@ class DataKepegawaianController extends Controller
     $pegawai->update($validated);
 
     return redirect()
-        ->route('tu.datakepegawaian.index')
+        ->route('operator.datakepegawaian.index')
         ->with(
             'success',
             'Data pegawai berhasil diperbarui dan menunggu approval ulang!'
@@ -175,7 +175,7 @@ class DataKepegawaianController extends Controller
         });
 
         return redirect()
-            ->route('tu.datakepegawaian.index')
+            ->route('operator.datakepegawaian.index')
             ->with(
                 'success',
                 'Data pegawai beserta data terkait berhasil dihapus!'

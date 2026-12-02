@@ -25,7 +25,7 @@
                                 <td>{{ $item->nama }}</td>
                                 <td>Kelas {{ $item->tingkat_tujuan }}</td>
                                 <td>{{ ucfirst($item->status_daftar_ulang) }}</td>
-                                <td><a href="{{ route('tu.pindahan.pendaftar.show', $item) }}" class="btn btn-sm btn-primary">Detail</a></td>
+                                <td><a href="{{ route('operator.pindahan.pendaftar.show', $item) }}" class="btn btn-sm btn-primary">Detail</a></td>
                             </tr>
                         @empty
                             <tr><td colspan="5" class="text-center text-muted">Belum ada data diterima.</td></tr>

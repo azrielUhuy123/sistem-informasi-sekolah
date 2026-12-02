@@ -28,7 +28,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="tu-mapel-table"
-                :action="route('tu.mapel.index')"
+                :action="route('operator.mapel.index')"
                 :searchable="true"
                 search-name="q"
                 :search-value="request('q')"
@@ -38,7 +38,7 @@
                 :refreshable="true"
                 :refresh-url="request()->fullUrl()"
                 :creatable="true"
-                :create-url="route('tu.mapel.create')"
+                :create-url="route('operator.mapel.create')"
                 create-label="Tambah Mata Pelajaran"
             >
                 <x-slot:columnMenu>
@@ -97,23 +97,23 @@
                                 </span>
                             </td>
                             <td data-dt-column="name">
-                                <span class="fw-semibold">{{ $row->nama_mapel }}</span>
+                                {{ $row->nama_mapel }}
                             </td>
                             <td>
                                 <x-table.actions>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.mapel.detail', $row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.mapel.detail', $row->id) }}">
                                             <i class="bi bi-eye me-2"></i> Detail
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.mapel.edit', $row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.mapel.edit', $row->id) }}">
                                             <i class="bi bi-pencil-square me-2"></i> Edit
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <form action="{{ route('tu.mapel.destroy', $row->id) }}" method="POST">
+                                        <form action="{{ route('operator.mapel.destroy', $row->id) }}" method="POST">
                                             @csrf
                                             @method('DELETE')
                                             <button

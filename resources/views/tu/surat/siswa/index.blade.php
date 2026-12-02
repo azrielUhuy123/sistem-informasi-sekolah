@@ -10,11 +10,11 @@
             ['label' => 'Arsip & Dokumen'],
             [
                 'label' => 'Arsip Dokumen Sekolah',
-                'url' => route('tu.dokumen.sekolah'),
+                'url' => route('operator.dokumen.sekolah'),
             ],
             [
                 'label' => 'Arsip Dokumen Siswa',
-                'url' => route('tu.dokumen.siswa'),
+                'url' => route('operator.dokumen.siswa'),
             ],
         ]"
     />
@@ -40,7 +40,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-tu-dokumen-siswa"
-                :action="route('tu.dokumen.siswa')"
+                :action="route('operator.dokumen.siswa')"
                 :searchable="true"
                 search-name="search"
                 :search-value="$search"
@@ -56,7 +56,7 @@
                 :refreshable="true"
                 :refresh-url="request()->fullUrl()"
                 :creatable="true"
-                :create-url="route('tu.dokumen.create', 'siswa')"
+                :create-url="route('operator.dokumen.create', 'siswa')"
                 create-label="Tambah Dokumen Siswa"
             >
                 <x-slot:columnMenu>
@@ -128,13 +128,13 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.dokumen.edit', $row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.dokumen.edit', $row->id) }}">
                                             <i class="bi bi-pencil-square me-2"></i> Edit
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <form action="{{ route('tu.dokumen.destroy', $row->id) }}" method="POST">
+                                        <form action="{{ route('operator.dokumen.destroy', $row->id) }}" method="POST">
                                             @csrf
                                             @method('DELETE')
                                             <button

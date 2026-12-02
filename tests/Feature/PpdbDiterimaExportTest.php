@@ -77,7 +77,7 @@ class PpdbDiterimaExportTest extends TestCase
         Excel::fake();
 
         $response = $this->actingAs($this->makeTu())
-            ->get(route('tu.ppdb.diterima.export', [
+            ->get(route('operator.ppdb.diterima.export', [
                 'tahun_ajaran_id' => $tahunAjaran->id,
             ]));
 
@@ -88,7 +88,7 @@ class PpdbDiterimaExportTest extends TestCase
     public function test_export_requires_a_valid_selected_academic_year(): void
     {
         $this->actingAs($this->makeTu())
-            ->get(route('tu.ppdb.diterima.export'))
+            ->get(route('operator.ppdb.diterima.export'))
             ->assertRedirect()
             ->assertSessionHasErrors('tahun_ajaran_id');
     }
@@ -101,7 +101,7 @@ class PpdbDiterimaExportTest extends TestCase
         Excel::fake();
 
         $this->actingAs($this->makeTu())
-            ->get(route('tu.ppdb.excel', [
+            ->get(route('operator.ppdb.excel', [
                 'tahun_ajaran_id' => $tahunAjaran->id,
                 'status' => 'pending',
             ]))
@@ -134,13 +134,13 @@ class PpdbDiterimaExportTest extends TestCase
         $this->makePendaftar($tahunAjaran, 'diterima');
 
         $this->actingAs($this->makeTu())
-            ->get(route('tu.ppdb.pdf', ['tahun_ajaran_id' => $tahunAjaran->id]))
+            ->get(route('operator.ppdb.pdf', ['tahun_ajaran_id' => $tahunAjaran->id]))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf')
             ->assertHeader('content-disposition', 'attachment; filename=rekap-ppdb.pdf');
 
         $this->actingAs($this->makeTu())
-            ->get(route('tu.ppdb.pdf', ['status' => 'unknown']))
+            ->get(route('operator.ppdb.pdf', ['status' => 'unknown']))
             ->assertRedirect()
             ->assertSessionHasErrors('status');
     }
@@ -153,7 +153,7 @@ class PpdbDiterimaExportTest extends TestCase
         $this->makePendaftar($tahunB, 'diterima');
 
         $this->actingAs($this->makeTu())
-            ->get(route('tu.ppdb.diterima.index', [
+            ->get(route('operator.ppdb.diterima.index', [
                 'tahun_ajaran_id' => $tahunA->id,
             ]))
             ->assertOk()

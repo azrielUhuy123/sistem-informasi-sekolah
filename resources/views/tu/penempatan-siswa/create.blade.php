@@ -30,7 +30,7 @@
                 </p>
             </div>
             <form 
-                action="{{ route('tu.penempatan-siswa.store') }}" 
+                action="{{ route('operator.penempatan-siswa.store') }}"
                 method="POST"
                 {{ $tahunAktif->status !== 'aktif' ? 'onsubmit=return false;' : '' }}
             >
@@ -98,7 +98,7 @@
 
                 {{-- ACTION --}}
                 <div class="d-flex justify-content-between align-items-center mt-4">
-                    <a href="{{ route('tu.siswa.index') }}" class="btn btn-outline-secondary rounded-3">
+                    <a href="{{ route('operator.siswa.index') }}" class="btn btn-outline-secondary rounded-3">
                         <i class="bi bi-chevron-left me-1"></i> Kembali
                     </a>
                     <button type="submit" class="btn btn-primary rounded-3"

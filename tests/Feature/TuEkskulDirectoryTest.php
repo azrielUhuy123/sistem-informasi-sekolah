@@ -35,7 +35,7 @@ class TuEkskulDirectoryTest extends TestCase
         ]);
 
         $controller = app(EkskulController::class);
-        $request = Request::create('/tu/ekskul', 'GET', ['q' => 'Ekskul']);
+        $request = Request::create('/operator/ekskul', 'GET', ['q' => 'Ekskul']);
         $this->app->instance('request', $request);
         $paginatedView = $controller->index($request);
         $ekskuls = $paginatedView->getData()['ekskuls'];
@@ -45,7 +45,7 @@ class TuEkskulDirectoryTest extends TestCase
         parse_str((string) parse_url($ekskuls->url(2), PHP_URL_QUERY), $paginationQuery);
         $this->assertSame('Ekskul', $paginationQuery['q']);
 
-        $teacherRequest = Request::create('/tu/ekskul', 'GET', ['q' => 'Pembina Basket']);
+        $teacherRequest = Request::create('/operator/ekskul', 'GET', ['q' => 'Pembina Basket']);
         $this->app->instance('request', $teacherRequest);
         $teacherSearchView = $controller->index($teacherRequest);
 

@@ -23,7 +23,7 @@
                                 <td>{{ $item->no_pendaftaran }}</td>
                                 <td>{{ $item->nama }}</td>
                                 <td>Kelas {{ $item->tingkat_tujuan }}</td>
-                                <td><a href="{{ route('tu.pindahan.pendaftar.show', $item) }}" class="btn btn-sm btn-primary">Detail</a></td>
+                                <td><a href="{{ route('operator.pindahan.pendaftar.show', $item) }}" class="btn btn-sm btn-primary">Detail</a></td>
                             </tr>
                         @empty
                             <tr><td colspan="4" class="text-center text-muted">Belum ada data ditolak.</td></tr>

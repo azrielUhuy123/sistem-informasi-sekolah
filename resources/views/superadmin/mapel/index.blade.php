@@ -128,10 +128,8 @@
                                 </span>
                             </td>
 
-                            <td data-dt-column="name">
-                                <span class="fw-semibold">
-                                    {{ $row->nama_mapel }}
-                                </span>
+                            <td data-dt-column="name">                                
+                                {{ $row->nama_mapel }}                                
                             </td>
                         </tr>
                     @empty

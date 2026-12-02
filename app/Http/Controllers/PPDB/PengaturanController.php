@@ -73,7 +73,7 @@ class PengaturanController extends Controller
         );
 
         return redirect()
-            ->route('tu.ppdb.pengaturan.index', [
+            ->route('operator.ppdb.pengaturan.index', [
                 'tahun_ajaran_id' => $request->tahun_ajaran_id,
             ])
             ->with('success', 'Pengaturan PPDB berhasil disimpan');

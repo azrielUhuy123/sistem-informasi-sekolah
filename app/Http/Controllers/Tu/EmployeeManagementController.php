@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\DataKepegawaian;
 use App\Models\PegawaiChangeRequest;
 use App\Services\PegawaiChangeWorkflow;
+use App\Support\DataKepegawaianFilters;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class EmployeeManagementController extends Controller
 {
@@ -23,8 +23,8 @@ class EmployeeManagementController extends Controller
 
         return redirect()->route(
             ($validated['tab'] ?? 'data') === 'changes'
-                ? 'tu.pegawai-changes.index'
-                : 'tu.datakepegawaian.index',
+                ? 'operator.pegawai-changes.index'
+                : 'operator.datakepegawaian.index',
             $query
         );
     }
@@ -32,22 +32,12 @@ class EmployeeManagementController extends Controller
     public function employees(Request $request, PegawaiChangeWorkflow $workflow)
     {
         $workflow->assertActiveOperator($request->user());
-        $filters = $this->validatedFilters($request);
+        $filters = DataKepegawaianFilters::validated($request);
 
-        $data = DataKepegawaian::query()
-            ->with('user')
-            ->when(
-                ! empty($filters['selectedJabatan']),
-                fn ($query) => $query->whereIn('jabatan', $filters['selectedJabatan'])
-            )
-            ->when($filters['search'] !== '', function ($query) use ($filters) {
-                $query->where(function ($subQuery) use ($filters) {
-                    $subQuery
-                        ->where('nama', 'like', '%'.$filters['search'].'%')
-                        ->orWhere('nip', 'like', '%'.$filters['search'].'%')
-                        ->orWhere('jabatan', 'like', '%'.$filters['search'].'%');
-                });
-            })
+        $data = DataKepegawaianFilters::apply(
+            DataKepegawaian::query()->with('user'),
+            $filters
+        )
             ->orderBy('created_at', 'asc')
             ->paginate(25)
             ->withQueryString();
@@ -61,7 +51,7 @@ class EmployeeManagementController extends Controller
     public function changes(Request $request, PegawaiChangeWorkflow $workflow)
     {
         $workflow->assertActiveOperator($request->user());
-        $filters = $this->validatedFilters($request);
+        $filters = DataKepegawaianFilters::validated($request);
         $search = $filters['search'];
 
         $requests = PegawaiChangeRequest::with(['pegawai', 'submittedBy', 'items'])
@@ -100,36 +90,4 @@ class EmployeeManagementController extends Controller
         ]);
     }
 
-    private function validatedFilters(Request $request): array
-    {
-        $jabatanOptions = DataKepegawaian::query()
-            ->whereNotNull('jabatan')
-            ->where('jabatan', '<>', '')
-            ->distinct()
-            ->orderBy('jabatan')
-            ->pluck('jabatan')
-            ->map(fn ($jabatan) => [
-                'value' => $jabatan,
-                'label' => $jabatan,
-            ])
-            ->values()
-            ->all();
-
-        $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'jabatan' => ['nullable', 'array'],
-            'jabatan.*' => [
-                'required',
-                'string',
-                'distinct',
-                Rule::in(collect($jabatanOptions)->pluck('value')->all()),
-            ],
-        ]);
-
-        return [
-            'jabatanOptions' => $jabatanOptions,
-            'selectedJabatan' => $validated['jabatan'] ?? [],
-            'search' => trim($validated['search'] ?? ''),
-        ];
-    }
 }

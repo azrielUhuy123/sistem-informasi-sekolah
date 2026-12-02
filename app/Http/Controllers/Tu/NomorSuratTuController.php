@@ -16,15 +16,22 @@ class NomorSuratTuController extends Controller
     */
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+
         $nomorSurat = NomorSurat::query()
             ->where('user_id', Auth::id())
+            ->when($search !== '', fn ($query) => $query->where('nomor_surat', 'like', "%{$search}%"))
             ->latest()
-            ->paginate(5)
+            ->orderByDesc('id')
+            ->paginate(25)
             ->withQueryString();
 
         return view(
             'tu.nomor-surat.index',
-            compact('nomorSurat')
+            compact('nomorSurat', 'search')
         );
     }
 

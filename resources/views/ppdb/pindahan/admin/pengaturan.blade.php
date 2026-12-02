@@ -11,7 +11,7 @@
         <div class="card-body p-4">
             <h4 class="fw-bold mb-3">Pengaturan Jadwal & Kuota Siswa Pindahan</h4>
 
-            <form method="POST" action="{{ route('tu.pindahan.pengaturan.store') }}">
+            <form method="POST" action="{{ route('operator.pindahan.pengaturan.store') }}">
                 @csrf
                 <div class="row g-3">
                     <div class="col-md-6">

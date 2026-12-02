@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Tu;
 
+use App\Exports\PengajuanSuratAgendaExport;
 use App\Http\Controllers\Controller;
 use App\Models\PengajuanSurat;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PengajuanSuratController extends Controller
 {
@@ -17,6 +20,40 @@ class PengajuanSuratController extends Controller
     |--------------------------------------------------------------------------
     */
     public function index(Request $request)
+    {
+        $filters = $this->validatedFilters($request);
+        $pengajuan = $this->filteredQuery($filters)
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
+
+        return view(
+            'tu.pengajuan-surat.index',
+            [
+                'pengajuan' => $pengajuan,
+                'search' => $filters['search'],
+                'kategoriOptions' => $filters['kategoriOptions'],
+                'selectedKategori' => $filters['selectedKategori'],
+                'selectedStatus' => $filters['selectedStatus'],
+                'statusOptions' => $filters['statusOptions'],
+            ]
+        );
+    }
+
+    public function exportExcel(Request $request)
+    {
+        $filters = $this->validatedFilters($request);
+        $pengajuan = $this->filteredQuery($filters)
+            ->latest()
+            ->get();
+
+        return Excel::download(
+            new PengajuanSuratAgendaExport($pengajuan),
+            'buku-agenda-surat.xlsx'
+        );
+    }
+
+    private function validatedFilters(Request $request): array
     {
         $kategoriOptions = PengajuanSurat::query()
             ->whereNotNull('kategori_surat')
@@ -31,7 +68,6 @@ class PengajuanSuratController extends Controller
             ['value' => 'disetujui', 'label' => 'Valid'],
             ['value' => 'ditolak', 'label' => 'Ditolak'],
         ];
-
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'kategori' => ['sometimes', 'array'],
@@ -40,26 +76,34 @@ class PengajuanSuratController extends Controller
             'status.*' => ['string', Rule::in(array_column($statusOptions, 'value'))],
         ]);
 
-        $search = trim($validated['search'] ?? '');
-        $selectedKategori = array_values($validated['kategori'] ?? []);
-        $selectedStatus = array_values($validated['status'] ?? []);
+        return [
+            'search' => trim($validated['search'] ?? ''),
+            'selectedKategori' => array_values($validated['kategori'] ?? []),
+            'selectedStatus' => array_values($validated['status'] ?? []),
+            'kategoriOptions' => $kategoriOptions,
+            'statusOptions' => $statusOptions,
+        ];
+    }
 
-        $query = PengajuanSurat::query()
-            ->when($search !== '', function ($query) use ($search) {
+    private function filteredQuery(array $filters): Builder
+    {
+        return PengajuanSurat::query()
+            ->with(['user:id,name', 'validator:id,name'])
+            ->when($filters['search'] !== '', function ($query) use ($filters) {
+                $search = $filters['search'];
                 $query->where(function ($query) use ($search) {
                     $query->where('nama_surat', 'like', "%{$search}%")
                         ->orWhere('kategori_surat', 'like', "%{$search}%");
                 });
             })
-            ->when($selectedKategori !== [], fn ($query) => $query->whereIn('kategori_surat', $selectedKategori))
-            ->when($selectedStatus !== [], fn ($query) => $query->whereIn('status', $selectedStatus));
-
-        $pengajuan = $query->latest()->paginate(25)->withQueryString();
-
-        return view(
-            'tu.pengajuan-surat.index',
-            compact('pengajuan', 'search', 'kategoriOptions', 'selectedKategori', 'selectedStatus', 'statusOptions')
-        );
+            ->when(
+                $filters['selectedKategori'] !== [],
+                fn ($query) => $query->whereIn('kategori_surat', $filters['selectedKategori'])
+            )
+            ->when(
+                $filters['selectedStatus'] !== [],
+                fn ($query) => $query->whereIn('status', $filters['selectedStatus'])
+            );
     }
 
     /*
@@ -127,7 +171,7 @@ class PengajuanSuratController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.pengajuan-surat.index')
+            ->route('operator.pengajuan-surat.index')
             ->with(
                 'success',
                 'Pengajuan surat berhasil dibuat'
@@ -239,7 +283,7 @@ class PengajuanSuratController extends Controller
         $pengajuan->update($data);
 
         return redirect()
-            ->route('tu.pengajuan-surat.index')
+            ->route('operator.pengajuan-surat.index')
             ->with(
                 'success',
                 'Pengajuan surat berhasil diupdate'
@@ -273,7 +317,7 @@ class PengajuanSuratController extends Controller
         $pengajuan->delete();
 
         return redirect()
-            ->route('tu.pengajuan-surat.index')
+            ->route('operator.pengajuan-surat.index')
             ->with(
                 'success',
                 'Pengajuan surat berhasil dihapus'

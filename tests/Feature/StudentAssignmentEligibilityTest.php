@@ -39,16 +39,16 @@ class StudentAssignmentEligibilityTest extends TestCase
     {
         $fixture = $this->makeRepeatingStudent();
 
-        $this->withViewErrors([])->get(route('tu.penempatan-siswa.create'))
+        $this->withViewErrors([])->get(route('operator.penempatan-siswa.create'))
             ->assertOk()
             ->assertSee($fixture['student']->nama)
             ->assertSee('Tinggal kelas I — TA 2026/2027')
             ->assertSee('Angkatan 2027');
 
-        $this->post(route('tu.penempatan-siswa.store'), [
+        $this->post(route('operator.penempatan-siswa.store'), [
             'siswa_id' => $fixture['student']->id,
             'kelas_id' => $fixture['targetClass']->id,
-        ])->assertRedirect(route('tu.kelas.rombel.show', $fixture['targetClass']->id));
+        ])->assertRedirect(route('operator.kelas.rombel.show', $fixture['targetClass']->id));
 
         $this->assertDatabaseHas('penempatan_siswa', [
             'siswa_id' => $fixture['student']->id,
@@ -63,12 +63,12 @@ class StudentAssignmentEligibilityTest extends TestCase
     {
         $fixture = $this->makeRepeatingStudent();
 
-        $this->from(route('tu.penempatan-siswa.create'))
-            ->post(route('tu.penempatan-siswa.store'), [
+        $this->from(route('operator.penempatan-siswa.create'))
+            ->post(route('operator.penempatan-siswa.store'), [
                 'siswa_id' => $fixture['student']->id,
                 'kelas_id' => $fixture['wrongGradeClass']->id,
             ])
-            ->assertRedirect(route('tu.penempatan-siswa.create'))
+            ->assertRedirect(route('operator.penempatan-siswa.create'))
             ->assertSessionHasErrors('kelas_id');
 
         $this->assertDatabaseMissing('penempatan_siswa', [
@@ -85,15 +85,15 @@ class StudentAssignmentEligibilityTest extends TestCase
             ->where('tahun_ajaran_id', $fixture['sourceYear']->id)
             ->delete();
 
-        $this->withViewErrors([])->get(route('tu.penempatan-siswa.create'))
+        $this->withViewErrors([])->get(route('operator.penempatan-siswa.create'))
             ->assertOk()
             ->assertSee($fixture['student']->nama)
             ->assertSee('Belum diputuskan — tingkat I — TA 2026/2027');
 
-        $this->post(route('tu.penempatan-siswa.store'), [
+        $this->post(route('operator.penempatan-siswa.store'), [
             'siswa_id' => $fixture['student']->id,
             'kelas_id' => $fixture['targetClass']->id,
-        ])->assertRedirect(route('tu.kelas.rombel.show', $fixture['targetClass']->id));
+        ])->assertRedirect(route('operator.kelas.rombel.show', $fixture['targetClass']->id));
     }
 
     public function test_confirmed_ppdb_student_is_eligible_for_grade_one_only(): void
@@ -133,23 +133,23 @@ class StudentAssignmentEligibilityTest extends TestCase
             'siswa_id' => $student->id,
         ]);
 
-        $this->withViewErrors([])->get(route('tu.penempatan-siswa.create'))
+        $this->withViewErrors([])->get(route('operator.penempatan-siswa.create'))
             ->assertOk()
             ->assertSee($student->nama)
             ->assertSee('Siswa baru PPDB — tingkat I');
 
-        $this->from(route('tu.penempatan-siswa.create'))
-            ->post(route('tu.penempatan-siswa.store'), [
+        $this->from(route('operator.penempatan-siswa.create'))
+            ->post(route('operator.penempatan-siswa.store'), [
                 'siswa_id' => $student->id,
                 'kelas_id' => $gradeTwo->id,
             ])
-            ->assertRedirect(route('tu.penempatan-siswa.create'))
+            ->assertRedirect(route('operator.penempatan-siswa.create'))
             ->assertSessionHasErrors('kelas_id');
 
-        $this->post(route('tu.penempatan-siswa.store'), [
+        $this->post(route('operator.penempatan-siswa.store'), [
             'siswa_id' => $student->id,
             'kelas_id' => $gradeOne->id,
-        ])->assertRedirect(route('tu.kelas.rombel.show', $gradeOne->id));
+        ])->assertRedirect(route('operator.kelas.rombel.show', $gradeOne->id));
     }
 
     public function test_transfer_student_is_limited_to_a_grade_room_active_in_the_current_year(): void
@@ -206,7 +206,7 @@ class StudentAssignmentEligibilityTest extends TestCase
             'siswa_id' => $transferStudent->id,
         ]);
 
-        $this->withViewErrors([])->get(route('tu.penempatan-siswa.create'))
+        $this->withViewErrors([])->get(route('operator.penempatan-siswa.create'))
             ->assertOk()
             ->assertSee($transferStudent->nama)
             ->assertSee('Siswa pindahan — tingkat IV')
@@ -214,18 +214,18 @@ class StudentAssignmentEligibilityTest extends TestCase
             ->assertSee('IV-B — Angkatan 2024')
             ->assertDontSee('IV-A — Angkatan 2023');
 
-        $this->from(route('tu.penempatan-siswa.create'))
-            ->post(route('tu.penempatan-siswa.store'), [
+        $this->from(route('operator.penempatan-siswa.create'))
+            ->post(route('operator.penempatan-siswa.store'), [
                 'siswa_id' => $transferStudent->id,
                 'kelas_id' => $historicalGradeFour->id,
             ])
-            ->assertRedirect(route('tu.penempatan-siswa.create'))
+            ->assertRedirect(route('operator.penempatan-siswa.create'))
             ->assertSessionHasErrors('kelas_id');
 
-        $this->post(route('tu.penempatan-siswa.store'), [
+        $this->post(route('operator.penempatan-siswa.store'), [
             'siswa_id' => $transferStudent->id,
             'kelas_id' => $emptyCurrentRoom->id,
-        ])->assertRedirect(route('tu.kelas.rombel.show', $emptyCurrentRoom->id));
+        ])->assertRedirect(route('operator.kelas.rombel.show', $emptyCurrentRoom->id));
     }
 
     private function makeRepeatingStudent(): array

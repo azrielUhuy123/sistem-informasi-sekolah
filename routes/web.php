@@ -29,7 +29,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/{any?}', [GatewayController::class, 'index'])
     ->where(
         'any',
-        '^(?!((login|forgot-password|reset-password|verify-email|email|confirm-password|profile|dashboard|notifications|guru|tu|siswa|superadmin|ppdb|admin|spmb)(?:/.*)?)).*$'
+        '^(?!((login|forgot-password|reset-password|verify-email|email|confirm-password|profile|dashboard|notifications|guru|operator|tu|siswa|superadmin|ppdb|admin|spmb)(?:/.*)?)).*$'
     )
     ->name('gateway');
 
@@ -73,7 +73,7 @@ Route::middleware(['auth', 'approved'])->group(function () {
 */
 require __DIR__.'/superadmin.php';
 require __DIR__.'/admin.php';
-require __DIR__.'/tu.php';
+require __DIR__.'/operator.php';
 require __DIR__.'/guru.php';
 require __DIR__.'/siswa.php';
 require __DIR__.'/ppdb-public.php';

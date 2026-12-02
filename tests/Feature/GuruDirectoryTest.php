@@ -46,7 +46,7 @@ class GuruDirectoryTest extends TestCase
         ];
 
         $this->actingAs($operator)
-            ->get(route('tu.guru.index', $query))
+            ->get(route('operator.guru.index', $query))
             ->assertOk()
             ->assertSee('Filter')
             ->assertSee('Kolom')

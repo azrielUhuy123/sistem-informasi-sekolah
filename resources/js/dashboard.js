@@ -64,7 +64,7 @@ function initGlobalSearch() {
 
         }
 
-        fetch(`/tu/search-ajax?q=${query}`)
+        fetch(`/operator/search-ajax?q=${query}`)
             .then(res => res.json())
             .then(data => {
 
@@ -97,7 +97,7 @@ function initGlobalSearch() {
                         html += `
                             <div
                                 class="p-2 search-item"
-                                onclick="window.location='/tu/siswa/${s.id}'"
+                                onclick="window.location='/operator/siswa/${s.id}'"
                             >
 
                                 <i class="bi bi-person me-2"></i>
@@ -129,7 +129,7 @@ function initGlobalSearch() {
                         html += `
                             <div
                                 class="p-2 search-item"
-                                onclick="window.location='/tu/kelas/${k.id}'"
+                                onclick="window.location='/operator/kelas/${k.id}'"
                             >
 
                                 <i class="bi bi-people me-2"></i>

@@ -26,7 +26,7 @@ class PenempatanSiswaController extends Controller
         $tahunAktif = TahunAjaran::current();
 
         if (!$tahunAktif) {
-            return redirect()->route('tu.tahun.index')
+            return redirect()->route('operator.tahun.index')
                 ->with('error', 'Silakan aktifkan tahun ajaran terlebih dahulu');
         }
 
@@ -129,7 +129,7 @@ class PenempatanSiswaController extends Controller
         });
 
         return redirect()
-            ->route('tu.kelas.rombel.show', $kelasId)
+            ->route('operator.kelas.rombel.show', $kelasId)
             ->with('success', 'Siswa berhasil ditempatkan ke rombel');
     }
 
@@ -351,7 +351,7 @@ class PenempatanSiswaController extends Controller
         });
 
         return redirect()
-            ->route('tu.penempatan-siswa.naik-kelas.index')
+            ->route('operator.penempatan-siswa.naik-kelas.index')
             ->with('success', 'Naik kelas berhasil diproses otomatis');
     }
     public function indexNaikKelas(Request $request)
@@ -361,14 +361,14 @@ class PenempatanSiswaController extends Controller
             ->first();
 
         if (!$tahunSebelumnya) {
-            return redirect()->route('tu.tahun.index')
+            return redirect()->route('operator.tahun.index')
                 ->with('error', 'Harus ada tahun ajaran selesai dulu.');
         }
 
         $tahunAktif = TahunAjaran::current();
 
         if (!$tahunAktif) {
-            return redirect()->route('tu.tahun.index')
+            return redirect()->route('operator.tahun.index')
                 ->with('error', 'Tidak ada tahun ajaran aktif.');
         }
 
@@ -410,7 +410,7 @@ class PenempatanSiswaController extends Controller
             ->first();
 
         if (!$tahunSebelumnya) {
-            return redirect()->route('tu.tahun.index')
+            return redirect()->route('operator.tahun.index')
                 ->with('error', 'Harus ada tahun ajaran selesai dulu.');
         }
 
@@ -421,7 +421,7 @@ class PenempatanSiswaController extends Controller
         $tahunAktif = TahunAjaran::current();
 
         if (!$tahunAktif) {
-            return redirect()->route('tu.tahun.index')
+            return redirect()->route('operator.tahun.index')
                 ->with('error', 'Tidak ada tahun ajaran aktif.');
         }
 
@@ -547,7 +547,7 @@ class PenempatanSiswaController extends Controller
         });
 
         return redirect()
-            ->route('tu.siswa.index', $penempatan->siswa_id)
+            ->route('operator.siswa.index', $penempatan->siswa_id)
             ->with('success', 'Siswa berhasil dipindahkan ke kelas baru.');
     }
 

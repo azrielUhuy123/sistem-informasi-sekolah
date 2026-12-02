@@ -23,8 +23,8 @@
     @elseif($assignmentMode === 'ekskul')
         @include('layouts.sidebar.guru-ekskul', ['sidebarEmbedded' => true])
     @elseif($assignmentMode === 'operator')
-        @include('layouts.sidebar.tu-operasional', ['sidebarEmbedded' => true])
+        @include('layouts.sidebar.operator-operasional', ['sidebarEmbedded' => true])
     @elseif($assignmentMode === 'ppdb')
-        @include('layouts.sidebar.tu-ppdb', ['sidebarEmbedded' => true])
+        @include('layouts.sidebar.operator-ppdb', ['sidebarEmbedded' => true])
     @endif
 </div>

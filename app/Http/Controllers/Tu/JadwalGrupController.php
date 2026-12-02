@@ -41,7 +41,7 @@ class JadwalGrupController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.jadwal.index')
+            ->route('operator.jadwal.index')
             ->with('success', 'Grup jadwal berhasil dibuat');
     }
 
@@ -69,7 +69,7 @@ class JadwalGrupController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.jadwal.index')
+            ->route('operator.jadwal.index')
             ->with('success', 'Grup berhasil diupdate');
     }
 
@@ -79,7 +79,7 @@ class JadwalGrupController extends Controller
     $grup->delete();
 
     return redirect()
-        ->route('tu.jadwal.index')
+        ->route('operator.jadwal.index')
         ->with('success', 'Grup berhasil dihapus');
 }
 
@@ -126,7 +126,7 @@ class JadwalGrupController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.jadwal.grup.detail', $id)
+            ->route('operator.jadwal.grup.detail', $id)
             ->with('success', 'Rombel berhasil ditambahkan');
     }
 

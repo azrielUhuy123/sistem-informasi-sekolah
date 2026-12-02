@@ -232,7 +232,7 @@
     >
         <x-slot:actions>
             <x-button.add
-                :href="route('tu.tahun.create')"
+                :href="route('operator.tahun.create')"
                 label="Tambah Tahun Ajaran"
             />
         </x-slot:actions>
@@ -294,7 +294,7 @@
                 @if($tahunAktif && $tahunAktif->semester === 'Ganjil')
                     <div class="fw-semibold">Semester ganjil sedang berjalan</div>
                     <div class="small text-muted mb-3">Siap beralih ke semester genap?</div>
-                    <form method="POST" action="{{ route('tu.tahun.lanjutSemester') }}">
+                    <form method="POST" action="{{ route('operator.tahun.lanjutSemester') }}">
                         @csrf
                         <button class="btn year-status-card__action-button btn-confirm"
                             data-title="Lanjut ke Semester Genap"
@@ -318,7 +318,7 @@ Apakah Anda yakin ingin melanjutkan?"
                             Periode Ganjil tahun berikutnya belum dibuat.
                         </div>
                     @endif
-                    <form method="POST" action="{{ route('tu.tahun.tutup') }}">
+                    <form method="POST" action="{{ route('operator.tahun.tutup') }}">
                         @csrf
                         <button class="btn year-status-card__action-button btn-confirm"
                             data-title="Penutupan Tahun Ajaran dan Kenaikan Kelas"
@@ -367,7 +367,7 @@ Apakah Anda yakin ingin melanjutkan?"
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-tahun-table"
-                :action="route('tu.tahun.index')"
+                :action="route('operator.tahun.index')"
                 :searchable="true"
                 search-name="q"
                 :search-value="request('q')"
@@ -446,7 +446,7 @@ if (form) {
     form.addEventListener('submit', function () {
         const select = form.querySelector('select');
         const id = select.value;
-        form.action = `/tu/tahun/${id}/aktifkan`;
+        form.action = `/operator/tahun/${id}/aktifkan`;
     });
 }
 </script>

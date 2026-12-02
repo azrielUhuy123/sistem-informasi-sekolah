@@ -14,10 +14,6 @@
     />
 
     <div class="accordion" id="accordionKenaikanKelas">
-        @php
-            use Illuminate\Support\Str;
-        @endphp
-
         @foreach($kelasPerTingkat as $tingkat => $kelasList)
             @php
                 $draftCountTingkat = $kelasList->filter(function ($kelas) {
@@ -36,7 +32,7 @@
                     return ($kelas->keputusanKenaikan->first()?->approval_status ?? 'draft') === 'approved';
                 })->count();
 
-                $slug = Str::slug((string) $tingkat);
+                $slug = \Illuminate\Support\Str::slug((string) $tingkat);
                 $collapseId = 'tingkat-' . $slug;
                 $headingId = 'heading-' . $slug;
             @endphp

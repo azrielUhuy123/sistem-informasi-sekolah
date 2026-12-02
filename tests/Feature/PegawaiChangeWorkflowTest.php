@@ -113,12 +113,12 @@ class PegawaiChangeWorkflowTest extends TestCase
         $item = $changeRequest->items()->firstOrFail();
 
         $this->actingAs($operator)
-            ->get(route('tu.pegawai-changes.show', $changeRequest))
+            ->get(route('operator.pegawai-changes.show', $changeRequest))
             ->assertOk()
             ->assertSee('Setujui dan Terapkan');
 
         $this->actingAs($operator)
-            ->patch(route('tu.pegawai-changes.approve', $item))
+            ->patch(route('operator.pegawai-changes.approve', $item))
             ->assertRedirect();
 
         $this->assertDatabaseHas('data_kepegawaian', [
@@ -160,14 +160,14 @@ class PegawaiChangeWorkflowTest extends TestCase
         );
 
         $this->actingAs($operator)
-            ->get(route('tu.datakepegawaian.index'))
+            ->get(route('operator.datakepegawaian.index'))
             ->assertOk()
             ->assertSee('Data Pegawai')
-            ->assertSee(route('tu.pegawai-changes.index'), false)
+            ->assertSee(route('operator.pegawai-changes.index'), false)
             ->assertSee($teacher->pegawai->nama);
 
         $this->actingAs($operator)
-            ->get(route('tu.pegawai-changes.index', [
+            ->get(route('operator.pegawai-changes.index', [
                 'search' => $teacher->pegawai->nama,
                 'jabatan' => ['Guru'],
             ]))
@@ -176,7 +176,7 @@ class PegawaiChangeWorkflowTest extends TestCase
             ->assertSee('#'.$changeRequest->id)
             ->assertSee($teacher->pegawai->nama)
             ->assertDontSee('#'.$otherChangeRequest->id)
-            ->assertSee(route('tu.datakepegawaian.index'), false)
+            ->assertSee(route('operator.datakepegawaian.index'), false)
             ->assertSee('data-dt-global-search', false)
             ->assertSee('Filter')
             ->assertSee('Kolom')
@@ -210,7 +210,7 @@ class PegawaiChangeWorkflowTest extends TestCase
         ];
 
         $this->actingAs($operator)
-            ->get(route('tu.datakepegawaian.index', $filters))
+            ->get(route('operator.datakepegawaian.index', $filters))
             ->assertOk()
             ->assertSee('Page Data 01')
             ->assertSee('Page Data 25')
@@ -228,7 +228,7 @@ class PegawaiChangeWorkflowTest extends TestCase
             ->assertSee('page=2', false);
 
         $this->actingAs($operator)
-            ->get(route('tu.datakepegawaian.index', $filters + ['page' => 2]))
+            ->get(route('operator.datakepegawaian.index', $filters + ['page' => 2]))
             ->assertOk()
             ->assertSee('Page Data 26')
             ->assertDontSee('Page Data Excluded Staff');
@@ -252,7 +252,7 @@ class PegawaiChangeWorkflowTest extends TestCase
             $operator->update($status);
 
             $this->actingAs($operator->fresh())
-                ->patch(route('tu.pegawai-changes.approve', $item))
+                ->patch(route('operator.pegawai-changes.approve', $item))
                 ->assertRedirect(route('login'));
             $this->assertGuest();
         }
@@ -274,7 +274,7 @@ class PegawaiChangeWorkflowTest extends TestCase
         $item = $changeRequest->items()->firstOrFail();
 
         $this->actingAs($operator)
-            ->patch(route('tu.pegawai-changes.approve', $item))
+            ->patch(route('operator.pegawai-changes.approve', $item))
             ->assertForbidden();
 
         $this->assertDatabaseHas('pegawai_change_items', [
@@ -295,7 +295,7 @@ class PegawaiChangeWorkflowTest extends TestCase
         $item = $changeRequest->items()->firstOrFail();
 
         $this->actingAs($wrongAssignment)
-            ->patch(route('tu.pegawai-changes.approve', $item))
+            ->patch(route('operator.pegawai-changes.approve', $item))
             ->assertForbidden();
 
         $this->assertDatabaseHas('pegawai_change_items', [
@@ -384,7 +384,7 @@ class PegawaiChangeWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->patch(route('tu.pegawai-changes.approve', $item))
+            ->patch(route('operator.pegawai-changes.approve', $item))
             ->assertRedirect()
             ->assertSessionHas('warning');
 
@@ -416,10 +416,10 @@ class PegawaiChangeWorkflowTest extends TestCase
         $firstItem = $changeRequest->items()->firstOrFail();
 
         $this->actingAs($operator)
-            ->patch(route('tu.pegawai-changes.approve', $firstItem))
+            ->patch(route('operator.pegawai-changes.approve', $firstItem))
             ->assertRedirect();
         $this->actingAs($operator)
-            ->patch(route('tu.pegawai-changes.reject', $secondItem), [
+            ->patch(route('operator.pegawai-changes.reject', $secondItem), [
                 'reason' => 'Bukti belum memadai.',
             ])
             ->assertRedirect();
@@ -440,7 +440,7 @@ class PegawaiChangeWorkflowTest extends TestCase
         $teacher->pegawai->update(['nama' => 'Nama Terbaru']);
 
         $this->actingAs($operator)
-            ->patch(route('tu.pegawai-changes.approve', $item))
+            ->patch(route('operator.pegawai-changes.approve', $item))
             ->assertRedirect()
             ->assertSessionHas('warning');
 
@@ -463,12 +463,12 @@ class PegawaiChangeWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($operator)
-            ->put(route('tu.datakepegawaian.update', $employee), [
+            ->put(route('operator.datakepegawaian.update', $employee), [
                 'nama' => 'Nama dari Request',
                 'nip' => '999999',
                 'jabatan' => 'Operator Sekolah',
             ])
-            ->assertRedirect(route('tu.datakepegawaian.index'));
+            ->assertRedirect(route('operator.datakepegawaian.index'));
 
         $this->assertDatabaseHas('data_kepegawaian', [
             'id' => $employee->id,

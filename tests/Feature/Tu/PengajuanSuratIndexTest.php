@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Tu;
 
+use App\Exports\PengajuanSuratAgendaExport;
 use App\Models\PengajuanSurat;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
 
 class PengajuanSuratIndexTest extends TestCase
@@ -54,7 +56,7 @@ class PengajuanSuratIndexTest extends TestCase
         ];
 
         $this->actingAs($operator)
-            ->get(route('tu.pengajuan-surat.index', $filters))
+            ->get(route('operator.pengajuan-surat.index', $filters))
             ->assertOk()
             ->assertSee('Pengajuan Sekolah 01')
             ->assertDontSee('Pengajuan Sekolah 26')
@@ -67,10 +69,83 @@ class PengajuanSuratIndexTest extends TestCase
             ->assertSee('page=2', false);
 
         $this->actingAs($operator)
-            ->get(route('tu.pengajuan-surat.index', $filters + ['page' => 2]))
+            ->get(route('operator.pengajuan-surat.index', $filters + ['page' => 2]))
             ->assertOk()
             ->assertSee('Pengajuan Sekolah 26')
             ->assertDontSee('Pengajuan Eksternal')
             ->assertDontSee('Pengajuan Disetujui');
+    }
+
+    public function test_agenda_export_uses_active_search_category_and_status_filters(): void
+    {
+        $operator = $this->createAssignedTeacher('operator', ['operator.documents']);
+        $match = PengajuanSurat::create([
+            'user_id' => $operator->id,
+            'nama_surat' => 'Agenda Surat Cocok',
+            'kategori_surat' => 'Internal',
+            'perihal' => 'Keperluan administrasi',
+            'tujuan_surat' => 'Dinas Pendidikan',
+            'pengirim' => 'tu',
+            'file_surat' => 'agenda-cocok.pdf',
+            'status' => 'disetujui',
+            'validated_by' => $operator->id,
+            'validated_at' => now(),
+        ]);
+        PengajuanSurat::create([
+            'user_id' => $operator->id,
+            'nama_surat' => 'Agenda Surat Cocok Draft',
+            'kategori_surat' => 'Internal',
+            'perihal' => 'Draf',
+            'pengirim' => 'tu',
+            'file_surat' => 'agenda-draft.pdf',
+            'status' => 'draft',
+        ]);
+        PengajuanSurat::create([
+            'user_id' => $operator->id,
+            'nama_surat' => 'Agenda Surat Cocok Eksternal',
+            'kategori_surat' => 'Eksternal',
+            'perihal' => 'Eksternal',
+            'pengirim' => 'tu',
+            'file_surat' => 'agenda-eksternal.pdf',
+            'status' => 'disetujui',
+        ]);
+        PengajuanSurat::create([
+            'user_id' => $operator->id,
+            'nama_surat' => 'Surat Tidak Cocok',
+            'kategori_surat' => 'Internal',
+            'perihal' => 'Lainnya',
+            'pengirim' => 'tu',
+            'file_surat' => 'agenda-lain.pdf',
+            'status' => 'disetujui',
+        ]);
+
+        Excel::fake();
+
+        $filters = [
+            'search' => 'Agenda Surat Cocok',
+            'kategori' => ['Internal'],
+            'status' => ['disetujui'],
+        ];
+        $exportUrl = route('operator.pengajuan-surat.export', $filters);
+
+        $this->actingAs($operator)
+            ->get(route('operator.pengajuan-surat.index', $filters + ['page' => 2]))
+            ->assertOk()
+            ->assertSee(e($exportUrl), false);
+
+        $this->actingAs($operator)
+            ->get(route('operator.pengajuan-surat.export', $filters + ['page' => 2]))
+            ->assertOk();
+
+        Excel::assertDownloaded(
+            'buku-agenda-surat.xlsx',
+            function (PengajuanSuratAgendaExport $export) use ($match): bool {
+                $rows = $export->collection();
+
+                return $rows->count() === 1
+                    && $rows->first()->is($match)
+                    && $export->map($rows->first())[8] === 'Valid';
+            }
+        );
     }
 }

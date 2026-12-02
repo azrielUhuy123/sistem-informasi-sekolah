@@ -9,11 +9,11 @@
             ['label' => 'Operator'],
             [
                 'label' => 'Data Kepegawaian',
-                'url' => route('tu.datakepegawaian.index'),
+                'url' => route('operator.datakepegawaian.index'),
             ],
             [
                 'label' => 'Verifikasi Perubahan',
-                'url' => route('tu.pegawai-changes.index'),
+                'url' => route('operator.pegawai-changes.index'),
             ],
         ]"
     />
@@ -35,16 +35,16 @@
         <x-slot:headerActions>
             <nav class="dt-employee-navigation" aria-label="Navigasi Manajemen Kepegawaian">
                 <a
-                    href="{{ route('tu.datakepegawaian.index') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('tu.datakepegawaian.index') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('tu.datakepegawaian.index')) aria-current="page" @endif
+                    href="{{ route('operator.datakepegawaian.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('operator.datakepegawaian.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('operator.datakepegawaian.index')) aria-current="page" @endif
                 >
                     Data Pegawai
                 </a>
                 <a
-                    href="{{ route('tu.pegawai-changes.index') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('tu.pegawai-changes.index') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('tu.pegawai-changes.index')) aria-current="page" @endif
+                    href="{{ route('operator.pegawai-changes.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('operator.pegawai-changes.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('operator.pegawai-changes.index')) aria-current="page" @endif
                 >
                     Verifikasi Perubahan
                 </a>
@@ -54,7 +54,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-tu-employee-changes"
-                :action="route('tu.pegawai-changes.index')"
+                :action="route('operator.pegawai-changes.index')"
                 :searchable="true"
                 search-name="search"
                 :search-value="$search"
@@ -136,7 +136,7 @@
                             <td data-dt-column="action">
                                 <a
                                     class="btn btn-sm btn-outline-primary dt-siswa-detail"
-                                    href="{{ route('tu.pegawai-changes.show', $changeRequest) }}"
+                                    href="{{ route('operator.pegawai-changes.show', $changeRequest) }}"
                                 >
                                     Periksa <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                                 </a>

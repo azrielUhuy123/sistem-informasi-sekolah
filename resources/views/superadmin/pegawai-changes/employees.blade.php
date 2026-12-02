@@ -107,8 +107,6 @@
             ]"
         />
 
-
-
     <div class="table-responsive dt-siswa-table-wrap">
         <table id="dt-superadmin-monitoring-pegawai" class="table table-hover align-middle dt-table">
             <colgroup>

@@ -56,17 +56,53 @@ class User extends Authenticatable
         return $this->role === $role;
     }
 
+    public function hasJabatan(string|array $jabatan): bool
+    {
+        $jabatans = array_values(array_filter(
+            (array) $jabatan,
+            fn ($value) => is_string($value) && $value !== ''
+        ));
+
+        if (! $this->pegawai_id || ! $jabatans) {
+            return false;
+        }
+
+        return $this->pegawai()->whereIn('jabatan', $jabatans)->exists();
+    }
+
+    public function hasPenugasan(string|array $types): bool
+    {
+        $types = array_values(array_filter((array) $types, fn ($value) => is_string($value) && $value !== ''));
+
+        if (! $this->pegawai_id || ! $types) {
+            return false;
+        }
+
+        $tahunAjaran = TahunAjaran::current();
+        if (! $tahunAjaran) {
+            return false;
+        }
+
+        return Penugasan::query()
+            ->where('data_kepegawaian_id', $this->pegawai_id)
+            ->where('tahun_ajaran_id', $tahunAjaran->id)
+            ->where('status', 'active')
+            ->whereNotNull('published_at')
+            ->whereHas('items', fn ($query) => $query->whereIn('type', $types))
+            ->exists();
+    }
+
     public function getDashboardUrl()
     {
         if ($this->role === UserRole::GURU) {
             foreach ([
                 'wali.dashboard' => '/guru/dashboard-walikelas',
-                'operator.dashboard' => '/tu/dashboard',
-                'ppdb.dashboard' => '/tu/ppdb/dashboard',
+                'operator.dashboard' => '/operator/dashboard',
+                'ppdb.dashboard' => '/operator/ppdb/dashboard',
                 'ekskul.dashboard' => '/guru/ekskul/dashboard',
                 'guru.dashboard' => '/guru/dashboard-gurubidang',
-                'operator.employees' => '/tu/datakepegawaian',
-                'operator.accounts' => '/tu/akun',
+                'operator.employees' => '/operator/datakepegawaian',
+                'operator.accounts' => '/operator/akun',
             ] as $menu => $url) {
                 if ($this->hasFeature($menu)) {
                     return $url;

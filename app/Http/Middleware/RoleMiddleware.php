@@ -21,8 +21,8 @@ class RoleMiddleware
         }
 
         $allowedRoles = array_map('trim', explode(',', $roles));
-        if (in_array('guru', $allowedRoles, true) && $request->user()->role === 'tu') {
-            $allowedRoles[] = 'tu';
+        if ($request->user()->role === 'tu' && in_array('guru', $allowedRoles, true)) {
+            abort(403);
         }
 
         if (! in_array($request->user()->role, $allowedRoles)) {

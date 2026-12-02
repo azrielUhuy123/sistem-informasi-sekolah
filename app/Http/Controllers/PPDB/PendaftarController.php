@@ -19,17 +19,14 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use App\Exports\RekapPpdbExport;
-use App\Services\NisGeneratorService;
 use App\Services\PpdbReportService;
 use App\Services\CohortClassStructureService;
-use App\Mail\PpdbDaftarUlangCredentialsMail;
 use App\Mail\PpdbPendaftaranMail;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 
 use App\Enums\UserRole;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
 class PendaftarController extends Controller
@@ -303,7 +300,7 @@ class PendaftarController extends Controller
 
         $response = redirect()
             ->route(
-                'tu.ppdb.pendaftar.show',
+                'operator.ppdb.pendaftar.show',
                 $pendaftar
             )
             ->with(
@@ -498,89 +495,6 @@ class PendaftarController extends Controller
             'success',
             'Daftar ulang berhasil dikonfirmasi.'
         );
-    }
-
-    public function generateNisIndex(Request $request, NisGeneratorService $nisService)
-    {
-        $semua = TahunAjaran::orderByDesc('id')->get();
-        $tahunId = $request->input('tahun_ajaran_id', TahunAjaran::aktif()?->id);
-        $tahun = $semua->firstWhere('id', (int) $tahunId);
-
-        $preview = $tahun ? $nisService->preview($tahun) : [];
-        $belumDitempatkan = $tahun ? $nisService->countBelumDitempatkan($tahun) : 0;
-
-        return view('ppdb.pendaftar.generate-nis', compact(
-            'semua',
-            'tahun',
-            'preview',
-            'belumDitempatkan'
-        ));
-    }
-
-    public function generateNisStore(Request $request, NisGeneratorService $nisService)
-    {
-        $request->validate([
-            'tahun_ajaran_id' => ['required', 'exists:tahun_ajaran,id'],
-            'konfirmasi' => ['required', 'accepted'],
-        ]);
-
-        $tahun = TahunAjaran::findOrFail($request->tahun_ajaran_id);
-
-        $result = DB::transaction(fn () => $nisService->generateBatch($tahun));
-
-        if ($result['generated'] === 0) {
-            return back()->with('error', 'Tidak ada siswa yang siap di-generate NIS.');
-        }
-
-        $mailFailures = 0;
-        $students = Siswa::with('user')
-            ->whereIn('id', $result['generated_student_ids'])
-            ->get();
-
-        foreach ($students as $siswa) {
-            $user = $siswa->user;
-            if (! $user || ! $user->email) {
-                $mailFailures++;
-                Log::warning('Email aktivasi NIS PPDB tidak dikirim karena akun/email siswa tidak tersedia.', [
-                    'siswa_id' => $siswa->id,
-                ]);
-                continue;
-            }
-
-            try {
-                $resetUrl = route('password.reset', [
-                    'token' => Password::createToken($user),
-                    'email' => $user->email,
-                ]);
-
-                Mail::to($user->email)->send(new PpdbDaftarUlangCredentialsMail(
-                    $siswa->nama,
-                    (string) $siswa->nis,
-                    $resetUrl,
-                ));
-            } catch (\Throwable $exception) {
-                $mailFailures++;
-                Log::error('Email aktivasi NIS PPDB gagal dikirim.', [
-                    'siswa_id' => $siswa->id,
-                    'exception' => get_class($exception),
-                ]);
-            }
-        }
-
-        $message = "NIS berhasil di-generate untuk {$result['generated']} siswa.";
-        if ($result['skipped'] > 0) {
-            $message .= " {$result['skipped']} siswa dilewati (NIS sudah ada).";
-        }
-
-        $response = back()->with('success', $message);
-        if ($mailFailures > 0) {
-            $response->with(
-                'warning',
-                "Email aktivasi gagal dikirim untuk {$mailFailures} akun. Operator dapat membuat kartu aktivasi dari Master Data Siswa."
-            );
-        }
-
-        return $response;
     }
 
     public function penempatanKelas()

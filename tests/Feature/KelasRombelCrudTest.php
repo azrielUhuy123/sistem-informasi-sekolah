@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Exports\RombelSiswaExport;
 use App\Models\Angkatan;
 use App\Models\Kelas;
 use App\Models\KelasGrup;
@@ -11,6 +12,7 @@ use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
 
 class KelasRombelCrudTest extends TestCase
@@ -46,10 +48,10 @@ class KelasRombelCrudTest extends TestCase
 
     public function test_tu_can_create_a_rombel_inside_a_kelas_grup(): void
     {
-        $this->post(route('tu.kelas.rombel.store', $this->kelasGrup->id), [
+        $this->post(route('operator.kelas.rombel.store', $this->kelasGrup->id), [
             'expected_name' => 'IA',
         ])
-            ->assertRedirect(route('tu.kelas.rombel.index', $this->kelasGrup->id))
+            ->assertRedirect(route('operator.kelas.rombel.index', $this->kelasGrup->id))
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('kelas', [
@@ -62,7 +64,7 @@ class KelasRombelCrudTest extends TestCase
     {
         $this->createRombel($this->kelasGrup, 'IA');
 
-        $this->post(route('tu.kelas.rombel.store', $this->kelasGrup->id), [
+        $this->post(route('operator.kelas.rombel.store', $this->kelasGrup->id), [
             'expected_name' => 'IB',
         ])->assertSessionHas('success');
 
@@ -75,22 +77,22 @@ class KelasRombelCrudTest extends TestCase
     public function test_rombel_after_c_requires_confirmation_and_is_shown_in_a_modal(): void
     {
         foreach (['IA', 'IB', 'IC'] as $name) {
-            $this->post(route('tu.kelas.rombel.store', $this->kelasGrup->id), [
+            $this->post(route('operator.kelas.rombel.store', $this->kelasGrup->id), [
                 'expected_name' => $name,
             ])->assertSessionHas('success');
         }
 
-        $this->get(route('tu.kelas.rombel.index', $this->kelasGrup->id))
+        $this->get(route('operator.kelas.rombel.index', $this->kelasGrup->id))
             ->assertOk()
             ->assertSee('Tambah Rombel')
             ->assertSee('I-D')
             ->assertSee('Konfirmasi Rombel Tambahan')
             ->assertSee('Rombel standar untuk tingkat ini adalah A sampai C.');
 
-        $this->post(route('tu.kelas.rombel.store', $this->kelasGrup->id), [
+        $this->post(route('operator.kelas.rombel.store', $this->kelasGrup->id), [
             'expected_name' => 'ID',
         ])
-            ->assertRedirect(route('tu.kelas.rombel.index', $this->kelasGrup->id))
+            ->assertRedirect(route('operator.kelas.rombel.index', $this->kelasGrup->id))
             ->assertSessionHas('error');
 
         $this->assertDatabaseMissing('kelas', [
@@ -98,11 +100,11 @@ class KelasRombelCrudTest extends TestCase
             'nama_kelas' => 'ID',
         ]);
 
-        $this->post(route('tu.kelas.rombel.store', $this->kelasGrup->id), [
+        $this->post(route('operator.kelas.rombel.store', $this->kelasGrup->id), [
             'expected_name' => 'ID',
             'confirm_over_limit' => '1',
         ])
-            ->assertRedirect(route('tu.kelas.rombel.index', $this->kelasGrup->id))
+            ->assertRedirect(route('operator.kelas.rombel.index', $this->kelasGrup->id))
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('kelas', [
@@ -115,11 +117,11 @@ class KelasRombelCrudTest extends TestCase
     {
         $otherGroup = $this->createGroupForYear(2027);
 
-        $this->post(route('tu.kelas.rombel.store', $this->kelasGrup->id), [
+        $this->post(route('operator.kelas.rombel.store', $this->kelasGrup->id), [
             'expected_name' => 'IA',
         ])->assertSessionHas('success');
 
-        $this->post(route('tu.kelas.rombel.store', $otherGroup->id), [
+        $this->post(route('operator.kelas.rombel.store', $otherGroup->id), [
             'expected_name' => 'IA',
         ])->assertSessionHas('success');
 
@@ -133,7 +135,7 @@ class KelasRombelCrudTest extends TestCase
         $otherGroup = $this->createGroupForYear(2027);
         $this->createRombel($otherGroup, 'IA');
 
-        $this->get(route('tu.kelas.rombel.index', $this->kelasGrup->id))
+        $this->get(route('operator.kelas.rombel.index', $this->kelasGrup->id))
             ->assertOk()
             ->assertSee('Angkatan 2026')
             ->assertSee('Kelas I')
@@ -148,7 +150,7 @@ class KelasRombelCrudTest extends TestCase
         $rombel = $this->createRombel($this->kelasGrup, 'IA');
         $this->createPlacement($rombel);
 
-        $this->get(route('tu.kelas.rombel.show', $rombel->id))
+        $this->get(route('operator.kelas.rombel.show', $rombel->id))
             ->assertOk()
             ->assertSee('tableSiswaKelas')
             ->assertSee('Daftar Siswa')
@@ -179,7 +181,7 @@ class KelasRombelCrudTest extends TestCase
             'tanggal_masuk' => '2026-07-01',
         ]);
 
-        $this->get(route('tu.kelas.rombel.show', $rombel->id) . '?search=Perempuan&gender%5B%5D=P')
+        $this->get(route('operator.kelas.rombel.show', $rombel->id) . '?search=Perempuan&gender%5B%5D=P')
             ->assertOk()
             ->assertSee('Jenis Kelamin: Perempuan')
             ->assertViewHas('siswa', fn ($paginator) =>
@@ -188,20 +190,107 @@ class KelasRombelCrudTest extends TestCase
             );
     }
 
+    public function test_rombel_student_export_applies_search_gender_and_active_year_filters(): void
+    {
+        $rombel = $this->createRombel($this->kelasGrup, 'IA');
+        $match = Siswa::create([
+            'nama' => 'Export Perempuan Match',
+            'nis' => '00001234',
+            'nisn' => '00009876',
+            'jenis_kelamin' => 'P',
+            'tanggal_lahir' => '2018-01-02',
+            'angkatan_id' => $this->angkatan->id,
+        ]);
+        $otherFemale = Siswa::create([
+            'nama' => 'Siswa Perempuan Lain',
+            'nis' => '00001235',
+            'jenis_kelamin' => 'P',
+            'angkatan_id' => $this->angkatan->id,
+        ]);
+        $male = Siswa::create([
+            'nama' => 'Export Laki-laki Match',
+            'nis' => '00001236',
+            'jenis_kelamin' => 'L',
+            'angkatan_id' => $this->angkatan->id,
+        ]);
+        $historicalStudent = Siswa::create([
+            'nama' => 'Export Perempuan Lama',
+            'nis' => '00001237',
+            'jenis_kelamin' => 'P',
+            'angkatan_id' => $this->angkatan->id,
+        ]);
+
+        $placeStudent = function (Siswa $student, TahunAjaran $year) use ($rombel): void {
+            PenempatanSiswa::create([
+                'siswa_id' => $student->id,
+                'kelas_id' => $rombel->id,
+                'tahun_ajaran_id' => $year->id,
+                'tanggal_masuk' => '2026-07-01',
+            ]);
+        };
+        $placeStudent($match, $this->tahunAjaran);
+        $placeStudent($otherFemale, $this->tahunAjaran);
+        $placeStudent($male, $this->tahunAjaran);
+
+        $previousYear = TahunAjaran::create([
+            'tahun' => '2025/2026',
+            'semester' => 'Ganjil',
+            'status' => 'selesai',
+        ]);
+        $placeStudent($historicalStudent, $previousYear);
+
+        $filters = [
+            'search' => 'Export',
+            'gender' => ['P'],
+        ];
+        $expectedExportUrl = route('operator.kelas.rombel.export', [
+            'rombel' => $rombel->id,
+        ] + $filters);
+
+        $this->get(route('operator.kelas.rombel.show', [
+            'id' => $rombel->id,
+            'search' => $filters['search'],
+            'gender' => $filters['gender'],
+            'page' => 2,
+        ]))
+            ->assertOk()
+            ->assertSee(e($expectedExportUrl), false);
+
+        Excel::fake();
+
+        $this->get(route('operator.kelas.rombel.export', [
+            'rombel' => $rombel->id,
+        ] + $filters + ['page' => 2]))
+            ->assertOk();
+
+        Excel::assertDownloaded(
+            'DAFTAR SISWA KELAS I-A TAHUN 2026-2027.xlsx',
+            function (RombelSiswaExport $export) use ($match): bool {
+                $placement = $export->collection()->first();
+                $row = $export->map($placement);
+
+                return $export->collection()->count() === 1
+                    && $placement->siswa->is($match)
+                    && $row[1] === '00001234'
+                    && $row[6] === '02/01/2018';
+            }
+        );
+    }
+
     public function test_legacy_create_url_returns_to_the_automatic_rombel_list(): void
     {
-        $this->get(route('tu.kelas.rombel.create', $this->kelasGrup->id))
-            ->assertRedirect(route('tu.kelas.rombel.index', $this->kelasGrup->id));
+        $this->get(route('operator.kelas.rombel.create', $this->kelasGrup->id))
+            ->assertRedirect(route('operator.kelas.rombel.index', $this->kelasGrup->id));
     }
 
     public function test_unused_rombel_can_be_renamed(): void
     {
         $rombel = $this->createRombel($this->kelasGrup, 'IA');
 
-        $this->put(route('tu.kelas.rombel.update', $rombel->id), [
+        $this->put(route('operator.kelas.rombel.update', $rombel->id), [
             'nama_kelas' => 'I-B',
         ])
-            ->assertRedirect(route('tu.kelas.rombel.index', $this->kelasGrup->id))
+            ->assertRedirect(route('operator.kelas.rombel.index', $this->kelasGrup->id))
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('kelas', [
@@ -216,7 +305,7 @@ class KelasRombelCrudTest extends TestCase
         $rombel = $this->createRombel($this->kelasGrup, 'IA');
         $otherGroup = $this->createGroupForYear(2027);
 
-        $this->put(route('tu.kelas.rombel.update', $rombel->id), [
+        $this->put(route('operator.kelas.rombel.update', $rombel->id), [
             'nama_kelas' => 'I-B',
             'kelas_grup_id' => $otherGroup->id,
         ])->assertSessionHasErrors('kelas_grup_id');
@@ -232,8 +321,8 @@ class KelasRombelCrudTest extends TestCase
     {
         $rombel = $this->createRombel($this->kelasGrup, 'IA');
 
-        $this->delete(route('tu.kelas.rombel.destroy', $rombel->id))
-            ->assertRedirect(route('tu.kelas.rombel.index', $this->kelasGrup->id))
+        $this->delete(route('operator.kelas.rombel.destroy', $rombel->id))
+            ->assertRedirect(route('operator.kelas.rombel.index', $this->kelasGrup->id))
             ->assertSessionHas('success');
 
         $this->assertSoftDeleted('kelas', ['id' => $rombel->id]);
@@ -244,8 +333,8 @@ class KelasRombelCrudTest extends TestCase
         $rombel = $this->createRombel($this->kelasGrup, 'IA');
         $this->createPlacement($rombel);
 
-        $this->delete(route('tu.kelas.rombel.destroy', $rombel->id))
-            ->assertRedirect(route('tu.kelas.rombel.index', $this->kelasGrup->id))
+        $this->delete(route('operator.kelas.rombel.destroy', $rombel->id))
+            ->assertRedirect(route('operator.kelas.rombel.index', $this->kelasGrup->id))
             ->assertSessionHas('error');
 
         $this->assertDatabaseHas('kelas', [
@@ -261,8 +350,8 @@ class KelasRombelCrudTest extends TestCase
         $placement = $this->createPlacement($rombel);
         $placement->update(['tanggal_keluar' => '2026-10-01']);
 
-        $this->delete(route('tu.kelas.rombel.destroy', $rombel->id))
-            ->assertRedirect(route('tu.kelas.rombel.index', $this->kelasGrup->id))
+        $this->delete(route('operator.kelas.rombel.destroy', $rombel->id))
+            ->assertRedirect(route('operator.kelas.rombel.index', $this->kelasGrup->id))
             ->assertSessionHas('success');
 
         $this->assertSoftDeleted('kelas', ['id' => $rombel->id]);
@@ -273,7 +362,7 @@ class KelasRombelCrudTest extends TestCase
         $rombel = $this->createRombel($this->kelasGrup, 'IA');
         $this->createPlacement($rombel);
 
-        $this->put(route('tu.kelas.rombel.update', $rombel->id), [
+        $this->put(route('operator.kelas.rombel.update', $rombel->id), [
             'nama_kelas' => 'I-B',
         ])->assertSessionHasErrors('nama_kelas');
 

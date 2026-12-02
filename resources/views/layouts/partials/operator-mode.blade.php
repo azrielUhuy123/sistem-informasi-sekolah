@@ -19,7 +19,7 @@
             data-bs-toggle="dropdown"
         >
 
-            @if(session('tu_mode') == 'ppdb' && $hasPpdb)
+            @if(session('operator_mode') == 'ppdb' && $hasPpdb)
 
                 PPDB
 
@@ -38,7 +38,7 @@
 
                 <a
                     class="dropdown-item"
-                    href="{{ route('tu.switch-mode', 'operasional') }}"
+                    href="{{ route('operator.switch-mode', 'operasional') }}"
                 >
 
                     Operasional
@@ -50,7 +50,7 @@
 
             @if($hasPpdb)
             <li>
-                <a class="dropdown-item" href="{{ route('tu.switch-mode', 'ppdb') }}">PPDB</a>
+                <a class="dropdown-item" href="{{ route('operator.switch-mode', 'ppdb') }}">PPDB</a>
             </li>
             @endif
 

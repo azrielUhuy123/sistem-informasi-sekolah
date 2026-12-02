@@ -71,7 +71,7 @@ class WaliKelasController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.walikelas.index')
+            ->route('operator.walikelas.index')
             ->with('success', 'Wali kelas berhasil ditambahkan');
     }
 

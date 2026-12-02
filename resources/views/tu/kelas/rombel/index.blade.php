@@ -8,7 +8,7 @@
         :items="[
             ['label' => 'Operator'],
             ['label' => 'Kelola Akademik'],
-            ['label' => 'Manajemen Kelas', 'url' => route('tu.kelas.index')],
+            ['label' => 'Manajemen Kelas', 'url' => route('operator.kelas.index')],
             ['label' => 'Manajemen Rombel'],
         ]"
     />
@@ -39,7 +39,7 @@
                     Tambah Rombel {{ $nextRombelLabel }}
                 </button>
             @else
-                <form action="{{ route('tu.kelas.rombel.store', $kelasGrup->id) }}" method="POST">
+                <form action="{{ route('operator.kelas.rombel.store', $kelasGrup->id) }}" method="POST">
                     @csrf
                     <input type="hidden" name="expected_name" value="{{ $nextRombelName }}">
                     <button type="submit" class="btn btn-primary rounded-3">
@@ -113,14 +113,14 @@
                         <td data-dt-column="action">
                             <div class="d-flex flex-wrap gap-2">
                                 <a
-                                    href="{{ route('tu.kelas.rombel.show', $rombel->id) }}"
+                                    href="{{ route('operator.kelas.rombel.show', $rombel->id) }}"
                                     class="btn btn-sm btn-outline-secondary dt-btn-detail"
                                 >
                                     Detail
                                     <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                                 </a>
                                 <form
-                                    action="{{ route('tu.kelas.rombel.destroy', $rombel->id) }}"
+                                    action="{{ route('operator.kelas.rombel.destroy', $rombel->id) }}"
                                     method="POST"
                                 >
                                     @csrf
@@ -164,7 +164,7 @@
         </x-table.container>
 
         <div class="d-flex justify-content-end mt-3">
-            <a href="{{ route('tu.kelas.index') }}" class="btn btn-outline-secondary rounded-3">
+            <a href="{{ route('operator.kelas.index') }}" class="btn btn-outline-secondary rounded-3">
                 <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
                 Kembali
             </a>
@@ -206,7 +206,7 @@
                         >
                             Batal
                         </button>
-                        <form action="{{ route('tu.kelas.rombel.store', $kelasGrup->id) }}" method="POST">
+                        <form action="{{ route('operator.kelas.rombel.store', $kelasGrup->id) }}" method="POST">
                             @csrf
                             <input type="hidden" name="expected_name" value="{{ $nextRombelName }}">
                             <input type="hidden" name="confirm_over_limit" value="1">

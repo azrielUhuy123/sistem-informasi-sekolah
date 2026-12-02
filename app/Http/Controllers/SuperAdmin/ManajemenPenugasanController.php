@@ -120,15 +120,11 @@ class ManajemenPenugasanController extends Controller
                 abort(422, 'Semua penugasan yang dipilih harus berupa draft.');
             }
 
-            $requiresActiveYear = $records->contains(fn (Penugasan $record) => $record->items
-                ->contains(fn ($item) => in_array($item->type, ['wali', 'guru', 'ekskul'], true)));
-            $activeYearIds = $requiresActiveYear
-                ? TahunAjaran::query()->where('status', 'aktif')->orderBy('id')->pluck('id')
-                : collect();
-            if ($requiresActiveYear && $activeYearIds->count() !== 1) {
-                abort(422, 'Tepat satu tahun ajaran aktif diperlukan untuk menerbitkan penugasan operasional.');
+            $activeYearIds = TahunAjaran::query()->where('status', 'aktif')->orderBy('id')->pluck('id');
+            if ($activeYearIds->count() !== 1) {
+                abort(422, 'Tepat satu tahun ajaran aktif diperlukan untuk menerbitkan penugasan.');
             }
-            $activeYearId = $requiresActiveYear ? (int) $activeYearIds->first() : null;
+            $activeYearId = (int) $activeYearIds->first();
 
             $uniqueTypeKeys = [];
             foreach ($records as $record) {
@@ -149,12 +145,15 @@ class ManajemenPenugasanController extends Controller
                 $this->validatePublish($penugasan, $activeYearId);
             }
 
-            if ($requiresActiveYear) {
-                $this->validateWaliClassAssignments($records, (int) $activeYearId);
+            $requiresLegacyYearValidation = $records->contains(fn (Penugasan $record) => $record->items
+                ->contains(fn ($item) => in_array($item->type, ['wali', 'guru', 'ekskul'], true)));
+            if ($requiresLegacyYearValidation) {
+                $this->validateWaliClassAssignments($records, $activeYearId);
             }
 
             foreach ($records as $penugasan) {
                 $penugasan->update([
+                    'tahun_ajaran_id' => $activeYearId,
                     'status' => 'active',
                     'published_at' => now(),
                     'assigned_by' => $request->user()->id,
@@ -273,7 +272,7 @@ class ManajemenPenugasanController extends Controller
         }
     }
 
-    private function validatePublish(Penugasan $penugasan, ?int $activeYearId): void
+    private function validatePublish(Penugasan $penugasan, int $activeYearId): void
     {
         $employeeIsEligible = DataKepegawaian::query()
             ->whereKey($penugasan->data_kepegawaian_id)
@@ -286,13 +285,6 @@ class ManajemenPenugasanController extends Controller
 
         if ($penugasan->items->isEmpty()) {
             abort(422, 'Draft harus memiliki minimal satu penugasan.');
-        }
-
-        if (
-            $penugasan->items->contains(fn ($item) => in_array($item->type, ['wali', 'guru', 'ekskul'], true))
-            && ! $activeYearId
-        ) {
-            abort(422, 'Tahun ajaran aktif diperlukan untuk menerbitkan penugasan operasional.');
         }
 
         foreach ($penugasan->items as $item) {
@@ -324,6 +316,7 @@ class ManajemenPenugasanController extends Controller
                 ->whereHas('penugasan', fn ($query) => $query
                     ->where('status', 'active')
                     ->where('data_kepegawaian_id', $penugasan->data_kepegawaian_id)
+                    ->where('tahun_ajaran_id', $activeYearId)
                     ->where('id', '!=', $penugasan->id))
                 ->exists();
             if ($exists) abort(422, 'Penugasan aktif ganda tidak diperbolehkan.');
@@ -348,14 +341,12 @@ class ManajemenPenugasanController extends Controller
                     $classId = (int) $detail->kelas_id;
                     $existingAssignment = WaliKelas::query()
                         ->where('kelas_id', $classId)
+                        ->where('tahun_ajaran_id', $activeYearId)
                         ->first();
 
                     if (
                         $existingAssignment
-                        && (
-                            (int) $existingAssignment->guru_id !== $guruId
-                            || (int) $existingAssignment->tahun_ajaran_id !== $activeYearId
-                        )
+                        && (int) $existingAssignment->guru_id !== $guruId
                     ) {
                         abort(422, 'Kelas tersebut sudah memiliki wali kelas. Pilih kelas lain atau cabut penugasan lama terlebih dahulu.');
                     }
@@ -370,7 +361,7 @@ class ManajemenPenugasanController extends Controller
         }
     }
 
-    private function syncLegacyModules(Penugasan $penugasan, ?int $activeYearId): void
+    private function syncLegacyModules(Penugasan $penugasan, int $activeYearId): void
     {
         $guru = $penugasan->pegawai?->guru;
         if (! $guru) return;

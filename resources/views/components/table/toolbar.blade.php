@@ -151,16 +151,7 @@
                     {{ $actions }}
                 @endisset
 
-                {{-- Export --}}
-                @if ($exportable && $exportUrl)
-                    <a
-                        href="{{ $exportUrl }}"
-                        class="btn btn-outline-secondary dt-toolbar__button"
-                    >
-                        <i class="bi bi-download" aria-hidden="true"></i>
-                        {{ $exportLabel }}
-                    </a>
-                @endif
+                
 
                 <x-table.column-controls
                     :table-id="$tableId"
@@ -179,6 +170,21 @@
                         </x-slot:columnMenu>
                     @endif
                 </x-table.column-controls>
+
+                {{-- Export --}}
+                @if ($exportable && $exportUrl)
+                    <a
+                        href="{{ $exportUrl }}"
+                        class="btn btn-outline-secondary dt-toolbar__button"
+                    >
+                        <i class="bi bi-download" aria-hidden="true"></i>
+                        {{ $exportLabel }}
+                    </a>
+                @endif
+
+                @isset($afterColumnControls)
+                    {{ $afterColumnControls }}
+                @endisset
 
                 {{-- Tambah --}}
                 @if ($creatable && $createUrl)

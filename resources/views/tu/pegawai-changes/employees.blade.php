@@ -11,7 +11,7 @@
             ['label' => 'Operator'],            
             [
                 'label' => 'Data Kepegawaian',
-                'url' => route('tu.datakepegawaian.index'),
+                'url' => route('operator.datakepegawaian.index'),
             ],
         ]"
     />
@@ -35,16 +35,16 @@
         <x-slot:headerActions>
             <nav class="dt-employee-navigation" aria-label="Navigasi Manajemen Kepegawaian">
                 <a
-                    href="{{ route('tu.datakepegawaian.index') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('tu.datakepegawaian.index') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('tu.datakepegawaian.index')) aria-current="page" @endif
+                    href="{{ route('operator.datakepegawaian.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('operator.datakepegawaian.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('operator.datakepegawaian.index')) aria-current="page" @endif
                 >
                     Data Pegawai
                 </a>
                 <a
-                    href="{{ route('tu.pegawai-changes.index') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('tu.pegawai-changes.index') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('tu.pegawai-changes.index')) aria-current="page" @endif
+                    href="{{ route('operator.pegawai-changes.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('operator.pegawai-changes.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('operator.pegawai-changes.index')) aria-current="page" @endif
                 >
                     Verifikasi Perubahan
                 </a>
@@ -54,7 +54,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-tu-employee-data"
-                :action="route('tu.datakepegawaian.index')"
+                :action="route('operator.datakepegawaian.index')"
                 :searchable="true"
                 search-name="search"
                 :search-value="$search"
@@ -69,8 +69,11 @@
                 :column-toggle="true"
                 :refreshable="true"
                 :refresh-url="request()->fullUrl()"
+                :exportable="true"
+                :export-url="route('operator.datakepegawaian.export.excel', request()->except('page'))"
+                export-label="Export Excel"
                 :creatable="true"
-                :create-url="route('tu.datakepegawaian.create')"
+                :create-url="route('operator.datakepegawaian.create')"
                 create-label="Tambah Pegawai"
             >
                 <x-slot:columnMenu>
@@ -162,7 +165,7 @@
                                 @if($row->approval_status == 'approved')
                                     @if(!$row->user)
                                         <form
-                                            action="{{ route('tu.datakepegawaian.create-account', $row->id) }}"
+                                            action="{{ route('operator.datakepegawaian.create-account', $row->id) }}"
                                             method="POST"
                                             class="d-inline">
                                             @csrf
@@ -200,18 +203,18 @@
                             <td data-dt-column="action">
                                 <x-table.actions>                                
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.datakepegawaian.show', $row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.datakepegawaian.show', $row->id) }}">
                                             <i class="bi bi-eye me-2"></i> Detail
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.datakepegawaian.edit', $row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.datakepegawaian.edit', $row->id) }}">
                                             <i class="bi bi-pencil-square me-2"></i> Edit
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <form action="{{ route('tu.datakepegawaian.destroy', $row->id) }}"
+                                        <form action="{{ route('operator.datakepegawaian.destroy', $row->id) }}"
                                             method="POST"
                                             
                                         >
@@ -433,7 +436,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     function () {
 
                         fetch(
-                            "{{ route('tu.datakepegawaian.read-message', $row->id) }}",
+                            "{{ route('operator.datakepegawaian.read-message', $row->id) }}",
                             {
                                 method: 'PATCH',
 

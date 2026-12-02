@@ -28,7 +28,7 @@
             <x-alert.flash key="error" type="danger"/>
 
             <form
-                action="{{ route('tu.penempatan-siswa.update', $penempatan) }}"
+                action="{{ route('operator.penempatan-siswa.update', $penempatan) }}"
                 method="POST"
                 {{ $tahunAktif->status !== 'aktif' ? 'onsubmit=return false;' : '' }}
             >
@@ -111,7 +111,7 @@
                 <div class="d-flex justify-content-between align-items-center mt-4">
 
                     <a
-                        href="{{ route('tu.siswa.index') }}"
+                        href="{{ route('operator.siswa.index') }}"
                         class="btn btn-outline-secondary rounded-3"
                     >
                         <i class="bi bi-chevron-left me-1"></i>

@@ -9,7 +9,7 @@
             :items="[
                 ['label' => 'Operator'],
                 ['label' => 'Kelola Akademik'],
-                ['label' => 'Data Siswa', 'url' => route('tu.siswa.index'),],
+                ['label' => 'Data Siswa', 'url' => route('operator.siswa.index'),],
                 ['label' => 'Edit Siswa'],
             ]"
         />
@@ -26,7 +26,7 @@
             <x-alert.flash key="error" type="danger"/>
 
             <form
-                action="{{ route('tu.siswa.update', $siswa->id) }}"
+                action="{{ route('operator.siswa.update', $siswa->id) }}"
                 method="POST"
             >
                 @csrf

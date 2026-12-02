@@ -76,7 +76,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-tu-guru"
-                :action="route('tu.guru.index')"
+                :action="route('operator.guru.index')"
                 :searchable="true"
                 search-name="q"
                 :search-value="request('q')"
@@ -104,7 +104,7 @@
             <tbody id="tableGuru">
                 @forelse ($gurus as $guru)
                     <tr>
-                        <td class="dt-cell-tabular" data-dt-column="nip">
+                        <td class="dt-cell-tabular text-nowrap" data-dt-column="nip">
                             {{ $guru->pegawai?->nip ?? $guru->nip ?? '-' }}
                         </td>
                         <th scope="row" data-dt-column="teacher">
@@ -134,7 +134,13 @@
                             @endif
                         </td>
                         <td data-dt-column="action">
-                            <x-table.detail-link :href="route('tu.guru.show', $guru)" />
+                            <a
+                                class="btn btn-sm btn-outline-secondary dt-btn-detail"
+                                href="{{ route('operator.guru.show', $guru) }}"
+                            >
+                                Detail
+                                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                            </a>                            
                         </td>
                     </tr>
                 @empty

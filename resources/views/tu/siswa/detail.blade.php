@@ -9,7 +9,7 @@
             :items="[
                 ['label' => 'Operator'],
                 ['label' => 'Kelola Akademik'],
-                ['label' => 'Data Siswa', 'url' => route('tu.siswa.index'),],
+                ['label' => 'Data Siswa', 'url' => route('operator.siswa.index'),],
                 ['label' => 'Detail Siswa'],
             ]"
         />
@@ -93,7 +93,7 @@
                                             <strong>{{ $siswa->user->is_active ? 'Aktif' : 'Menunggu aktivasi' }}</strong>
                                         </span>
                                         @if($siswa->user->email)
-                                            <form method="POST" action="{{ route('tu.siswa.reset-password', $siswa) }}" target="_blank">
+                                            <form method="POST" action="{{ route('operator.siswa.reset-password', $siswa) }}" target="_blank">
                                                 @csrf
                                                 <button type="submit" class="btn btn-outline-primary btn-sm">
                                                     <i class="bi bi-printer me-1"></i>

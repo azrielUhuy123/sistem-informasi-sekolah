@@ -45,7 +45,7 @@ class KeuanganPemasukanController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.keuangan.pemasukan.index')
+            ->route('operator.keuangan.pemasukan.index')
             ->with('success', 'Pemasukan berhasil ditambahkan');
     }
 }

@@ -40,7 +40,7 @@ class AngkatanController extends Controller
         });
 
         return redirect()
-            ->route('tu.angkatan.index')
+            ->route('operator.angkatan.index')
             ->with('success', 'Angkatan berhasil ditambahkan');
     }
 
@@ -59,7 +59,7 @@ class AngkatanController extends Controller
         $angkatan->update($request->only('tahun', 'keterangan'));
 
         return redirect()
-            ->route('tu.angkatan.index')
+            ->route('operator.angkatan.index')
             ->with('success', 'Angkatan berhasil diperbarui');
     }
 

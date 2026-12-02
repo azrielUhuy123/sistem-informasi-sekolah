@@ -26,7 +26,7 @@
 @if(empty($sidebarEmbedded))
 <div class="sidebar">
     @include('layouts.partials.tahun-ajaran')
-    @include('layouts.partials.tu-mode')
+    @include('layouts.partials.operator-mode')
 @endif
 
 @if($hasPpdbAccess)
@@ -38,44 +38,44 @@
             <i class="bi bi-chevron-right dropdown-arrow" id="arrowPpdb"></i>
         </button>
 
-        <div class="submenu {{ request()->is('tu/ppdb*') ? 'show' : '' }}" id="menuPpdb">
+        <div class="submenu {{ request()->is('operator/ppdb*') ? 'show' : '' }}" id="menuPpdb">
             @if($canDashboard)
-                <a class="menu-item {{ request()->is('tu/ppdb/dashboard*') ? 'active' : '' }}" href="{{ route('tu.ppdb.dashboard') }}">
+                <a class="menu-item {{ request()->is('operator/ppdb/dashboard*') ? 'active' : '' }}" href="{{ route('operator.ppdb.dashboard') }}">
                     <div class="menu-left"><i class="bi bi-speedometer2"></i><span>Dashboard PPDB</span></div>
                 </a>
             @endif
             @if($canApplicants)
-                <a class="menu-item {{ request()->is('tu/ppdb/pendaftar*') ? 'active' : '' }}" href="{{ route('tu.ppdb.pendaftar.index') }}">
+                <a class="menu-item {{ request()->is('operator/ppdb/pendaftar*') ? 'active' : '' }}" href="{{ route('operator.ppdb.pendaftar.index') }}">
                     <div class="menu-left"><i class="bi bi-people"></i><span>Data Pendaftar</span></div>
                 </a>
             @endif
             @if($canAccepted)
-                <a class="menu-item {{ request()->is('tu/ppdb/diterima*') ? 'active' : '' }}" href="{{ route('tu.ppdb.diterima.index') }}">
+                <a class="menu-item {{ request()->is('operator/ppdb/diterima*') ? 'active' : '' }}" href="{{ route('operator.ppdb.diterima.index') }}">
                     <div class="menu-left"><i class="bi bi-check-circle"></i><span>Data Diterima</span></div>
                 </a>
             @endif
             @if($canRejected)
-                <a class="menu-item {{ request()->is('tu/ppdb/ditolak*') ? 'active' : '' }}" href="{{ route('tu.ppdb.ditolak.index') }}">
+                <a class="menu-item {{ request()->is('operator/ppdb/ditolak*') ? 'active' : '' }}" href="{{ route('operator.ppdb.ditolak.index') }}">
                     <div class="menu-left"><i class="bi bi-x-circle"></i><span>Data Ditolak</span></div>
                 </a>
             @endif
             @if($canVerification)
-                <a class="menu-item {{ request()->is('tu/ppdb/verifikasi*') ? 'active' : '' }}" href="{{ route('tu.ppdb.verifikasi.index') }}">
+                <a class="menu-item {{ request()->is('operator/ppdb/verifikasi*') ? 'active' : '' }}" href="{{ route('operator.ppdb.verifikasi.index') }}">
                     <div class="menu-left"><i class="bi bi-clipboard-check"></i><span>Verifikasi Pendaftar</span></div>
                 </a>
             @endif
             @if($canReenrollment)
-                <a class="menu-item {{ request()->is('tu/ppdb/daftar-ulang*') ? 'active' : '' }}" href="{{ route('tu.ppdb.daftar-ulang.index') }}">
+                <a class="menu-item {{ request()->is('operator/ppdb/daftar-ulang*') ? 'active' : '' }}" href="{{ route('operator.ppdb.daftar-ulang.index') }}">
                     <div class="menu-left"><i class="bi bi-arrow-repeat"></i><span>Daftar Ulang</span></div>
                 </a>
             @endif
             @if($canPlacement)
-                <a class="menu-item {{ request()->is('tu/ppdb/penempatan-kelas*') ? 'active' : '' }}" href="{{ route('tu.ppdb.penempatan-kelas.index') }}">
+                <a class="menu-item {{ request()->is('operator/ppdb/penempatan-kelas*') ? 'active' : '' }}" href="{{ route('operator.ppdb.penempatan-kelas.index') }}">
                     <div class="menu-left"><i class="bi bi-building"></i><span>Penempatan Kelas</span></div>
                 </a>
             @endif
             @if($canSettings)
-                <a class="menu-item {{ request()->is('tu/ppdb/pengaturan*') ? 'active' : '' }}" href="{{ route('tu.ppdb.pengaturan.index') }}">
+                <a class="menu-item {{ request()->is('operator/ppdb/pengaturan*') ? 'active' : '' }}" href="{{ route('operator.ppdb.pengaturan.index') }}">
                     <div class="menu-left"><i class="bi bi-sliders"></i><span>Pengaturan PPDB</span></div>
                 </a>
             @endif
@@ -88,44 +88,44 @@
             <i class="bi bi-chevron-right dropdown-arrow" id="arrowPindahan"></i>
         </button>
 
-        <div class="submenu {{ request()->is('tu/pindahan*') ? 'show' : '' }}" id="menuPindahan">
+        <div class="submenu {{ request()->is('operator/pindahan*') ? 'show' : '' }}" id="menuPindahan">
             @if($canPindahanDashboard)
-                <a class="menu-item {{ request()->is('tu/pindahan/dashboard*') ? 'active' : '' }}" href="{{ route('tu.pindahan.dashboard') }}">
+                <a class="menu-item {{ request()->is('operator/pindahan/dashboard*') ? 'active' : '' }}" href="{{ route('operator.pindahan.dashboard') }}">
                     <div class="menu-left"><i class="bi bi-speedometer2"></i><span>Dashboard Pindahan</span></div>
                 </a>
             @endif
             @if($canPindahanApplicants)
-                <a class="menu-item {{ request()->is('tu/pindahan/pendaftar*') ? 'active' : '' }}" href="{{ route('tu.pindahan.pendaftar.index') }}">
+                <a class="menu-item {{ request()->is('operator/pindahan/pendaftar*') ? 'active' : '' }}" href="{{ route('operator.pindahan.pendaftar.index') }}">
                     <div class="menu-left"><i class="bi bi-people"></i><span>Data Pendaftar</span></div>
                 </a>
             @endif
             @if($canPindahanAccepted)
-                <a class="menu-item {{ request()->is('tu/pindahan/diterima*') ? 'active' : '' }}" href="{{ route('tu.pindahan.diterima.index') }}">
+                <a class="menu-item {{ request()->is('operator/pindahan/diterima*') ? 'active' : '' }}" href="{{ route('operator.pindahan.diterima.index') }}">
                     <div class="menu-left"><i class="bi bi-check-circle"></i><span>Data Diterima</span></div>
                 </a>
             @endif
             @if($canPindahanRejected)
-                <a class="menu-item {{ request()->is('tu/pindahan/ditolak*') ? 'active' : '' }}" href="{{ route('tu.pindahan.ditolak.index') }}">
+                <a class="menu-item {{ request()->is('operator/pindahan/ditolak*') ? 'active' : '' }}" href="{{ route('operator.pindahan.ditolak.index') }}">
                     <div class="menu-left"><i class="bi bi-x-circle"></i><span>Data Ditolak</span></div>
                 </a>
             @endif
             @if($canPindahanVerification)
-                <a class="menu-item {{ request()->is('tu/pindahan/verifikasi*') ? 'active' : '' }}" href="{{ route('tu.pindahan.verifikasi.index') }}">
+                <a class="menu-item {{ request()->is('operator/pindahan/verifikasi*') ? 'active' : '' }}" href="{{ route('operator.pindahan.verifikasi.index') }}">
                     <div class="menu-left"><i class="bi bi-clipboard-check"></i><span>Verifikasi Pendaftar</span></div>
                 </a>
             @endif
             @if($canPindahanReenrollment)
-                <a class="menu-item {{ request()->is('tu/pindahan/daftar-ulang*') ? 'active' : '' }}" href="{{ route('tu.pindahan.daftar-ulang.index') }}">
+                <a class="menu-item {{ request()->is('operator/pindahan/daftar-ulang*') ? 'active' : '' }}" href="{{ route('operator.pindahan.daftar-ulang.index') }}">
                     <div class="menu-left"><i class="bi bi-arrow-repeat"></i><span>Daftar Ulang</span></div>
                 </a>
             @endif
             @if($canPindahanPlacement)
-                <a class="menu-item {{ request()->is('tu/pindahan/penempatan-kelas*') ? 'active' : '' }}" href="{{ route('tu.pindahan.penempatan-kelas.index') }}">
+                <a class="menu-item {{ request()->is('operator/pindahan/penempatan-kelas*') ? 'active' : '' }}" href="{{ route('operator.pindahan.penempatan-kelas.index') }}">
                     <div class="menu-left"><i class="bi bi-building"></i><span>Penempatan Kelas</span></div>
                 </a>
             @endif
             @if($canPindahanSettings)
-                <a class="menu-item {{ request()->is('tu/pindahan/pengaturan*') ? 'active' : '' }}" href="{{ route('tu.pindahan.pengaturan.index') }}">
+                <a class="menu-item {{ request()->is('operator/pindahan/pengaturan*') ? 'active' : '' }}" href="{{ route('operator.pindahan.pengaturan.index') }}">
                     <div class="menu-left"><i class="bi bi-sliders"></i><span>Pengaturan Pindahan</span></div>
                 </a>
             @endif

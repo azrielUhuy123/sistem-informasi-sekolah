@@ -8,7 +8,7 @@
     <x-table.breadcrumb
         :items="[
             ['label' => 'Operator'],
-            ['label' => 'Kelola Tahun Ajaran', 'url' => route('tu.tahun.index'), ], 
+            ['label' => 'Kelola Tahun Ajaran', 'url' => route('operator.tahun.index'), ],
             ['label' => 'Tambah Tahun Ajaran'],
         ]"
     />
@@ -23,7 +23,7 @@
                     Tambahkan tahun ajaran baru untuk sistem sekolah
                 </p>
             </div>
-            <form action="{{ route('tu.tahun.store') }}" method="POST">
+            <form action="{{ route('operator.tahun.store') }}" method="POST">
                 @csrf
 
                 <!-- 🔘 TOGGLE -->
@@ -73,7 +73,7 @@
 
                 <!-- 🔘 ACTION -->
                 <div class="d-flex justify-content-between">
-                    <a href="{{ route('tu.tahun.index') }}" class="btn btn-outline-secondary rounded-3">
+                    <a href="{{ route('operator.tahun.index') }}" class="btn btn-outline-secondary rounded-3">
                         <i class="bi bi-chevron-left me-1"></i> Kembali
                     </a>
 

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Exports\NisPreviewExport;
 use App\Models\Angkatan;
 use App\Models\Kelas;
 use App\Models\KelasGrup;
@@ -17,6 +18,8 @@ use App\Services\NisGeneratorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
+use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
 
 class NisBatchWorkflowTest extends TestCase
@@ -36,30 +39,192 @@ class NisBatchWorkflowTest extends TestCase
         $operatorWithNis = $this->createAssignedTeacher('operator', ['operator.dashboard', 'operator.nis_generate']);
 
         $this->actingAs($ppdbAdmin)
-            ->get(route('tu.ppdb.generate-nis.index'))
+            ->get(route('operator.generate-nis.index'))
             ->assertForbidden();
 
         $this->actingAs($ppdbAdmin)
-            ->post(route('tu.ppdb.generate-nis.store'), [
+            ->post(route('operator.generate-nis.store'), [
                 'tahun_ajaran_id' => $tahunAjaran->id,
-                'konfirmasi' => '1',
             ])
             ->assertForbidden();
 
         $this->actingAs($operatorWithoutNis)
-            ->get(route('tu.ppdb.generate-nis.index'))
+            ->get(route('operator.generate-nis.index'))
             ->assertForbidden();
 
         $this->actingAs($operatorWithNis)
-            ->get(route('tu.dashboard'))
+            ->get(route('operator.dashboard'))
             ->assertOk()
             ->assertSee('Generate NIS')
-            ->assertSee(route('tu.ppdb.generate-nis.index'), false);
+            ->assertSee(route('operator.generate-nis.index'), false);
 
         $this->actingAs($operatorWithNis)
-            ->get(route('tu.ppdb.generate-nis.index'))
+            ->get(route('operator.generate-nis.index'))
             ->assertOk()
-            ->assertSee('Generate NIS Siswa Baru');
+            ->assertSee('Generate NIS Siswa')
+            ->assertSee('Rombel')
+            ->assertSee('Nama')
+            ->assertSee('NIS');
+
+        $this->assertFalse(Route::has('operator.ppdb.generate-nis.index'));
+        $this->assertFalse(Route::has('operator.ppdb.generate-nis.store'));
+    }
+
+    public function test_preview_search_and_pagination_preserve_full_batch_nis_order(): void
+    {
+        $tahunAjaran = TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
+        $operator = $this->createAssignedTeacher('operator', ['operator.dashboard', 'operator.nis_generate']);
+        $previewRows = [];
+
+        for ($number = 1; $number <= 26; $number++) {
+            $previewRows[] = [
+                'siswa_id' => $number,
+                'nama' => sprintf('Siswa %02d', $number),
+                'rombel' => 'I-A',
+                'nis_preview' => sprintf('2627.1.%03d', $number),
+            ];
+        }
+
+        $nisService = \Mockery::mock(NisGeneratorService::class);
+        $nisService->shouldReceive('preview')->times(3)->andReturn($previewRows);
+        $nisService->shouldReceive('countBelumDitempatkan')->times(3)->andReturn(0);
+        $this->instance(NisGeneratorService::class, $nisService);
+
+        $previewResponse = $this->actingAs($operator)
+            ->get(route('operator.generate-nis.index', ['tahun_ajaran_id' => $tahunAjaran->id]))
+            ->assertOk()
+            ->assertSee('2627.1.025')
+            ->assertDontSee('2627.1.026')
+            ->assertSee('page=2', false)
+            ->assertSee('dt-filter-chips', false)
+            ->assertSee('Tahun Ajaran: 2026/2027')
+            ->assertSee('Urutan NIS berdasarkan rombel lalu abjad nama.')
+            ->assertDontSee('Tahun Ajaran 2026/2027 —')
+            ->assertSee('Cari rombel atau nama siswa...')
+            ->assertSee('data-title="Generate NIS untuk Tahun Ajaran 2026/2027?"', false)
+            ->assertSee('untuk semua 26 siswa', false)
+            ->assertDontSee('name="konfirmasi"', false)
+            ->assertSee('id="nis-tahun-ajaran"', false)
+            ->assertSee('onchange="this.form.submit()"', false)
+            ->assertSeeInOrder(['Cari rombel atau nama siswa...', 'Tahun Ajaran', 'Generate NIS (26)'])
+            ->assertDontSee('data-dt-column-toggle', false)
+            ->assertDontSee('bi-arrow-clockwise', false);
+
+        $this->assertStringContainsString('form="operator-generate-nis-form"', $previewResponse->getContent());
+
+        $searchResponse = $this->actingAs($operator)
+            ->get(route('operator.generate-nis.index', [
+                'tahun_ajaran_id' => $tahunAjaran->id,
+                'search' => 'Siswa 26',
+            ]))
+            ->assertOk()
+            ->assertSee('Siswa 26')
+            ->assertSee('2627.1.026')
+            ->assertDontSee('2627.1.001')
+            ->assertSee('Tahun Ajaran: 2026/2027');
+
+        $this->assertSame(1, $searchResponse->viewData('preview')->total());
+
+        $this->actingAs($operator)
+            ->get(route('operator.generate-nis.index', [
+                'tahun_ajaran_id' => $tahunAjaran->id,
+                'page' => 2,
+            ]))
+            ->assertOk()
+            ->assertSee('Siswa 26')
+            ->assertSee('2627.1.026')
+            ->assertDontSee('Siswa 01');
+    }
+
+    public function test_empty_preview_distinguishes_no_ready_students_from_no_search_results(): void
+    {
+        $tahunAjaran = TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
+        $operator = $this->createAssignedTeacher('operator', ['operator.dashboard', 'operator.nis_generate']);
+
+        $nisService = \Mockery::mock(NisGeneratorService::class);
+        $nisService->shouldReceive('preview')->twice()->andReturn([]);
+        $nisService->shouldReceive('countBelumDitempatkan')->twice()->andReturn(0);
+        $this->instance(NisGeneratorService::class, $nisService);
+
+        $this->actingAs($operator)
+            ->get(route('operator.generate-nis.index', ['tahun_ajaran_id' => $tahunAjaran->id]))
+            ->assertOk()
+            ->assertSee('Belum ada siswa baru yang siap mendapatkan NIS pada tahun ajaran ini.')
+            ->assertSee('Tahun Ajaran: 2026/2027');
+
+        $this->actingAs($operator)
+            ->get(route('operator.generate-nis.index', [
+                'tahun_ajaran_id' => $tahunAjaran->id,
+                'search' => 'tidak ada',
+            ]))
+            ->assertOk()
+            ->assertSee('Tidak ada siswa yang sesuai dengan kata kunci pencarian.')
+            ->assertDontSee('Belum ada siswa baru yang siap mendapatkan NIS pada tahun ajaran ini.');
+    }
+
+    public function test_nis_preview_export_uses_selected_year_search_and_ignores_page(): void
+    {
+        $tahunAjaran = TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
+        $operator = $this->createAssignedTeacher('operator', ['operator.dashboard', 'operator.nis_generate']);
+        $previewRows = [
+            [
+                'siswa_id' => 1,
+                'nama' => 'Siswa Cocok',
+                'rombel' => 'I-A',
+                'nis_preview' => '2627.1.001',
+            ],
+            [
+                'siswa_id' => 2,
+                'nama' => 'Siswa Lain',
+                'rombel' => 'I-A',
+                'nis_preview' => '2627.1.002',
+            ],
+        ];
+
+        $nisService = \Mockery::mock(NisGeneratorService::class);
+        $nisService->shouldReceive('preview')
+            ->twice()
+            ->with(\Mockery::on(fn (TahunAjaran $year): bool => $year->is($tahunAjaran)))
+            ->andReturn($previewRows);
+        $nisService->shouldReceive('countBelumDitempatkan')->once()->andReturn(0);
+        $this->instance(NisGeneratorService::class, $nisService);
+        Excel::fake();
+
+        $filters = [
+            'tahun_ajaran_id' => $tahunAjaran->id,
+            'search' => 'Cocok',
+        ];
+        $this->actingAs($operator)
+            ->get(route('operator.generate-nis.index', $filters + ['page' => 2]))
+            ->assertOk()
+            ->assertSee(e(route('operator.generate-nis.export', $filters)), false);
+
+        $this->actingAs($operator)
+            ->get(route('operator.generate-nis.export', $filters + ['page' => 2]))
+            ->assertOk();
+
+        Excel::assertDownloaded(
+            'PREVIEW NIS TAHUN 2026-2027.xlsx',
+            function (NisPreviewExport $export): bool {
+                $rows = $export->collection()->all();
+
+                return count($rows) === 1
+                    && $rows[0]['nama'] === 'Siswa Cocok'
+                    && $export->map($rows[0])[3] === '2627.1.001';
+            }
+        );
     }
 
     public function test_batch_nis_orders_by_rombel_then_alphabetical_student_name_and_updates_username(): void
@@ -100,10 +265,10 @@ class NisBatchWorkflowTest extends TestCase
 
         // Tempatkan kelas: 1A = andy, budy, charlie; 1B = ade, ardi
         foreach ([$charlie, $andy, $budy] as $p) {
-            $this->actingAs($ppdbAdmin)->post(route('tu.ppdb.penempatan-kelas.simpan', $p), ['kelas_id' => $kelas1A->id]);
+            $this->actingAs($ppdbAdmin)->post(route('operator.ppdb.penempatan-kelas.simpan', $p), ['kelas_id' => $kelas1A->id]);
         }
         foreach ([$ardi, $ade] as $p) {
-            $this->actingAs($ppdbAdmin)->post(route('tu.ppdb.penempatan-kelas.simpan', $p), ['kelas_id' => $kelas1B->id]);
+            $this->actingAs($ppdbAdmin)->post(route('operator.ppdb.penempatan-kelas.simpan', $p), ['kelas_id' => $kelas1B->id]);
         }
 
         // Pastikan sebelum generate: siswa belum punya NIS dan preview terurut benar
@@ -122,7 +287,7 @@ class NisBatchWorkflowTest extends TestCase
         ], $preview));
 
         $this->actingAs($operator)
-            ->get(route('tu.ppdb.generate-nis.index', ['tahun_ajaran_id' => $tahunAjaran->id]))
+            ->get(route('operator.generate-nis.index', ['tahun_ajaran_id' => $tahunAjaran->id]))
             ->assertOk()
             ->assertSee('Preview NIS yang Akan Di-generate')
             ->assertSeeInOrder([
@@ -139,9 +304,8 @@ class NisBatchWorkflowTest extends TestCase
 
         // Eksekusi generate batch oleh operator
         $this->actingAs($operator)
-            ->post(route('tu.ppdb.generate-nis.store'), [
+            ->post(route('operator.generate-nis.store'), [
                 'tahun_ajaran_id' => $tahunAjaran->id,
-                'konfirmasi' => '1',
             ])
             ->assertRedirect()
             ->assertSessionHas('success', 'NIS berhasil di-generate untuk 5 siswa.');
@@ -192,13 +356,13 @@ class NisBatchWorkflowTest extends TestCase
         $operator = $this->createAssignedTeacher('operator', ['operator.dashboard', 'operator.students']);
 
         $this->actingAs($operator)
-            ->get(route('tu.siswa.show', $siswa))
+            ->get(route('operator.siswa.show', $siswa))
             ->assertOk()
             ->assertSee('Cetak Kartu Aktivasi / Reset Password')
-            ->assertSee(route('tu.siswa.reset-password', $siswa), false);
+            ->assertSee(route('operator.siswa.reset-password', $siswa), false);
 
         $response = $this->actingAs($operator)
-            ->post(route('tu.siswa.reset-password', $siswa))
+            ->post(route('operator.siswa.reset-password', $siswa))
             ->assertOk()
             ->assertViewIs('tu.siswa.account-card')
             ->assertHeader('Cache-Control', 'no-store, private')
@@ -247,10 +411,10 @@ class NisBatchWorkflowTest extends TestCase
 
         // Baru Andy yang ditempatkan ke kelas; Aaron belum ditempatkan
         $this->actingAs($ppdbAdmin)
-            ->post(route('tu.ppdb.penempatan-kelas.simpan', $andy), ['kelas_id' => $kelas1A->id]);
+            ->post(route('operator.ppdb.penempatan-kelas.simpan', $andy), ['kelas_id' => $kelas1A->id]);
 
         $this->actingAs($operator)
-            ->get(route('tu.ppdb.generate-nis.index', ['tahun_ajaran_id' => $tahunAjaran->id]))
+            ->get(route('operator.generate-nis.index', ['tahun_ajaran_id' => $tahunAjaran->id]))
             ->assertOk()
             ->assertSee('1 siswa')
             ->assertSee('belum ditempatkan ke kelas')
@@ -259,9 +423,8 @@ class NisBatchWorkflowTest extends TestCase
 
         // Operator tetap boleh generate untuk yang sudah ditempatkan
         $this->actingAs($operator)
-            ->post(route('tu.ppdb.generate-nis.store'), [
+            ->post(route('operator.generate-nis.store'), [
                 'tahun_ajaran_id' => $tahunAjaran->id,
-                'konfirmasi' => '1',
             ])
             ->assertRedirect()
             ->assertSessionHas('success', 'NIS berhasil di-generate untuk 1 siswa.');
@@ -272,12 +435,11 @@ class NisBatchWorkflowTest extends TestCase
 
         // Sekarang susulan ditempatkan -> harus lanjut 2627.1.002 tanpa mengubah Andy
         $this->actingAs($ppdbAdmin)
-            ->post(route('tu.ppdb.penempatan-kelas.simpan', $susulan), ['kelas_id' => $kelas1A->id]);
+            ->post(route('operator.ppdb.penempatan-kelas.simpan', $susulan), ['kelas_id' => $kelas1A->id]);
 
         $this->actingAs($operator)
-            ->post(route('tu.ppdb.generate-nis.store'), [
+            ->post(route('operator.generate-nis.store'), [
                 'tahun_ajaran_id' => $tahunAjaran->id,
-                'konfirmasi' => '1',
             ])
             ->assertRedirect()
             ->assertSessionHas('success', 'NIS berhasil di-generate untuk 1 siswa.');
@@ -332,7 +494,7 @@ class NisBatchWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($ppdbAdmin)
-            ->post(route('tu.pindahan.daftar-ulang.konfirmasi', $pindahan))
+            ->post(route('operator.pindahan.daftar-ulang.konfirmasi', $pindahan))
             ->assertRedirect();
 
         $this->assertSame('2627.1.002', $pindahan->fresh()->siswa->nis);
@@ -376,12 +538,11 @@ class NisBatchWorkflowTest extends TestCase
         $kelas1A = Kelas::firstOrCreate(['kelas_grup_id' => $kelasGrup->id, 'nama_kelas' => 'IA']);
 
         $this->actingAs($ppdbAdmin)
-            ->post(route('tu.ppdb.penempatan-kelas.simpan', $pendaftar), ['kelas_id' => $kelas1A->id]);
+            ->post(route('operator.ppdb.penempatan-kelas.simpan', $pendaftar), ['kelas_id' => $kelas1A->id]);
 
         $this->actingAs($operator)
-            ->post(route('tu.ppdb.generate-nis.store'), [
+            ->post(route('operator.generate-nis.store'), [
                 'tahun_ajaran_id' => $tahunAjaran->id,
-                'konfirmasi' => '1',
             ]);
 
         $this->post(route('logout'));
@@ -430,7 +591,7 @@ class NisBatchWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($ppdbAdmin)
-            ->post(route('tu.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success');
 

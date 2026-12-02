@@ -8,6 +8,6 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        return redirect()->route('tu.ppdb.dashboard');
+        return redirect()->route('operator.ppdb.dashboard');
     }
 }

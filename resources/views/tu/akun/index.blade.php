@@ -86,7 +86,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-tu-akun"
-                :action="route('tu.akun.index')"
+                :action="route('operator.akun.index')"
                 :searchable="true"
                 search-name="q"
                 :search-value="request('q')"
@@ -137,7 +137,7 @@
                         <td class="text-center" data-dt-column="action">
                             <x-table.actions>
                                 <li>
-                                    <a class="dropdown-item" href="{{ route('tu.akun.show', $item) }}">
+                                    <a class="dropdown-item" href="{{ route('operator.akun.show', $item) }}">
                                         <i class="bi bi-eye me-2"></i> Detail
                                     </a>
                                 </li>
@@ -145,7 +145,7 @@
                                     <li>
                                         <form
                                             method="POST"
-                                            action="{{ route('tu.akun.reset-password', $item) }}"
+                                            action="{{ route('operator.akun.reset-password', $item) }}"
                                         >
                                             @csrf
                                             <button
@@ -165,7 +165,7 @@
                                 <li>
                                     <form
                                         method="POST"
-                                        action="{{ route('tu.akun.toggle-status', $item) }}"
+                                        action="{{ route('operator.akun.toggle-status', $item) }}"
                                     >
                                         @csrf
                                         <button

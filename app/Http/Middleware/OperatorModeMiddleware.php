@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class TuModeMiddleware
+class OperatorModeMiddleware
 {
     public function handle(
         Request $request,
@@ -17,7 +17,7 @@ class TuModeMiddleware
         if ($user?->role === 'superadmin') {
             return $next($request);
         }
-        abort_unless($user && in_array($user->role, ['guru', 'tu'], true), 403);
+        abort_unless($user && $user->role === 'guru', 403);
 
         $hasOperatorAccess = $user->hasAnyAssignmentMenu(
             array_keys(config('assignment_menus.types.operator.menus', []))
@@ -27,7 +27,7 @@ class TuModeMiddleware
         );
         abort_unless($hasOperatorAccess || $hasPpdbAccess, 403, 'Penugasan operator atau PPDB aktif diperlukan.');
 
-        $mode = session('tu_mode');
+        $mode = session('operator_mode');
         if ($mode === 'ppdb' && ! $hasPpdbAccess) {
             $mode = 'operasional';
         } elseif ($mode !== 'ppdb' && ! $hasOperatorAccess && $hasPpdbAccess) {
@@ -36,7 +36,7 @@ class TuModeMiddleware
             $mode = $hasOperatorAccess ? 'operasional' : 'ppdb';
         }
 
-        session(['tu_mode' => $mode]);
+        session(['operator_mode' => $mode]);
 
         return $next($request);
     }

@@ -179,7 +179,7 @@ class TahunAjaranController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.tahun.index')
+            ->route('operator.tahun.index')
             ->with('success', 'Tahun ajaran berhasil dibuat');
     }
 
@@ -210,7 +210,7 @@ class TahunAjaranController extends Controller
         ]);
 
         return redirect()
-            ->route('tu.tahun.index')
+            ->route('operator.tahun.index')
             ->with('success', 'Tahun ajaran berhasil diperbarui!');
     }
 
@@ -223,7 +223,7 @@ class TahunAjaranController extends Controller
         $tahun = TahunAjaran::findOrFail($id);
         $tahun->delete();
 
-        return redirect()->route('tu.tahun.index')
+        return redirect()->route('operator.tahun.index')
             ->with('success', 'Data dipindahkan ke trash.');
     }
 

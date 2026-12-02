@@ -317,6 +317,12 @@
     font-size: .8125rem;
 }
 
+.dt-card select.dt-toolbar__control:focus-visible {
+    border: 1px solid var(--dt-color-focus-ring);
+    outline: none;
+    
+}
+
 .dt-toolbar__search .dt-toolbar__control.form-control {
     height: 2.25rem;
     min-height: 2.25rem;

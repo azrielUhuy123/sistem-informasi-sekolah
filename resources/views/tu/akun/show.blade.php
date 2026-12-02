@@ -8,7 +8,7 @@
         <x-table.breadcrumb
             :items="[
                 ['label' => 'Operator'],
-                ['label' => 'Kelola Akun', 'url' => route('tu.akun.index')],
+                ['label' => 'Kelola Akun', 'url' => route('operator.akun.index')],
                 ['label' => 'Detail Akun'],
             ]"
         />
@@ -84,7 +84,7 @@
         </div>
         <div class="sticky-bottom bg-white border border-light-subtle py-3 mt-4">
             <div class="d-flex justify-content-between align-items-center">
-                <a href="{{ route('tu.akun.index') }}" class="btn btn-outline-secondary rounded-3 ms-4">
+                <a href="{{ route('operator.akun.index') }}" class="btn btn-outline-secondary rounded-3 ms-4">
                     <i class="bi bi-chevron-left me-1"></i> Kembali
                 </a>
             </div>

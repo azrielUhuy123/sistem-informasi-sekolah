@@ -30,7 +30,7 @@
                 <div class="d-flex justify-content-between align-items-center border-bottom py-2">
                     <span class="fw-semibold">{{ $label }}</span>
                     @if($pendaftar->{$field})
-                        <a href="{{ route('tu.pindahan.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => $field]) }}" target="_blank" class="btn btn-primary btn-sm">
+                        <a href="{{ route('operator.pindahan.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => $field]) }}" target="_blank" class="btn btn-primary btn-sm">
                             Lihat Berkas
                         </a>
                     @else
@@ -42,7 +42,7 @@
             @if($pendaftar->printout_nisn)
                 <div class="d-flex justify-content-between align-items-center border-bottom py-2">
                     <span class="fw-semibold">Lampiran Print Out NISN lama</span>
-                    <a href="{{ route('tu.pindahan.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'printout_nisn']) }}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                    <a href="{{ route('operator.pindahan.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'printout_nisn']) }}" target="_blank" class="btn btn-outline-secondary btn-sm">
                         Lihat Berkas
                     </a>
                 </div>
@@ -50,11 +50,11 @@
 
             @if(in_array($pendaftar->status, ['pending', 'verifikasi']))
                 <div class="d-flex gap-2 mt-4">
-                    <form method="POST" action="{{ route('tu.pindahan.pendaftar.terima', $pendaftar) }}">
+                    <form method="POST" action="{{ route('operator.pindahan.pendaftar.terima', $pendaftar) }}">
                         @csrf
                         <button type="submit" class="btn btn-success">Terima</button>
                     </form>
-                    <form method="POST" action="{{ route('tu.pindahan.pendaftar.tolak', $pendaftar) }}">
+                    <form method="POST" action="{{ route('operator.pindahan.pendaftar.tolak', $pendaftar) }}">
                         @csrf
                         <button type="submit" class="btn btn-danger">Tolak</button>
                     </form>

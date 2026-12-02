@@ -40,7 +40,7 @@ class AnnualRolloverTest extends TestCase
             ->where('id', $fixture['sourcePlacement']->id)
             ->firstOrFail()->kelas->kelasGrup->kelasMaster->tingkat);
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'IIA');
         $this->assertSame(
@@ -58,7 +58,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('II');
         $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'IIIA');
     }
@@ -68,7 +68,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('V');
         $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'VIA');
     }
@@ -89,7 +89,7 @@ class AnnualRolloverTest extends TestCase
             $this->createDecision($studentFixture, $status, $approvalStatus);
         }
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertSame(0, PenempatanSiswa::where('tahun_ajaran_id', $fixture['targetPeriod']->id)
             ->whereNull('tanggal_keluar')
@@ -110,7 +110,7 @@ class AnnualRolloverTest extends TestCase
         $fixture['sourcePlacement']->update(['kelas_id' => $sourceClass->id]);
         $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $targetPlacement = PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
@@ -126,7 +126,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->post('/tu/tahun/tutup')
+        $this->post('/operator/tahun/tutup')
             ->assertSessionHas('success', fn (string $message) => str_contains($message, 'lulus: 1'));
 
         $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
@@ -145,7 +145,7 @@ class AnnualRolloverTest extends TestCase
             'status' => 'draft',
         ]);
 
-        $this->post(route('tu.tahun.aktifkan', $targetPeriod))
+        $this->post(route('operator.tahun.aktifkan', $targetPeriod))
             ->assertSessionHas('success');
 
         $cohort = Angkatan::where('tahun', 2027)->firstOrFail();
@@ -171,7 +171,7 @@ class AnnualRolloverTest extends TestCase
             ->where('angkatan_id', $fixture['otherAngkatan']->id))
             ->forceDelete();
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $targetEntryGroup = KelasGrup::where('angkatan_id', $fixture['otherAngkatan']->id)
             ->whereHas('kelasMaster', fn ($query) => $query->where('tingkat', 'I'))
@@ -188,7 +188,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
         $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
@@ -202,7 +202,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $this->createDecision($fixture, 'tinggal', 'approved');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
@@ -299,7 +299,7 @@ class AnnualRolloverTest extends TestCase
             'tanggal_keluar' => null,
         ]);
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertDatabaseHas('penempatan_siswa', [
             'siswa_id' => $fixture['siswa']->id,
@@ -445,7 +445,7 @@ class AnnualRolloverTest extends TestCase
             ->whereNull('tanggal_keluar')
             ->count());
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertSame(2, PenempatanSiswa::where('tahun_ajaran_id', $fixture['targetPeriod']->id)
             ->whereNull('tanggal_keluar')
@@ -486,7 +486,7 @@ class AnnualRolloverTest extends TestCase
         $this->assertSame('rejected', $decision->fresh()->approval_status);
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
         $this->withoutMiddleware();
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
         $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
         $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
@@ -591,9 +591,9 @@ class AnnualRolloverTest extends TestCase
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
 
         $this->withoutMiddleware();
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/tutup')
-            ->assertRedirect('/tu/tahun')
+        $this->from('/operator/tahun')
+            ->post('/operator/tahun/tutup')
+            ->assertRedirect('/operator/tahun')
             ->assertSessionHas('success');
 
         $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
@@ -660,7 +660,7 @@ class AnnualRolloverTest extends TestCase
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
 
     $this->withoutMiddleware();
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
     $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
@@ -673,7 +673,7 @@ class AnnualRolloverTest extends TestCase
     {
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
         $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
         $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
@@ -685,7 +685,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $this->createDecision($fixture, 'naik', 'pending');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
         $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
         $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
@@ -697,7 +697,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $this->createDecision($fixture, 'naik', 'rejected');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
         $this->assertSame(now()->toDateString(), $fixture['sourcePlacement']->fresh()->tanggal_keluar);
         $this->assertSame(0, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
@@ -716,7 +716,7 @@ class AnnualRolloverTest extends TestCase
         $firstFixture['sourceClass'] = Kelas::findOrFail($placements[0]->kelas_id);
         $this->createDecision($firstFixture, 'naik', 'approved');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
         $this->assertSame(0, PenempatanSiswa::where('tahun_ajaran_id', $fixture['targetPeriod']->id)
             ->whereNull('tanggal_keluar')
             ->count());
@@ -751,9 +751,9 @@ class AnnualRolloverTest extends TestCase
         $fixture['sourceClass']->update(['nama_kelas' => 'I1']);
         $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/tutup')
-            ->assertRedirect('/tu/tahun')
+        $this->from('/operator/tahun')
+            ->post('/operator/tahun/tutup')
+            ->assertRedirect('/operator/tahun')
             ->assertSessionHasErrors('kelas');
 
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
@@ -767,7 +767,7 @@ class AnnualRolloverTest extends TestCase
         $this->createDecision($fixture, 'naik', 'approved');
         $foreignClass = $this->createClass($fixture['otherAngkatan'], 'II', 'IIA');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'IIA');
         $targetPlacement = PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
@@ -782,7 +782,7 @@ class AnnualRolloverTest extends TestCase
         $this->createClass($fixture['angkatan'], 'I', 'IB');
         $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'IIA');
         $targetGroup = KelasGrup::where('angkatan_id', $fixture['angkatan']->id)
@@ -799,8 +799,8 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('I');
         $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
-        $this->post('/tu/tahun/tutup')->assertSessionHas('error');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('error');
 
         $this->assertSame(1, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
@@ -823,7 +823,7 @@ class AnnualRolloverTest extends TestCase
             'tanggal_keluar' => null,
         ]);
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertSame(1, PenempatanSiswa::where('siswa_id', $fixture['siswa']->id)
             ->where('tahun_ajaran_id', $fixture['targetPeriod']->id)
@@ -840,7 +840,7 @@ class AnnualRolloverTest extends TestCase
         $this->createDecision($fixture, 'naik', 'approved');
         $fixture['sourcePeriod']->update(['status' => 'selesai']);
 
-        $this->post('/tu/tahun/' . $fixture['targetPeriod']->id . '/aktifkan')
+        $this->post('/operator/tahun/' . $fixture['targetPeriod']->id . '/aktifkan')
             ->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'IIA');
@@ -857,7 +857,7 @@ class AnnualRolloverTest extends TestCase
             'status' => 'selesai',
         ]);
 
-        $this->post('/tu/tahun/' . $fixture['targetPeriod']->id . '/aktifkan')
+        $this->post('/operator/tahun/' . $fixture['targetPeriod']->id . '/aktifkan')
             ->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'IIA');
@@ -890,7 +890,7 @@ class AnnualRolloverTest extends TestCase
             'status' => 'selesai',
         ]);
 
-        $this->post('/tu/tahun/tutup')->assertSessionHas('success');
+        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
 
         $this->assertSame('selesai', $finishedGanjil->fresh()->status);
         $this->assertRollover($fixture, 'IIA');
@@ -905,9 +905,9 @@ class AnnualRolloverTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/tutup')
-            ->assertRedirect('/tu/tahun')
+        $this->from('/operator/tahun')
+            ->post('/operator/tahun/tutup')
+            ->assertRedirect('/operator/tahun')
             ->assertSessionHas('error');
 
         $this->assertSame('aktif', $ganjil->fresh()->status);
@@ -917,9 +917,9 @@ class AnnualRolloverTest extends TestCase
     {
         $fixture = $this->makeRolloverFixture('I', createTargetPeriod: false);
 
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/tutup')
-            ->assertRedirect('/tu/tahun')
+        $this->from('/operator/tahun')
+            ->post('/operator/tahun/tutup')
+            ->assertRedirect('/operator/tahun')
             ->assertSessionHas('error');
 
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
@@ -957,7 +957,7 @@ class AnnualRolloverTest extends TestCase
         $this->withoutExceptionHandling();
 
         try {
-            $this->post('/tu/tahun/tutup');
+            $this->post('/operator/tahun/tutup');
             $this->fail('Expected the simulated annual rollover insert failure.');
         } catch (\RuntimeException $exception) {
             $this->assertSame('Simulated annual rollover insert failure.', $exception->getMessage());
@@ -991,9 +991,9 @@ class AnnualRolloverTest extends TestCase
     private function assertRolloverRejected(array $fixture): void
     {
         $this->withoutMiddleware();
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/tutup')
-            ->assertRedirect('/tu/tahun')
+        $this->from('/operator/tahun')
+            ->post('/operator/tahun/tutup')
+            ->assertRedirect('/operator/tahun')
             ->assertSessionHasErrors();
 
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);

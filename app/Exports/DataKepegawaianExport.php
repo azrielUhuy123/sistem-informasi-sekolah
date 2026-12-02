@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\DataKepegawaian;
+use App\Support\DataKepegawaianFilters;
 use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -25,9 +26,13 @@ class DataKepegawaianExport implements
     WithStyles,
     ShouldAutoSize
 {
+    public function __construct(private readonly array $filters)
+    {
+    }
+
     public function collection()
     {
-        return DataKepegawaian::select(
+        $query = DataKepegawaian::query()->select(
 
             'nama',
             'nip',
@@ -79,7 +84,9 @@ class DataKepegawaianExport implements
 
             'approval_status'
 
-        )->get();
+        );
+
+        return DataKepegawaianFilters::apply($query, $this->filters)->get();
     }
 
     public function map($row): array
@@ -226,7 +233,7 @@ class DataKepegawaianExport implements
 
             'B'  => NumberFormat::FORMAT_TEXT,
             'C'  => NumberFormat::FORMAT_TEXT,
-            'AD' => NumberFormat::FORMAT_TEXT,
+            'AC' => NumberFormat::FORMAT_TEXT,
 
         ];
     }

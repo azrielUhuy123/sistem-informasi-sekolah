@@ -26,7 +26,7 @@ class TuMataPelajaranDirectoryTest extends TestCase
             'kode_mapel' => 'MP-01',
         ]);
 
-        $request = Request::create('/tu/mapel', 'GET', ['q' => 'Mata Pelajaran']);
+        $request = Request::create('/operator/mapel', 'GET', ['q' => 'Mata Pelajaran']);
         $view = app(MataPelajaranController::class)->index($request);
         $mataPelajaran = $view->getData()['mata_pelajaran'];
 

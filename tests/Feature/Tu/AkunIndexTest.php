@@ -39,7 +39,7 @@ class AkunIndexTest extends TestCase
         ]);
 
         $response = $this->actingAs($operator)
-            ->get(route('tu.akun.index', [
+            ->get(route('operator.akun.index', [
                 'q' => 'SearchTerm',
                 'role' => ['guru'],
                 'status' => ['1'],
@@ -85,7 +85,7 @@ class AkunIndexTest extends TestCase
         ]);
 
         $response = $this->actingAs($operator)
-            ->get(route('tu.akun.index', [
+            ->get(route('operator.akun.index', [
                 'q' => 'Directory Search',
                 'role' => 'guru',
                 'status' => '1',

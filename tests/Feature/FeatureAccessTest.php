@@ -47,15 +47,15 @@ class FeatureAccessTest extends TestCase
         ]);
         UserFeaturePermission::create([
             'user_id' => $teacher->id,
-            'feature_key' => 'tu.ppdb',
+            'feature_key' => 'operator.ppdb',
             'allowed' => true,
         ]);
 
         $this->assertSame('/guru/pegawai/perubahan', $teacher->getDashboardUrl());
-        $this->assertFalse($teacher->hasFeature('tu.ppdb'));
+        $this->assertFalse($teacher->hasFeature('operator.ppdb'));
         $this->assertFalse($teacher->hasFeature('guru.academic'));
         $this->actingAs($teacher)
-            ->get(route('tu.ppdb.dashboard'))
+            ->get(route('operator.ppdb.dashboard'))
             ->assertForbidden();
     }
 
@@ -68,7 +68,10 @@ class FeatureAccessTest extends TestCase
         ]);
 
         $this->assertSame('/', $legacyUser->getDashboardUrl());
-        $this->assertFalse($legacyUser->hasFeature('tu.academic'));
+        $this->assertFalse($legacyUser->hasFeature('operator.academic'));
+        $this->actingAs($legacyUser)
+            ->get(route('guru.dashboard-gurubidang'))
+            ->assertForbidden();
     }
 
     public function test_operator_login_uses_an_assigned_operator_route_instead_of_the_guru_dashboard(): void
@@ -81,13 +84,13 @@ class FeatureAccessTest extends TestCase
             'password' => 'test-password',
         ]);
 
-        $response->assertRedirect(route('tu.datakepegawaian.index'));
-        $this->get(route('tu.datakepegawaian.index'))->assertOk();
-        $this->get(route('tu.pegawai-changes.index'))
+        $response->assertRedirect(route('operator.datakepegawaian.index'));
+        $this->get(route('operator.datakepegawaian.index'))->assertOk();
+        $this->get(route('operator.pegawai-changes.index'))
             ->assertOk()
             ->assertSee('Verifikasi Perubahan Data');
-        $this->get(route('tu.pegawai.employees', ['tab' => 'changes']))
-            ->assertRedirect(route('tu.pegawai-changes.index'));
+        $this->get(route('operator.pegawai.employees', ['tab' => 'changes']))
+            ->assertRedirect(route('operator.pegawai-changes.index'));
     }
 
     public function test_guru_without_academic_assignment_lands_on_own_employee_workflow(): void

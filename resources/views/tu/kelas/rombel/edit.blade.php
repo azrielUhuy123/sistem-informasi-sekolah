@@ -16,7 +16,7 @@
 
             <x-alert.flash key="error" type="danger"/>
 
-            <form action="{{ route('tu.kelas.rombel.update', $rombel->id) }}" method="POST">
+            <form action="{{ route('operator.kelas.rombel.update', $rombel->id) }}" method="POST">
                 @csrf
                 @method('PUT')
 
@@ -40,7 +40,7 @@
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center">
-                    <a href="{{ route('tu.kelas.rombel.index', $rombel->kelas_grup_id) }}" class="btn btn-outline-secondary">
+                    <a href="{{ route('operator.kelas.rombel.index', $rombel->kelas_grup_id) }}" class="btn btn-outline-secondary">
                         Kembali
                     </a>
                     <button type="submit" class="btn btn-primary">

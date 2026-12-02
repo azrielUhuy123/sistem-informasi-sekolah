@@ -101,10 +101,6 @@
 
                     @include('layouts.sidebar.superadmin')
 
-                @elseif(auth()->user()->role === 'tu')
-
-                    @include('layouts.sidebar.tu')
-
                 @elseif(auth()->user()->role === 'siswa')
 
                     @include('layouts.sidebar.siswa')

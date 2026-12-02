@@ -16,7 +16,7 @@
  
             <x-alert.flash key="error" type="danger"/>
 
-            <form action="{{ route('tu.dokumen.update', $dokumen->id) }}"
+            <form action="{{ route('operator.dokumen.update', $dokumen->id) }}"
                   method="POST"
                   enctype="multipart/form-data">
 
@@ -92,7 +92,7 @@
 
                 {{-- BUTTON --}}
                 <div class="d-flex justify-content-between align-items-center mt-4">
-                    <a href="{{ route('tu.dokumen.siswa') }}" class="btn btn-outline-secondary rounded-3">
+                    <a href="{{ route('operator.dokumen.siswa') }}" class="btn btn-outline-secondary rounded-3">
                         <i class="bi bi-chevron-left me-1"></i> Kembali
                     </a>
                     <button type="submit" class="btn btn-primary rounded-3">

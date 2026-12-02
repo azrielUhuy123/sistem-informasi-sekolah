@@ -63,7 +63,7 @@ const openConfirmModal = (triggerButton) => {
     }
 
     const link = triggerButton instanceof HTMLAnchorElement ? triggerButton : null;
-    const form = link ? null : triggerButton.closest('form');
+    const form = link ? null : (triggerButton.form || triggerButton.closest('form'));
 
     if (!form && !link) {
         return;

@@ -101,7 +101,7 @@ class GuruController extends Controller
         );
 
         return redirect()
-            ->route('tu.guru.index')
+            ->route('operator.guru.index')
             ->with(
                 'success',
                 'Data guru berhasil ditambahkan.'
@@ -147,7 +147,7 @@ class GuruController extends Controller
         // UPDATE RELASI MAPEL
         $guru->mapels()->sync($request->mapel_ids ?? []);
 
-        return redirect()->route('tu.guru.index')
+        return redirect()->route('operator.guru.index')
             ->with('success', 'Data guru berhasil diupdate');
     }
 

@@ -46,7 +46,7 @@ class TahunAjaranSemesterTransitionTest extends TestCase
         ]);
 
         $this->actingAs(User::factory()->create(['role' => 'superadmin']))
-            ->get(route('tu.tahun.index'))
+            ->get(route('operator.tahun.index'))
             ->assertOk()
             ->assertSee('Aktif Berjalan')
             ->assertSee($fixture['ganjil']->tahun)
@@ -65,7 +65,7 @@ class TahunAjaranSemesterTransitionTest extends TestCase
         ]);
 
         $this->actingAs(User::factory()->create(['role' => 'superadmin']))
-            ->get(route('tu.tahun.index'))
+            ->get(route('operator.tahun.index'))
             ->assertOk()
             ->assertSee($fixture['ganjil']->tahun)
             ->assertSee('Semester genap sedang berjalan')
@@ -98,9 +98,9 @@ class TahunAjaranSemesterTransitionTest extends TestCase
     {
         $fixture = $this->makeTransitionFixture();
 
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/lanjut-semester')
-            ->assertRedirect('/tu/tahun')
+        $this->from('/operator/tahun')
+            ->post('/operator/tahun/lanjut-semester')
+            ->assertRedirect('/operator/tahun')
             ->assertSessionHas('success');
 
         $this->assertSame('selesai', $fixture['ganjil']->fresh()->status);
@@ -126,9 +126,9 @@ class TahunAjaranSemesterTransitionTest extends TestCase
             'status' => 'draft',
         ]);
 
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/' . $period->id . '/aktifkan')
-            ->assertRedirect('/tu/tahun')
+        $this->from('/operator/tahun')
+            ->post('/operator/tahun/' . $period->id . '/aktifkan')
+            ->assertRedirect('/operator/tahun')
             ->assertSessionHas('success');
 
         $period->refresh();
@@ -162,10 +162,10 @@ class TahunAjaranSemesterTransitionTest extends TestCase
     {
         $fixture = $this->makeTransitionFixture();
 
-        $this->from('/tu/tahun')->post('/tu/tahun/lanjut-semester');
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/lanjut-semester')
-            ->assertRedirect('/tu/tahun')
+        $this->from('/operator/tahun')->post('/operator/tahun/lanjut-semester');
+        $this->from('/operator/tahun')
+            ->post('/operator/tahun/lanjut-semester')
+            ->assertRedirect('/operator/tahun')
             ->assertSessionHas('error');
 
         $this->assertSame(
@@ -181,9 +181,9 @@ class TahunAjaranSemesterTransitionTest extends TestCase
         $fixture = $this->makeTransitionFixture();
         $fixture['ganjil']->update(['status' => 'selesai']);
 
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/' . $fixture['genap']->id . '/aktifkan')
-            ->assertRedirect('/tu/tahun')
+        $this->from('/operator/tahun')
+            ->post('/operator/tahun/' . $fixture['genap']->id . '/aktifkan')
+            ->assertRedirect('/operator/tahun')
             ->assertSessionHas('success');
 
         $this->assertSame('selesai', $fixture['ganjil']->fresh()->status);
@@ -205,9 +205,9 @@ class TahunAjaranSemesterTransitionTest extends TestCase
     {
         $fixture = $this->makeTransitionFixture(cohortMismatch: true);
 
-        $this->from('/tu/tahun')
-            ->post('/tu/tahun/lanjut-semester')
-            ->assertRedirect('/tu/tahun')
+        $this->from('/operator/tahun')
+            ->post('/operator/tahun/lanjut-semester')
+            ->assertRedirect('/operator/tahun')
             ->assertSessionHas('success', fn (string $message) => str_contains($message, 'ketidaksesuaian Angkatan: 1'));
 
         $this->assertNull($fixture['placement']->fresh()->tanggal_keluar);
@@ -231,7 +231,7 @@ class TahunAjaranSemesterTransitionTest extends TestCase
             'tanggal_keluar' => '2026-08-15',
         ]);
 
-        $this->from('/tu/tahun')->post('/tu/tahun/lanjut-semester');
+        $this->from('/operator/tahun')->post('/operator/tahun/lanjut-semester');
 
         $this->assertSame(
             1,
@@ -266,7 +266,7 @@ class TahunAjaranSemesterTransitionTest extends TestCase
         $this->withoutExceptionHandling();
 
         try {
-            $this->from('/tu/tahun')->post('/tu/tahun/lanjut-semester');
+            $this->from('/operator/tahun')->post('/operator/tahun/lanjut-semester');
             $this->fail('Expected the simulated placement insert failure.');
         } catch (\RuntimeException $exception) {
             $this->assertSame('Simulated Genap placement insert failure.', $exception->getMessage());

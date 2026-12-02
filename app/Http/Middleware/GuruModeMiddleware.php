@@ -13,7 +13,7 @@ class GuruModeMiddleware
         if ($user?->role === 'superadmin') {
             return $next($request);
         }
-        abort_unless($user && in_array($user->role, ['guru', 'tu'], true), 403);
+        abort_unless($user && $user->role === 'guru', 403);
 
         $academicMenus = array_merge(
             array_keys(config('assignment_menus.types.wali.menus', [])),

@@ -43,7 +43,7 @@ Route::prefix('guru')
             session([
                 'assignment_mode' => $mode,
                 'guru_mode' => $mode === 'ekskul' ? 'ekskul' : 'akademik',
-                'tu_mode' => $mode === 'ppdb' ? 'ppdb' : 'operasional',
+                'operator_mode' => $mode === 'ppdb' ? 'ppdb' : 'operasional',
             ]);
 
             return redirect($modes[$mode]['url']);

@@ -5,13 +5,18 @@ namespace App\Exports;
 use App\Models\Kelas;
 use App\Models\PenempatanSiswa;
 use App\Models\TahunAjaran;
+use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-class KelasExport implements FromCollection, WithHeadings, WithMapping
+class KelasExport implements FromCollection, WithHeadings, WithMapping, WithColumnFormatting
 {
     protected $kelasGrup;
+
+    private int $rowNumber = 0;
 
     public function __construct($kelasGrup)
     {
@@ -48,30 +53,32 @@ class KelasExport implements FromCollection, WithHeadings, WithMapping
             'Nama',
             'Kelas',
             'JK',
-            'Tempat Lahir',
             'Tanggal Lahir',
-            'NIK',
-            'Agama',
             'Alamat',
         ];
     }
 
     public function map($item): array
     {
-        static $no = 0;
+        $tanggalLahir = $item->siswa?->tanggal_lahir;
 
         return [
-            ++$no,
+            ++$this->rowNumber,
             $item->siswa?->nis,
             $item->siswa?->nisn,
             $item->siswa?->nama,
             $item->kelas?->nama_kelas_label,
             $item->siswa?->jenis_kelamin,
-            $item->siswa?->tempat_lahir,
-            optional($item->siswa?->tanggal_lahir)->format('d/m/Y'),
-            $item->siswa?->nik,
-            $item->siswa?->agama,
+            $tanggalLahir ? Carbon::parse($tanggalLahir)->format('d/m/Y') : null,
             $item->siswa?->alamat,
+        ];
+    }
+
+    public function columnFormats(): array
+    {
+        return [
+            'B' => NumberFormat::FORMAT_TEXT,
+            'C' => NumberFormat::FORMAT_TEXT,
         ];
     }
 }

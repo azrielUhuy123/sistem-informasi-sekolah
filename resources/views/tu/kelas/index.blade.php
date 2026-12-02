@@ -69,14 +69,14 @@
                             <div class="d-flex flex-wrap gap-2">
                                 <a
                                     class="btn btn-sm btn-outline-secondary dt-btn-detail"
-                                    href="{{ route('tu.kelas.rombel.index', $grup->id) }}"
+                                    href="{{ route('operator.kelas.rombel.index', $grup->id) }}"
                                 >
                                     Rombel
                                     <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                                 </a>
                                 <a
                                     class="btn btn-sm btn-outline-secondary dt-btn-detail"
-                                    href="{{ route('tu.kelas.export', $grup) }}"
+                                    href="{{ route('operator.kelas.export', $grup) }}"
                                 >
                                     <i class="bi bi-file-earmark-excel" aria-hidden="true"></i>
                                     Export Excel

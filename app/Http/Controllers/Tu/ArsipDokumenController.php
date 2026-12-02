@@ -53,7 +53,7 @@ class ArsipDokumenController extends Controller
             'keterangan'     => $request->keterangan,
         ]);
 
-        return redirect()->route('tu.surat.index')->with('success', 'Dokumen berhasil disimpan.');
+        return redirect()->route('operator.surat.index')->with('success', 'Dokumen berhasil disimpan.');
     }
 
     /**
@@ -115,7 +115,7 @@ class ArsipDokumenController extends Controller
             'keterangan'     => $request->keterangan,
         ]);
 
-        return redirect()->route('tu.surat.index')->with('success', 'Data berhasil diperbarui.');
+        return redirect()->route('operator.surat.index')->with('success', 'Data berhasil diperbarui.');
     }
 
     /**
@@ -132,6 +132,6 @@ class ArsipDokumenController extends Controller
 
         $doc->delete();
 
-        return redirect()->route('tu.surat.index')->with('success', 'Dokumen berhasil dihapus.');
+        return redirect()->route('operator.surat.index')->with('success', 'Dokumen berhasil dihapus.');
     }
 }

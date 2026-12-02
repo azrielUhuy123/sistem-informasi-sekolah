@@ -31,7 +31,7 @@ class TuSiswaManagementTest extends TestCase
         $student = $this->createStudent($kelas, $tahunAjaran, 'Siswa Alfa', '7002001');
         $this->createStudent($kelas, $tahunAjaran, 'Siswa Beta', '7002002');
 
-        $this->get(route('tu.siswa.index', [
+        $this->get(route('operator.siswa.index', [
             'kelas' => [$kelasGrup->id],
             'rombel' => [$kelas->id],
             'angkatan' => [$angkatan->id],
@@ -60,7 +60,7 @@ class TuSiswaManagementTest extends TestCase
 
     public function test_index_rejects_unrecognized_sort_parameters(): void
     {
-        $this->get(route('tu.siswa.index', ['sort' => 'nama;drop-table']))
+        $this->get(route('operator.siswa.index', ['sort' => 'nama;drop-table']))
             ->assertSessionHasErrors('sort');
     }
 
@@ -69,7 +69,7 @@ class TuSiswaManagementTest extends TestCase
         [, , , $kelas] = $this->createPlacementGroup();
 
         $this->withViewErrors([])
-            ->get(route('tu.siswa.create', ['kelas_id' => $kelas->id]))
+            ->get(route('operator.siswa.create', ['kelas_id' => $kelas->id]))
             ->assertOk()
             ->assertSee('name="kelas_id"', false)
             ->assertSee($kelas->nama_kelas_label);
@@ -81,7 +81,7 @@ class TuSiswaManagementTest extends TestCase
         $active = $this->createStudent($kelas, $tahunAjaran, 'Siswa Aktif', '7002003');
         $inactive = $this->createStudent($kelas, $tahunAjaran, 'Siswa Nonaktif', '7002004');
 
-        $this->post(route('tu.siswa.bulk'), [
+        $this->post(route('operator.siswa.bulk'), [
             'ids' => [$active->id, $inactive->id],
             'action' => 'nonaktifkan',
         ])
@@ -91,7 +91,7 @@ class TuSiswaManagementTest extends TestCase
         $this->assertSoftDeleted('siswa', ['id' => $active->id]);
         $this->assertSoftDeleted('siswa', ['id' => $inactive->id]);
 
-        $this->post(route('tu.siswa.bulk'), [
+        $this->post(route('operator.siswa.bulk'), [
             'ids' => [$active->id, $inactive->id],
             'action' => 'aktifkan',
         ])
@@ -110,7 +110,7 @@ class TuSiswaManagementTest extends TestCase
             'jenis_kelamin' => 'L',
         ]);
 
-        $this->post(route('tu.siswa.bulk'), [
+        $this->post(route('operator.siswa.bulk'), [
             'ids' => [$student->id, $student->id],
             'action' => 'nonaktifkan',
         ])->assertSessionHasErrors('ids.1');

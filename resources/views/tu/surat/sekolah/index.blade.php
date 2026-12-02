@@ -10,7 +10,7 @@
             ['label' => 'Arsip & Dokumen'],
             [
                 'label' => 'Arsip Dokumen Sekolah',
-                'url' => route('tu.dokumen.sekolah'),
+                'url' => route('operator.dokumen.sekolah'),
             ],            
         ]"
     />
@@ -36,7 +36,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-tu-dokumen-sekolah"
-                :action="route('tu.dokumen.sekolah')"
+                :action="route('operator.dokumen.sekolah')"
                 :searchable="true"
                 search-name="search"
                 :search-value="$search"
@@ -52,7 +52,7 @@
                 :refreshable="true"
                 :refresh-url="request()->fullUrl()"
                 :creatable="true"
-                :create-url="route('tu.dokumen.create', 'sekolah')"
+                :create-url="route('operator.dokumen.create', 'sekolah')"
                 create-label="Tambah Dokumen Sekolah"
             >
                 <x-slot:columnMenu>
@@ -124,13 +124,13 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('tu.dokumen.edit', $row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('operator.dokumen.edit', $row->id) }}">
                                             <i class="bi bi-pencil-square me-2"></i> Edit
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <form action="{{ route('tu.dokumen.destroy', $row->id) }}" method="POST">
+                                        <form action="{{ route('operator.dokumen.destroy', $row->id) }}" method="POST">
                                             @csrf
                                             @method('DELETE')
                                             <button

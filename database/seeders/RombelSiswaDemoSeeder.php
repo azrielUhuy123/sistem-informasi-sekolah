@@ -51,32 +51,24 @@ class RombelSiswaDemoSeeder extends Seeder
                 }
 
                 for ($number = 1; $number <= self::STUDENTS_PER_ROMBEL; $number++) {
-                    $nis = sprintf('990%08d%02d', $rombel->id, $number);
                     $name = sprintf(
-                        'Siswa Demo %s %02d',
-                        $rombel->nama_kelas_label,
+                        'Siswa Demo Rombel %d %02d',
+                        $rombel->id,
                         $number
                     );
                     $siswa = Siswa::withTrashed()
-                        ->where('nis', $nis)
+                        ->where('nama', $name)
                         ->first();
 
                     if ($siswa?->trashed()) {
                         throw new RuntimeException(
-                            "NIS dataset {$nis} sudah terpakai oleh siswa yang dinonaktifkan."
-                        );
-                    }
-
-                    if ($siswa && $siswa->nama !== $name) {
-                        throw new RuntimeException(
-                            "NIS dataset {$nis} sudah digunakan oleh data siswa lain."
+                            "Data demo {$name} sudah digunakan oleh siswa yang dinonaktifkan."
                         );
                     }
 
                     if (!$siswa) {
                         $siswa = Siswa::create([
                             'nama' => $name,
-                            'nis' => $nis,
                             'jenis_kelamin' => $number % 2 === 0 ? 'P' : 'L',
                             'angkatan_id' => $angkatanId,
                         ]);
@@ -93,7 +85,7 @@ class RombelSiswaDemoSeeder extends Seeder
                         && (int) $activePlacement->kelas_id !== (int) $rombel->id
                     ) {
                         throw new RuntimeException(
-                            "Siswa demo {$nis} sudah ditempatkan pada rombel lain di tahun ajaran aktif."
+                            "Siswa demo {$name} sudah ditempatkan pada rombel lain di tahun ajaran aktif."
                         );
                     }
 

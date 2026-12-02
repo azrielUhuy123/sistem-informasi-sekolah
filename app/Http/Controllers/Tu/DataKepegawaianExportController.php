@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Tu;
 use App\Http\Controllers\Controller;
 use App\Models\DataKepegawaian;
 use App\Exports\DataKepegawaianExport;
+use App\Support\DataKepegawaianFilters;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 
 class DataKepegawaianExportController extends Controller
 {
-    public function export()
+    public function export(Request $request)
     {
+        $filters = DataKepegawaianFilters::validated($request);
         $pending = DataKepegawaian::where('approval_status', 'pending')->count();
 
         $rejected = DataKepegawaian::where('approval_status', 'rejected')->count();
@@ -26,7 +29,7 @@ class DataKepegawaianExportController extends Controller
         }
 
         return Excel::download(
-            new DataKepegawaianExport,
+            new DataKepegawaianExport($filters),
             'data-kepegawaian.xlsx'
         );
     }

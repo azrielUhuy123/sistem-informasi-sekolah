@@ -28,7 +28,7 @@
                                 <td>{{ ucfirst($item->status_daftar_ulang) }}</td>
                                 <td>
                                     @if($item->status_daftar_ulang === 'sudah' && !$item->siswa_id)
-                                        <form method="POST" action="{{ route('tu.pindahan.daftar-ulang.konfirmasi', $item) }}">
+                                        <form method="POST" action="{{ route('operator.pindahan.daftar-ulang.konfirmasi', $item) }}">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-success">Konfirmasi & Buat Akun</button>
                                         </form>

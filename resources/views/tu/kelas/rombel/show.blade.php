@@ -43,8 +43,8 @@
         :items="[
             ['label' => 'Operator'],
             ['label' => 'Kelola Akademik'],
-            ['label' => 'Manajemen Kelas', 'url' => route('tu.kelas.index')],
-            ['label' => 'Manajemen Rombel', 'url' => route('tu.kelas.rombel.index', $rombel->kelas_grup_id)],
+            ['label' => 'Manajemen Kelas', 'url' => route('operator.kelas.index')],
+            ['label' => 'Manajemen Rombel', 'url' => route('operator.kelas.rombel.index', $rombel->kelas_grup_id)],
             ['label' => 'Kelas ' . $rombel->nama_kelas_label],
         ]"
     />
@@ -66,7 +66,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="tableSiswaKelas"
-                :action="route('tu.kelas.rombel.show', $rombel->id)"
+                :action="route('operator.kelas.rombel.show', $rombel->id)"
                 :searchable="true"
                 search-name="search"
                 :search-value="request('search')"
@@ -79,6 +79,9 @@
                 :column-toggle="true"
                 :refreshable="true"
                 :refresh-url="request()->fullUrl()"
+                :exportable="$siswa->total() > 0"
+                :export-url="route('operator.kelas.rombel.export', ['rombel' => $rombel->id] + request()->except('page'))"
+                export-label="Export Excel"
             />
         </x-slot:toolbar>
 
@@ -148,7 +151,7 @@
                                     <li>
                                         <a
                                             class="dropdown-item"
-                                            href="{{ route('tu.siswa.show', $item->siswa->id) }}"
+                                            href="{{ route('operator.siswa.show', $item->siswa->id) }}"
                                         >
                                             <i class="bi bi-eye me-1" aria-hidden="true"></i>
                                             Detail
@@ -157,7 +160,7 @@
                                     <li>
                                         <a
                                             class="dropdown-item"
-                                            href="{{ route('tu.siswa.edit', $item->siswa->id) }}"
+                                            href="{{ route('operator.siswa.edit', $item->siswa->id) }}"
                                         >
                                             <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
                                             Edit
@@ -166,7 +169,7 @@
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <form
-                                            action="{{ route('tu.penempatan-siswa.keluarkan', $item->id) }}"
+                                            action="{{ route('operator.penempatan-siswa.keluarkan', $item->id) }}"
                                             method="POST"
                                         >
                                             @csrf
@@ -207,7 +210,7 @@
 
         <div class="d-flex justify-content-end mt-3">
             <a
-                href="{{ route('tu.kelas.rombel.index', $rombel->kelas_grup_id) }}"
+                href="{{ route('operator.kelas.rombel.index', $rombel->kelas_grup_id) }}"
                 class="btn btn-outline-secondary rounded-3"
             >
                 <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
