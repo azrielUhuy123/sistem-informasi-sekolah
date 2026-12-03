@@ -18,7 +18,7 @@
             <form
                 method="POST"
                 enctype="multipart/form-data"
-                action="{{ route('guru.e-learning.store') }}">
+                action="{{ route('guru-bidang.e-learning.store') }}">
                 @csrf
                 <div class="row">
                     <div class="col-lg-8 mb-4">
@@ -114,7 +114,7 @@
                 </div>
                 <div class="d-flex justify-content-between align-items-center mt-4">
                     <a
-                        href="{{ route('guru.e-learning.index') }}"
+                        href="{{ route('guru-bidang.e-learning.index') }}"
                         class="btn btn-outline-secondary rounded-3">
                         <i class="bi bi-chevron-left me-1"></i>
                         Kembali
@@ -146,7 +146,7 @@ class UploadAdapter {
                     file
                 );
                 fetch(
-                    "{{ route('guru.e-learning.upload-image') }}",
+                    "{{ route('guru-bidang.e-learning.upload-image') }}",
                     {
                         method: "POST",
                         headers: {

@@ -13,7 +13,7 @@
         </h4>
 
         <form method="POST"
-              action="{{ route('guru.pengajuan-jadwal.store') }}">
+              action="{{ route('guru-bidang.pengajuan-jadwal.store') }}">
 
             @csrf
 

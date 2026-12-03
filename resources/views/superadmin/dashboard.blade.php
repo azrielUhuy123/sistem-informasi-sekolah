@@ -176,7 +176,7 @@
 
                         <div class="col-md-6">
 
-                            <a href="{{ route('superadmin.monitoring-jadwal.index') }}"
+                            <a href="{{ route('kepsek.monitoring-jadwal.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="quick-link border rounded-4 p-3 h-100">
@@ -207,7 +207,7 @@
 
                         <div class="col-md-6">
 
-                            <a href="{{ route('superadmin.guru.index') }}"
+                            <a href="{{ route('kepsek.guru.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="quick-link border rounded-4 p-3 h-100">
@@ -238,7 +238,7 @@
 
                         <div class="col-md-6">
 
-                            <a href="{{ route('superadmin.siswa.index') }}"
+                            <a href="{{ route('kepsek.siswa.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="quick-link border rounded-4 p-3 h-100">
@@ -269,7 +269,7 @@
 
                         <div class="col-md-6">
 
-                            <a href="{{ route('superadmin.monitoring-ekskul.index') }}"
+                            <a href="{{ route('kepsek.monitoring-ekskul.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="quick-link border rounded-4 p-3 h-100">

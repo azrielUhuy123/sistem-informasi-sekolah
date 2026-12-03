@@ -51,7 +51,7 @@ class PindahanPengaturanController extends Controller
         );
 
         return redirect()
-            ->route('operator.pindahan.pengaturan.index', [
+            ->route('ppdb.pindahan.pengaturan.index', [
                 'tahun_ajaran_id' => $request->tahun_ajaran_id,
                 'semester' => $request->semester,
             ])

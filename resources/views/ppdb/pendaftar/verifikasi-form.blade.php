@@ -77,7 +77,7 @@
                                     @if($pendaftar->kartu_keluarga)
 
                                         <a
-                                            href="{{ route('operator.ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'kartu_keluarga']) }}"
+                                            href="{{ route('ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'kartu_keluarga']) }}"
                                             target="_blank"
                                             class="btn btn-primary btn-sm rounded-3"
                                         >
@@ -105,7 +105,7 @@
                                     @if($pendaftar->ktp)
 
                                         <a
-                                            href="{{ route('operator.ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'ktp']) }}"
+                                            href="{{ route('ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'ktp']) }}"
                                             target="_blank"
                                             class="btn btn-primary btn-sm rounded-3"
                                         >
@@ -133,7 +133,7 @@
                                     @if($pendaftar->ijazah)
 
                                         <a
-                                            href="{{ route('operator.ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'ijazah']) }}"
+                                            href="{{ route('ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'ijazah']) }}"
                                             target="_blank"
                                             class="btn btn-primary btn-sm rounded-3"
                                         >
@@ -161,7 +161,7 @@
                                     @if($pendaftar->akta_lahir)
 
                                         <a
-                                            href="{{ route('operator.ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'akta_lahir']) }}"
+                                            href="{{ route('ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'akta_lahir']) }}"
                                             target="_blank"
                                             class="btn btn-primary btn-sm rounded-3"
                                         >
@@ -189,7 +189,7 @@
                                     @if($pendaftar->kartu_kip)
 
                                         <a
-                                            href="{{ route('operator.ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'kartu_kip']) }}"
+                                            href="{{ route('ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'kartu_kip']) }}"
                                             target="_blank"
                                             class="btn btn-primary btn-sm rounded-3"
                                         >
@@ -217,7 +217,7 @@
                                     @if($pendaftar->foto)
 
                                         <a
-                                            href="{{ route('operator.ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'foto']) }}"
+                                            href="{{ route('ppdb.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'foto']) }}"
                                             target="_blank"
                                             class="btn btn-primary btn-sm rounded-3"
                                         >
@@ -244,7 +244,7 @@
                                         {{-- FORM KEPUTUSAN DITOLAK --}}
                                         <form
                                             method="POST"
-                                            action="{{ route('operator.ppdb.pendaftar.tolak', $pendaftar) }}"
+                                            action="{{ route('ppdb.pendaftar.tolak', $pendaftar) }}"
                                             class="m-0"
                                         >
                                             @csrf
@@ -264,7 +264,7 @@
                                         {{-- FORM TERIMA --}}
                                         <form
                                             method="POST"
-                                            action="{{ route('operator.ppdb.pendaftar.terima', $pendaftar) }}"
+                                            action="{{ route('ppdb.pendaftar.terima', $pendaftar) }}"
                                             id="terima-form"
                                             class="m-0"
                                         >

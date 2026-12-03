@@ -16,8 +16,7 @@ class RaportController extends Controller
 {
     public function show(Siswa $siswa)
     {
-        return view(
-            'raport.show',
+        return view('raport.show',
             $this->reportData($siswa)
         );
     }

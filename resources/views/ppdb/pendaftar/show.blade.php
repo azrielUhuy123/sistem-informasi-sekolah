@@ -112,7 +112,7 @@
                                     </div>   
                                     <div class="col-md-8">
                                         <a
-                                        href="{{ route('operator.ppdb.pendaftar.form-verifikasi',$pendaftar) }}"
+                                        href="{{ route('ppdb.pendaftar.form-verifikasi',$pendaftar) }}"
                                         class="btn btn-primary rounded-3"
                                         >
                                             <i class="bi bi-file-earmark-text-fill me-1"></i>
@@ -424,7 +424,7 @@
                 </button>
                 @if(in_array($pendaftar->status, ['pending', 'verifikasi'], true))
                     <a
-                        href="{{ route('operator.ppdb.pendaftar.form-verifikasi', $pendaftar) }}"
+                        href="{{ route('ppdb.pendaftar.form-verifikasi', $pendaftar) }}"
                         class="btn btn-primary rounded-3 me-4"
                     >
                         <i class="bi bi-search me-1"></i>

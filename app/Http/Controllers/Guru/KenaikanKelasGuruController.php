@@ -52,8 +52,7 @@ class KenaikanKelasGuruController extends Controller
             $p->keputusan = $keputusan;
         }
 
-        return view(
-            'guru.kenaikan.index',
+        return view('guru.kenaikan.index',
             compact(
                 'kelas',
                 'penempatan'

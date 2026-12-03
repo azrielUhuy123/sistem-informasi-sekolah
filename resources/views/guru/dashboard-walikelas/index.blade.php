@@ -16,10 +16,10 @@
                     </p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('guru.kelas-saya') }}" class="btn btn-light text-primary shadow-sm">
+                    <a href="{{ route('walikelas.kelas-saya') }}" class="btn btn-light text-primary shadow-sm">
                         <i class="bi bi-file-earmark-text me-2"></i> Raport
                     </a>
-                    <a href="{{ route('guru.absensi.rekap') }}" class="btn btn-outline-light shadow-sm">
+                    <a href="{{ route('walikelas.absensi.rekap') }}" class="btn btn-outline-light shadow-sm">
                         <i class="bi bi-clipboard-data me-2"></i> Rekap
                     </a>
                 </div>
@@ -111,7 +111,7 @@
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <a href="{{ route('guru.kelas-saya') }}" class="text-decoration-none">
+                            <a href="{{ route('walikelas.kelas-saya') }}" class="text-decoration-none">
                                 <div class="border rounded-4 p-3 h-100 quick-link">
                                     <div class="d-flex align-items-center mb-2">
                                         <div class="rounded-circle bg-primary bg-opacity-10 p-2 me-2">
@@ -125,7 +125,7 @@
                         </div>
 
                         <div class="col-md-6">
-                            <a href="{{ route('guru.absensi.rekap') }}" class="text-decoration-none">
+                            <a href="{{ route('walikelas.absensi.rekap') }}" class="text-decoration-none">
                                 <div class="border rounded-4 p-3 h-100 quick-link">
                                     <div class="d-flex align-items-center mb-2">
                                         <div class="rounded-circle bg-success bg-opacity-10 p-2 me-2">

@@ -28,8 +28,7 @@ class PengajuanJadwalController extends Controller
             ->latest()
             ->get();
 
-        return view(
-            'guru.pengajuan-jadwal.index',
+        return view('guru.pengajuan-jadwal.index',
             compact('items')
         );
     }
@@ -72,7 +71,7 @@ class PengajuanJadwalController extends Controller
         }
 
         return redirect()
-            ->route('guru.pengajuan-jadwal.index')
+            ->route('guru-bidang.pengajuan-jadwal.index')
             ->with('success', 'Pengajuan jadwal berhasil dibuat');
     }
 }

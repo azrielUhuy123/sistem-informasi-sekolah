@@ -44,8 +44,7 @@ class DashboardController extends Controller
             : 0;
 
         $statusPpdb = $setting?->status;
-        return view(
-            'ppdb.dashboard.index',
+        return view('ppdb.dashboard.index',
             compact(
                 'total',
                 'pending',

@@ -45,7 +45,7 @@
                 placeholder="Cari dokumen..."
             >
             <x-button.add
-                :href="route('guru.pengajuan-surat.create')"
+                :href="route('guru-bidang.pengajuan-surat.create')"
                 label="Buat Pengajuan"
             /> 
         </x-slot:actions>
@@ -98,18 +98,18 @@
                             <td>
                                 <x-table.actions>                                 
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('guru.pengajuan-surat.show',$row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('guru-bidang.pengajuan-surat.show',$row->id) }}">
                                             <i class="bi bi-eye me-2"></i> Detail
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('guru.pengajuan-surat.edit',$row->id) }}">
+                                        <a class="dropdown-item" href="{{ route('guru-bidang.pengajuan-surat.edit',$row->id) }}">
                                             <i class="bi bi-pencil-square me-2"></i> Edit
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <form action="{{ route('guru.pengajuan-surat.destroy',$row->id) }}"
+                                        <form action="{{ route('guru-bidang.pengajuan-surat.destroy',$row->id) }}"
                                             method="POST"
                                             >
                                             @csrf

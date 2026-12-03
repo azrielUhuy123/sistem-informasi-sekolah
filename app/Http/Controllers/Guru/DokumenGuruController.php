@@ -31,8 +31,7 @@ class DokumenGuruController extends Controller
             ->orderBy('kategori_surat')
             ->get();
 
-        return view(
-            'guru.dokumen.index',
+        return view('guru.dokumen.index',
             compact('dokumen', 'kategori')
         );
     }

@@ -11,17 +11,17 @@
             $parent = match ($from) {
                 'pegawai-baru' => [
                     'label' => 'Persetujuan Pegawai Baru',
-                    'url' => route('superadmin.datakepegawaian.approval'),
+                    'url' => route('kepsek.datakepegawaian.approval'),
                 ],
 
                 'data-pegawai' => [
                     'label' => 'Monitoring Data Pegawai',
-                    'url' => route('superadmin.pegawai-changes.employees'),
+                    'url' => route('kepsek.pegawai-changes.employees'),
                 ],
 
                 default => [
                     'label' => 'Data Kepegawaian',
-                    'url' => route('superadmin.pegawai-changes.employees'),
+                    'url' => route('kepsek.pegawai-changes.employees'),
                 ],
             };
         @endphp
@@ -33,7 +33,7 @@
                 ],
                 [
                     'label' => 'Data Kepegawaian',
-                    'url' => route('superadmin.pegawai-changes.employees'),
+                    'url' => route('kepsek.pegawai-changes.employees'),
                 ],
                 [
                     'label' => $parent['label'],
@@ -397,8 +397,8 @@
         </div>
         <div class="sticky-bottom bg-white border border-light-subtle py-3 mt-4">
             <div class="d-flex justify-content-between align-items-center">
-                 @if(request()->is('superadmin/*'))
-                    <a href="{{ route('superadmin.datakepegawaian.approval') }}" class="btn btn-outline-secondary rounded-3 ml-4">
+                 @if(request()->routeIs('kepsek.*'))
+                    <a href="{{ route('kepsek.datakepegawaian.approval') }}" class="btn btn-outline-secondary rounded-3 ml-4">
                         <i class="bi bi-chevron-left me-1"></i> Kembali
                     </a>
                 @else

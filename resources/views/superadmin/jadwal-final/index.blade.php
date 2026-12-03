@@ -14,7 +14,7 @@
     />
 
     <form
-        action="{{ route('superadmin.jadwal-final.export') }}"
+        action="{{ route('kepsek.jadwal-final.export') }}"
         method="POST"
         id="formExport"
     >

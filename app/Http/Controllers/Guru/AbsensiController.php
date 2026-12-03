@@ -123,8 +123,7 @@ class AbsensiController extends Controller
             ->take(20)
             ->get();
 
-        return view(
-            'guru.absensi.index',
+        return view('guru.absensi.index',
             compact(
                 'jadwals',
                 'jadwal',
@@ -360,8 +359,7 @@ class AbsensiController extends Controller
             }
         }
 
-        return view(
-            'guru.absensi.rekap',
+        return view('guru.absensi.rekap',
             compact(
                 'kelasDiampu',
                 'kelasId',
@@ -377,8 +375,7 @@ class AbsensiController extends Controller
 
     public function edit(AbsensiSiswa $absensi)
     {
-        return view(
-            'guru.absensi.edit',
+        return view('guru.absensi.edit',
             compact('absensi')
         );
     }
@@ -396,11 +393,18 @@ class AbsensiController extends Controller
         ]);
 
         return redirect()
-            ->route('guru.absensi.index')
+            ->route($this->assignmentRoutePrefix($request) . '.absensi.index')
             ->with(
                 'success',
                 'Absensi berhasil diperbarui'
             );
+    }
+
+    private function assignmentRoutePrefix(Request $request): string
+    {
+        return $request->session()->get('active_penugasan') === 'wali'
+            ? 'walikelas'
+            : 'guru-bidang';
     }
     
     public function exportPdf(Request $request)
@@ -699,8 +703,7 @@ class AbsensiController extends Controller
             }
         }
 
-        return view(
-            'guru.absensi.rekap-bulanan',
+        return view('guru.absensi.rekap-bulanan',
             compact(
                 'kelasDiampu',
                 'kelasId',
@@ -809,8 +812,7 @@ class AbsensiController extends Controller
             }
         }
 
-        return view(
-            'guru.absensi.rekap-semester',
+        return view('guru.absensi.rekap-semester',
             compact(
                 'kelasDiampu',
                 'kelasId',

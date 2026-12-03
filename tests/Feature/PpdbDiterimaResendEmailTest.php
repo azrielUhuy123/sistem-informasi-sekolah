@@ -22,7 +22,7 @@ class PpdbDiterimaResendEmailTest extends TestCase
         $newEmail = 'updated@example.test';
 
         $this->actingAs($this->makeTu())
-            ->postJson(route('operator.ppdb.diterima.resend-email', $pendaftar), [
+            ->postJson(route('ppdb.diterima.resend-email', $pendaftar), [
                 'email' => $newEmail,
             ])
             ->assertOk()
@@ -48,7 +48,7 @@ class PpdbDiterimaResendEmailTest extends TestCase
         $pendaftar = $this->makePendaftar('diterima', 'old@example.test');
 
         $this->actingAs($this->makeTu())
-            ->postJson(route('operator.ppdb.diterima.resend-email', $pendaftar), [
+            ->postJson(route('ppdb.diterima.resend-email', $pendaftar), [
                 'email' => 'not-an-email',
             ])
             ->assertUnprocessable()
@@ -65,7 +65,7 @@ class PpdbDiterimaResendEmailTest extends TestCase
         $pendaftar = $this->makePendaftar('diterima', 'old@example.test');
 
         $this->actingAs($this->makeTu())
-            ->postJson(route('operator.ppdb.diterima.resend-email', $pendaftar), [
+            ->postJson(route('ppdb.diterima.resend-email', $pendaftar), [
                 'email' => '',
             ])
             ->assertUnprocessable()
@@ -81,7 +81,7 @@ class PpdbDiterimaResendEmailTest extends TestCase
         $pendaftar = $this->makePendaftar('pending', 'old@example.test');
 
         $this->actingAs($this->makeTu())
-            ->postJson(route('operator.ppdb.diterima.resend-email', $pendaftar), [
+            ->postJson(route('ppdb.diterima.resend-email', $pendaftar), [
                 'email' => 'updated@example.test',
             ])
             ->assertStatus(409)
@@ -106,7 +106,7 @@ class PpdbDiterimaResendEmailTest extends TestCase
         Log::shouldReceive('error')->once();
 
         $this->actingAs($this->makeTu())
-            ->postJson(route('operator.ppdb.diterima.resend-email', $pendaftar), [
+            ->postJson(route('ppdb.diterima.resend-email', $pendaftar), [
                 'email' => $newEmail,
             ])
             ->assertStatus(502)
@@ -122,7 +122,7 @@ class PpdbDiterimaResendEmailTest extends TestCase
     public function test_resend_endpoint_requires_authentication_and_ppdb_menu_access(): void
     {
         $pendaftar = $this->makePendaftar('diterima', 'accepted@example.test');
-        $url = route('operator.ppdb.diterima.resend-email', $pendaftar);
+        $url = route('ppdb.diterima.resend-email', $pendaftar);
 
         $this->postJson($url, ['email' => 'updated@example.test'])
             ->assertUnauthorized();
@@ -174,7 +174,7 @@ class PpdbDiterimaResendEmailTest extends TestCase
     private function makeUser(string $role): User
     {
         if ($role === 'tu') {
-            return $this->createAssignedTeacher('ppdb', ['ppdb.accepted']);
+            return $this->createAssignedTeacher('ppdb', ['operator.ppdb.accepted']);
         }
 
         return User::forceCreate([

@@ -7,7 +7,7 @@
 <div class="container-fluid py-4">
 
     <a
-        href="{{ route('guru.e-learning.index') }}"
+        href="{{ route('guru-bidang.e-learning.index') }}"
         class="btn btn-light mb-4">
 
         <i class="bi bi-arrow-left me-1"></i>
@@ -164,7 +164,7 @@
                     <form
                         method="POST"
                         enctype="multipart/form-data"
-                        action="{{ route('guru.e-learning.komentar.store', $elearning->id) }}">
+                        action="{{ route('guru-bidang.e-learning.komentar.store', $elearning->id) }}">
 
                         @csrf
 
@@ -289,7 +289,7 @@
                                 <form
                                     method="POST"
                                     enctype="multipart/form-data"
-                                    action="{{ route('guru.e-learning.reply.store',$komentar->id) }}">
+                                    action="{{ route('guru-bidang.e-learning.reply.store',$komentar->id) }}">
 
                                     @csrf
 

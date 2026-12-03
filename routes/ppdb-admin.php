@@ -9,11 +9,11 @@ use App\Http\Controllers\PPDB\PendaftarController;
 Route::middleware([
         'auth',
         'approved',
-        'role:guru',
+        'penugasan:ppdb',
         'menu.route'
     ])
-    ->prefix('operator/ppdb')
-    ->name('operator.ppdb.')
+    ->prefix('ppdb')
+    ->name('ppdb.')
     ->group(function () {
 
         /*
@@ -129,7 +129,7 @@ Route::middleware([
         )->name('verifikasi.index');
 
         Route::get(
-            '/daftar-ulang',
+            '/daftar-ulang/pendaftar',
             [PendaftarController::class, 'daftarUlang']
         )->name('daftar-ulang.index');
 

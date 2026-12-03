@@ -57,8 +57,7 @@ class PengampuMapelController extends Controller
             ->get()
             ->groupBy('guru_id');
 
-        return view(
-            'superadmin.pengampu-mapel.index',
+        return view('superadmin.pengampu-mapel.index',
             compact(
                 'guru',
                 'kelas',
@@ -140,7 +139,7 @@ class PengampuMapelController extends Controller
         });
 
         return redirect()
-            ->route('superadmin.pengampu-mapel.index')
+            ->route('kepsek.pengampu-mapel.index')
             ->with(
                 'success',
                 'Penugasan guru berhasil disimpan.'

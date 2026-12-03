@@ -121,7 +121,7 @@
             </span>
         </x-slot:badge>                                    
 
-        <form action="{{ route('guru.kenaikan.store') }}" method="POST" class="w-100">
+        <form action="{{ route('walikelas.kenaikan.store') }}" method="POST" class="w-100">
             @csrf
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -265,7 +265,7 @@
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                        <form action="{{ route('guru.kenaikan.submit') }}" method="POST">
+                        <form action="{{ route('walikelas.kenaikan.submit') }}" method="POST">
                             @csrf
                             @method('PATCH')
                             <button id="btnSubmitKenaikan" class="btn btn-primary" disabled>
@@ -305,7 +305,7 @@
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
-                        <form action="{{ route('guru.kenaikan.cancel') }}" method="POST">
+                        <form action="{{ route('walikelas.kenaikan.cancel') }}" method="POST">
                             @csrf
                             @method('PATCH')
                             <button id="btnCancelSubmission" class="btn btn-warning" disabled>

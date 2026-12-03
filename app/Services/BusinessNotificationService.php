@@ -63,7 +63,7 @@ class BusinessNotificationService
                 : "Perubahan {$label} ditolak. Alasan: {$item->rejection_reason}",
             category: 'user',
             priority: $approved ? 'success' : 'warning',
-            actionUrl: route('guru.pegawai-changes.show', $item->changeRequest),
+            actionUrl: route('profile.pegawai-changes.show', $item->changeRequest),
             actionLabel: 'Lihat status pengajuan',
             entityType: PegawaiChangeItem::class,
             entityId: $item->getKey(),
@@ -83,7 +83,7 @@ class BusinessNotificationService
                 message: "Akun {$pendingUser->name} menunggu persetujuan.",
                 category: 'user',
                 priority: 'action_required',
-                actionUrl: route('superadmin.users.pending'),
+                actionUrl: route('kepsek.users.pending'),
                 actionLabel: 'Tinjau akun',
                 entityType: User::class,
                 entityId: $pendingUser->getKey(),
@@ -113,7 +113,7 @@ class BusinessNotificationService
                 message: "Jadwal kelas {$kelas->nama_kelas} Tahun Ajaran {$academicYear} menunggu persetujuan ({$slotCount} slot).",
                 category: 'jadwal',
                 priority: 'action_required',
-                actionUrl: route('superadmin.monitoring-jadwal.show', $kelas),
+                actionUrl: route('kepsek.monitoring-jadwal.show', $kelas),
                 actionLabel: 'Tinjau jadwal',
                 entityType: Kelas::class,
                 entityId: $kelas->getKey(),
@@ -129,7 +129,7 @@ class BusinessNotificationService
                 message: "Pengajuan jadwal ekstrakurikuler {$ekskul->nama} menunggu pemeriksaan SuperAdmin.",
                 category: 'jadwal',
                 priority: 'action_required',
-                actionUrl: route('superadmin.monitoring-ekskul.show', $ekskul),
+                actionUrl: route('kepsek.monitoring-ekskul.show', $ekskul),
                 actionLabel: 'Lihat Pengajuan',
                 entityType: Ekskul::class,
                 entityId: $ekskul->getKey(),
@@ -145,7 +145,7 @@ class BusinessNotificationService
                 message: 'Keputusan kenaikan kelas telah diajukan dan menunggu persetujuan SuperAdmin.',
                 category: 'akademik',
                 priority: 'action_required',
-                actionUrl: route('superadmin.monitoring-kenaikan.index'),
+                actionUrl: route('kepsek.monitoring-kenaikan.index'),
                 actionLabel: 'Tinjau pengajuan',
                 entityType: KeputusanKenaikan::class,
                 entityId: $keputusan->getKey(),
@@ -161,7 +161,7 @@ class BusinessNotificationService
                 message: "Pengajuan jadwal kelas {$kelas->nama_kelas} Tahun Ajaran {$academicYear} telah disetujui.",
                 category: 'jadwal',
                 priority: 'success',
-                actionUrl: route('guru.status-validasi.index'),
+                actionUrl: route('guru-bidang.status-validasi.index'),
                 actionLabel: 'Lihat status jadwal',
                 entityType: Kelas::class,
                 entityId: $kelas->getKey(),
@@ -176,7 +176,7 @@ class BusinessNotificationService
             message: "Pengajuan jadwal kelas {$kelas->nama_kelas} ditolak.\n{$rejectionDetails}",
             category: 'jadwal',
             priority: 'warning',
-            actionUrl: route('guru.status-validasi.index'),
+            actionUrl: route('guru-bidang.status-validasi.index'),
             actionLabel: 'Lihat catatan penolakan',
             entityType: 'PengajuanJadwal',
             entityId: $scheduleId,
@@ -185,13 +185,13 @@ class BusinessNotificationService
 
     public function notifyPendingPpdbRegistration(PpdbPendaftar $pendaftar): void
     {
-        foreach ($this->activeApprovedUsersWithPpdbMenu('ppdb.verification') as $user) {
+        foreach ($this->activeApprovedUsersWithPpdbMenu('operator.ppdb.verification') as $user) {
             $user->notify(new SinergiNotification(
                 title: 'Pendaftaran PPDB menunggu verifikasi',
                 message: "Pendaftar {$pendaftar->no_pendaftaran} ({$pendaftar->nama}) menunggu verifikasi.",
                 category: 'ppdb',
                 priority: 'action_required',
-                actionUrl: route('operator.ppdb.verifikasi.index'),
+                actionUrl: route('ppdb.verifikasi.index'),
                 actionLabel: 'Verifikasi pendaftar',
                 entityType: PpdbPendaftar::class,
                 entityId: $pendaftar->getKey(),
@@ -201,13 +201,13 @@ class BusinessNotificationService
 
     public function notifyPpdbDaftarUlangSubmitted(PpdbPendaftar $pendaftar): void
     {
-        foreach ($this->activeApprovedUsersWithPpdbMenu('ppdb.reenrollment') as $user) {
+        foreach ($this->activeApprovedUsersWithPpdbMenu('operator.ppdb.reenrollment') as $user) {
             $user->notify(new SinergiNotification(
                 title: 'Daftar ulang PPDB perlu dikonfirmasi',
                 message: "Pendaftar {$pendaftar->no_pendaftaran} ({$pendaftar->nama}) telah menyelesaikan daftar ulang.",
                 category: 'ppdb',
                 priority: 'action_required',
-                actionUrl: route('operator.ppdb.daftar-ulang.index'),
+                actionUrl: route('ppdb.daftar-ulang.index'),
                 actionLabel: 'Konfirmasi daftar ulang',
                 entityType: PpdbPendaftar::class,
                 entityId: $pendaftar->getKey(),

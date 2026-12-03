@@ -26,7 +26,7 @@
             <x-alert.flash key="error" type="danger"/>
 
             <form
-                action="{{ route('superadmin.wali-kelas.store') }}"
+                action="{{ route('kepsek.wali-kelas.store') }}"
                 method="POST"
             >
 
@@ -95,7 +95,7 @@
                 <div class="d-flex justify-content-between align-items-center mt-4">
 
                     <a
-                        href="{{ route('superadmin.wali-kelas.index') }}"
+                        href="{{ route('kepsek.wali-kelas.index') }}"
                         class="btn btn-outline-secondary rounded-3"
                     >
                         <i class="bi bi-chevron-left me-1"></i>

@@ -188,7 +188,7 @@ class PindahanPendaftarController extends Controller
         $emailSent = $this->sendPindahanEmail($pendaftar);
 
         $response = redirect()
-            ->route('operator.pindahan.pendaftar.show', $pendaftar)
+            ->route('ppdb.pindahan.pendaftar.show', $pendaftar)
             ->with('success', 'Pendaftar siswa pindahan berhasil ditolak.');
 
         if (!$emailSent) {

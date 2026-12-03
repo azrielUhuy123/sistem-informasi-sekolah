@@ -183,7 +183,7 @@
                                                 @endif
                                             </td>
                                             <td data-dt-column="action">
-                                                <a href="{{ route('superadmin.monitoring-kenaikan.show', $kelas) }}"
+                                                <a href="{{ route('kepsek.monitoring-kenaikan.show', $kelas) }}"
                                                     class="btn btn-primary btn-sm rounded-pill px-3 py-0">
                                                     Lihat
                                                     <i class="bi bi-chevron-right ms-1"></i>

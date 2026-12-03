@@ -45,21 +45,21 @@ class PengajuanJadwalWorkflowTest extends TestCase
         );
 
         $this->actingAs($fixture['teacherA'])
-            ->get(route('guru.pengajuan-jadwal.index'))
+            ->get(route('guru-bidang.pengajuan-jadwal.index'))
             ->assertOk()
             ->assertSee($fixture['mapelA']->nama_mapel)
             ->assertDontSee($fixture['mapelB']->nama_mapel)
             ->assertViewHas('items', fn ($items) => $items->modelKeys() === [$own->id]);
 
         $this->actingAs($fixture['teacherB'])
-            ->get(route('guru.pengajuan-jadwal.index'))
+            ->get(route('guru-bidang.pengajuan-jadwal.index'))
             ->assertOk()
             ->assertSee($fixture['mapelB']->nama_mapel)
             ->assertDontSee($fixture['mapelA']->nama_mapel)
             ->assertViewHas('items', fn ($items) => $items->modelKeys() === [$other->id]);
 
         $this->actingAs($fixture['teacherA'])
-            ->get(route('guru.jadwal-saya.index', [
+            ->get(route('guru-bidang.jadwal-saya.index', [
                 'kelas_id' => $fixture['kelasA']->id,
                 'mapel_id' => $fixture['mapelA']->id,
             ]))
@@ -69,7 +69,7 @@ class PengajuanJadwalWorkflowTest extends TestCase
             ->assertDontSee('Submitted');
 
         $this->actingAs($fixture['teacherA'])
-            ->get(route('guru.jadwal-saya.index', [
+            ->get(route('guru-bidang.jadwal-saya.index', [
                 'kelas_id' => $fixture['kelasB']->id,
             ]))
             ->assertForbidden();
@@ -85,7 +85,7 @@ class PengajuanJadwalWorkflowTest extends TestCase
         $fixture = $this->makeFixture();
 
         $this->actingAs($fixture['teacherA'])
-            ->get(route('guru.pengajuan-jadwal.create'))
+            ->get(route('guru-bidang.pengajuan-jadwal.create'))
             ->assertOk()
             ->assertViewHas('kelas', fn ($items) =>
                 $items->pluck('id')->all() === [$fixture['kelasA']->id]
@@ -95,19 +95,19 @@ class PengajuanJadwalWorkflowTest extends TestCase
             );
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.pengajuan-jadwal.create'))
-            ->post(route('guru.pengajuan-jadwal.store'), [
+            ->from(route('guru-bidang.pengajuan-jadwal.create'))
+            ->post(route('guru-bidang.pengajuan-jadwal.store'), [
                 'kelas_id' => $fixture['kelasA']->id,
                 'mapel_id' => $fixture['mapelA']->id,
                 'hari_id' => $fixture['days'][0]->id,
                 'jam_pelajaran_id' => $fixture['periods'][0]->id,
                 'guru_id' => $fixture['guruB']->id,
             ])
-            ->assertRedirect(route('guru.pengajuan-jadwal.index'));
+            ->assertRedirect(route('guru-bidang.pengajuan-jadwal.index'));
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.pengajuan-jadwal.create'))
-            ->post(route('guru.pengajuan-jadwal.store'), [
+            ->from(route('guru-bidang.pengajuan-jadwal.create'))
+            ->post(route('guru-bidang.pengajuan-jadwal.store'), [
                 'kelas_id' => 999999,
                 'mapel_id' => $fixture['mapelA']->id,
                 'hari_id' => $fixture['days'][0]->id,
@@ -123,26 +123,26 @@ class PengajuanJadwalWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.pengajuan-jadwal.create'))
-            ->post(route('guru.pengajuan-jadwal.store'), [
+            ->from(route('guru-bidang.pengajuan-jadwal.create'))
+            ->post(route('guru-bidang.pengajuan-jadwal.store'), [
                 'kelas_id' => $fixture['kelasB']->id,
                 'mapel_id' => $fixture['mapelB']->id,
                 'hari_id' => $fixture['days'][0]->id,
                 'jam_pelajaran_id' => $fixture['periods'][1]->id,
                 'guru_id' => $fixture['guruB']->id,
             ])
-            ->assertRedirect(route('guru.pengajuan-jadwal.create'))
+            ->assertRedirect(route('guru-bidang.pengajuan-jadwal.create'))
             ->assertSessionHas('error', 'Anda tidak memiliki akses ke kelas ini.');
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.pengajuan-jadwal.create'))
-            ->post(route('guru.pengajuan-jadwal.store'), [
+            ->from(route('guru-bidang.pengajuan-jadwal.create'))
+            ->post(route('guru-bidang.pengajuan-jadwal.store'), [
                 'kelas_id' => $fixture['kelasA']->id,
                 'mapel_id' => $fixture['mapelB']->id,
                 'hari_id' => $fixture['days'][0]->id,
                 'jam_pelajaran_id' => $fixture['periods'][1]->id,
             ])
-            ->assertRedirect(route('guru.pengajuan-jadwal.create'))
+            ->assertRedirect(route('guru-bidang.pengajuan-jadwal.create'))
             ->assertSessionHas('error', 'Anda tidak memiliki assignment mapel ini.');
 
         $this->assertSame(1, PengajuanJadwal::count());
@@ -161,8 +161,8 @@ class PengajuanJadwalWorkflowTest extends TestCase
         );
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.pengajuan-jadwal.create'))
-            ->post(route('guru.pengajuan-jadwal.store'), [
+            ->from(route('guru-bidang.pengajuan-jadwal.create'))
+            ->post(route('guru-bidang.pengajuan-jadwal.store'), [
                 'kelas_id' => $fixture['kelasA']->id,
                 'mapel_id' => $fixture['mapelA']->id,
                 'hari_id' => $fixture['days'][0]->id,
@@ -171,8 +171,8 @@ class PengajuanJadwalWorkflowTest extends TestCase
             ->assertSessionHas('error', 'Slot sudah terisi');
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.pengajuan-jadwal.create'))
-            ->post(route('guru.pengajuan-jadwal.store'), [
+            ->from(route('guru-bidang.pengajuan-jadwal.create'))
+            ->post(route('guru-bidang.pengajuan-jadwal.store'), [
                 'kelas_id' => $fixture['kelasA']->id,
                 'mapel_id' => $fixture['mapelA']->id,
                 'hari_id' => $fixture['days'][0]->id,
@@ -181,8 +181,8 @@ class PengajuanJadwalWorkflowTest extends TestCase
             ->assertSessionHas('error', 'JP mapel sudah penuh');
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.jadwal-saya.index'))
-            ->post(route('guru.jadwal-saya.pilih-slot'), [
+            ->from(route('guru-bidang.jadwal-saya.index'))
+            ->post(route('guru-bidang.jadwal-saya.pilih-slot'), [
                 'kelas_id' => $fixture['kelasA']->id,
                 'mapel_id' => $fixture['mapelA']->id,
                 'hari_id' => $fixture['days'][1]->id,
@@ -212,8 +212,8 @@ class PengajuanJadwalWorkflowTest extends TestCase
         );
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.pengajuan-jadwal.create'))
-            ->post(route('guru.pengajuan-jadwal.store'), [
+            ->from(route('guru-bidang.pengajuan-jadwal.create'))
+            ->post(route('guru-bidang.pengajuan-jadwal.store'), [
                 'kelas_id' => $fixture['kelasA']->id,
                 'mapel_id' => $fixture['mapelA']->id,
                 'hari_id' => $fixture['days'][0]->id,
@@ -246,8 +246,8 @@ class PengajuanJadwalWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.pengajuan-jadwal.create'))
-            ->post(route('guru.pengajuan-jadwal.store'), [
+            ->from(route('guru-bidang.pengajuan-jadwal.create'))
+            ->post(route('guru-bidang.pengajuan-jadwal.store'), [
                 'kelas_id' => $fixture['kelasA']->id,
                 'mapel_id' => $fixture['mapelA']->id,
                 'hari_id' => $fixture['days'][1]->id,
@@ -280,12 +280,12 @@ class PengajuanJadwalWorkflowTest extends TestCase
         );
 
         $this->actingAs($fixture['teacherA'])
-            ->delete(route('guru.jadwal-saya.hapus-slot', $other->id))
+            ->delete(route('guru-bidang.jadwal-saya.hapus-slot', $other->id))
             ->assertNotFound();
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.jadwal-saya.index'))
-            ->delete(route('guru.jadwal-saya.hapus-slot', $ownSubmitted->id))
+            ->from(route('guru-bidang.jadwal-saya.index'))
+            ->delete(route('guru-bidang.jadwal-saya.hapus-slot', $ownSubmitted->id))
             ->assertSessionHas('error', 'Jadwal sudah disubmit');
 
         $this->assertDatabaseHas('pengajuan_jadwal', ['id' => $other->id]);
@@ -309,8 +309,8 @@ class PengajuanJadwalWorkflowTest extends TestCase
         );
 
         $this->actingAs($fixture['teacherA'])
-            ->from(route('guru.jadwal-saya.index'))
-            ->post(route('guru.jadwal-saya.submit'), [
+            ->from(route('guru-bidang.jadwal-saya.index'))
+            ->post(route('guru-bidang.jadwal-saya.submit'), [
                 'kelas_id' => $fixture['kelasA']->id,
             ])
             ->assertSessionHas('error', 'Pengajuan tidak lagi sesuai dengan assignment mapel.');
@@ -339,30 +339,26 @@ class PengajuanJadwalWorkflowTest extends TestCase
             2,
             'submitted'
         );
-        $kepsek = User::factory()->create([
-            'role' => 'superadmin',
-            'approval_status' => 'approved',
-            'is_active' => true,
-        ]);
+        $kepsek = $this->createKepsekUser();
 
         $this->actingAs($fixture['teacherA'])
-            ->get(route('superadmin.monitoring-jadwal.show', $fixture['kelasA']))
-            ->assertRedirect();
+            ->get(route('kepsek.monitoring-jadwal.show', $fixture['kelasA']))
+            ->assertForbidden();
 
         $this->actingAs($kepsek)
-            ->get(route('superadmin.monitoring-jadwal.show', $fixture['kelasA']))
+            ->get(route('kepsek.monitoring-jadwal.show', $fixture['kelasA']))
             ->assertOk()
             ->assertSee($fixture['teacherA']->pegawai->nama)
             ->assertSee($fixture['teacherB']->pegawai->nama);
 
         $this->actingAs($kepsek)
-            ->post(route('superadmin.monitoring-jadwal.approve', $fixture['kelasA']))
+            ->post(route('kepsek.monitoring-jadwal.approve', $fixture['kelasA']))
             ->assertRedirect();
 
         $this->assertSame('approved', $secondTeacherSchedule->fresh()->status);
 
         $this->actingAs($kepsek)
-            ->patch(route('superadmin.monitoring-jadwal.publish', $fixture['kelasA']))
+            ->patch(route('kepsek.monitoring-jadwal.publish', $fixture['kelasA']))
             ->assertRedirect();
 
         $this->assertDatabaseMissing('pengajuan_jadwal', [
@@ -379,11 +375,11 @@ class PengajuanJadwalWorkflowTest extends TestCase
         $teacher = $this->createAssignedTeacher('guru', []);
 
         $this->actingAs($teacher)
-            ->get(route('guru.pengajuan-jadwal.index'))
+            ->get(route('guru-bidang.pengajuan-jadwal.index'))
             ->assertForbidden();
 
         $this->actingAs($teacher)
-            ->get(route('guru.jadwal-saya.index'))
+            ->get(route('guru-bidang.jadwal-saya.index'))
             ->assertForbidden();
     }
 

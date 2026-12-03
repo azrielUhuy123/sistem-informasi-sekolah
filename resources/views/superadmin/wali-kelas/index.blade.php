@@ -29,7 +29,7 @@
             >
                 <x-slot:actions>
                     <x-button.add
-                        :href="route('superadmin.wali-kelas.create')"
+                        :href="route('kepsek.wali-kelas.create')"
                         label="Assign Wali Kelas"
                     />
                 </x-slot:actions>
@@ -142,7 +142,7 @@
                             <td data-dt-column="action">
 
                                 <form
-                                    action="{{ route('superadmin.wali-kelas.destroy', $item->id) }}"
+                                    action="{{ route('kepsek.wali-kelas.destroy', $item->id) }}"
                                     method="POST"
                                 >
 

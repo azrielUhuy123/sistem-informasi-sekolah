@@ -11,11 +11,11 @@
             ],
             [
                 'label' => 'Data Kepegawaian',
-                'url' => route('superadmin.pegawai-changes.employees'),
+                'url' => route('kepsek.pegawai-changes.employees'),
             ],
             [
                 'label' => 'Monitoring Perubahan Data Kepegawaian',
-                'url' => route('superadmin.pegawai-changes.index'),
+                'url' => route('kepsek.pegawai-changes.index'),
             ],
         ]"
     />
@@ -25,25 +25,25 @@
             <nav class="dt-employee-navigation" aria-label="Navigasi Manajemen Kepegawaian">
 
                 <a
-                    href="{{ route('superadmin.pegawai-changes.employees') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('superadmin.pegawai-changes.employees') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('superadmin.pegawai-changes.employees')) aria-current="page" @endif
+                    href="{{ route('kepsek.pegawai-changes.employees') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('kepsek.pegawai-changes.employees') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('kepsek.pegawai-changes.employees')) aria-current="page" @endif
                 >
                     Data Pegawai
                 </a>
 
                 <a
-                    href="{{ route('superadmin.datakepegawaian.approval') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('superadmin.datakepegawaian.approval') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('superadmin.datakepegawaian.approval')) aria-current="page" @endif
+                    href="{{ route('kepsek.datakepegawaian.approval') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('kepsek.datakepegawaian.approval') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('kepsek.datakepegawaian.approval')) aria-current="page" @endif
                 >
                     Pegawai Baru
                 </a>
 
                 <a
-                    href="{{ route('superadmin.pegawai-changes.index') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('superadmin.pegawai-changes.index') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('superadmin.pegawai-changes.index')) aria-current="page" @endif
+                    href="{{ route('kepsek.pegawai-changes.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('kepsek.pegawai-changes.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('kepsek.pegawai-changes.index')) aria-current="page" @endif
                 >
                     Perubahan Data
                 </a>
@@ -53,7 +53,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-superadmin-pegawai-changes"
-                action="{{ route('superadmin.pegawai-changes.index') }}"
+                action="{{ route('kepsek.pegawai-changes.index') }}"
                 :searchable="true"
                 search-name="search"
                 search-value="{{ $search }}"
@@ -117,7 +117,7 @@
                         <td data-dt-column="employee">{{ $changeRequest->pegawai->nama }}</td>
                         <td data-dt-column="items">{{ $changeRequest->items_count }}</td>
                         <td data-dt-column="status">{{ str_replace('_', ' ', ucfirst($changeRequest->status)) }}</td>
-                        <td data-dt-column="action"><a class="btn btn-sm btn-outline-primary dt-siswa-detail" href="{{ route('superadmin.pegawai-changes.show', $changeRequest) }}">Pantau <i class="bi bi-activity"></i></a></td>
+                        <td data-dt-column="action"><a class="btn btn-sm btn-outline-primary dt-siswa-detail" href="{{ route('kepsek.pegawai-changes.show', $changeRequest) }}">Pantau <i class="bi bi-activity"></i></a></td>
                     </tr>
                 @empty
                     @if ($search !== '' || ! empty($selectedStatuses))

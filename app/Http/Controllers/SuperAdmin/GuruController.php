@@ -27,8 +27,7 @@ class GuruController extends Controller
 
         $pegawai = $guru;
 
-        return view(
-            'superadmin.guru.show',
+        return view('superadmin.guru.show',
             compact('pegawai')
         );
     }

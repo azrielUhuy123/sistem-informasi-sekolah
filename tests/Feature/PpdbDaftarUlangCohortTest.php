@@ -31,7 +31,7 @@ class PpdbDaftarUlangCohortTest extends TestCase
         $angkatan2027CountBefore = Angkatan::where('tahun', 2027)->count();
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -55,7 +55,7 @@ class PpdbDaftarUlangCohortTest extends TestCase
         $pendaftar = $this->makeAcceptedPendaftar($admissionPeriod);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success');
 

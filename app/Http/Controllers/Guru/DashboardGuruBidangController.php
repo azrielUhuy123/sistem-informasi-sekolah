@@ -63,8 +63,7 @@ class DashboardGuruBidangController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return view(
-            'guru.dashboard-gurubidang.index',
+        return view('guru.dashboard-gurubidang.index',
             compact(
                 'guru',
                 'totalMapel',

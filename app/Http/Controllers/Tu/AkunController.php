@@ -54,8 +54,7 @@ class AkunController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view(
-            'tu.akun.index',
+        return view('tu.akun.index',
             compact('data')
         );
     }
@@ -67,8 +66,7 @@ class AkunController extends Controller
             'siswa',
         ]);
 
-        return view(
-            'tu.akun.show',
+        return view('tu.akun.show',
             compact('user')
         );
     }

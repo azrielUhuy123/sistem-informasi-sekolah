@@ -19,8 +19,7 @@ class MonitoringEkskulController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view(
-            'superadmin.monitoring-ekskul.index',
+        return view('superadmin.monitoring-ekskul.index',
             compact(
                 'ekskul'
             )
@@ -60,8 +59,7 @@ class MonitoringEkskulController extends Controller
 
         );
 
-        return view(
-            'superadmin.monitoring-ekskul.show',
+        return view('superadmin.monitoring-ekskul.show',
             compact(
                 'ekskul',
                 'jadwal',

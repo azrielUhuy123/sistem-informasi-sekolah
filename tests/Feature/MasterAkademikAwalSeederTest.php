@@ -75,14 +75,10 @@ class MasterAkademikAwalSeederTest extends TestCase
     public function test_fresh_database_seed_creates_classes_for_the_assignment_screen(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $principal = User::factory()->create([
-            'role' => 'superadmin',
-            'approval_status' => 'approved',
-            'is_active' => true,
-        ]);
+        $principal = $this->createKepsekUser();
 
         $response = $this->actingAs($principal)
-            ->get(route('superadmin.manajemen-penugasan.index'))
+            ->get(route('kepsek.manajemen-penugasan.index'))
             ->assertOk();
 
         foreach (['I-A', 'II-A', 'III-A', 'IV-A', 'V-A', 'VI-A'] as $room) {
@@ -90,7 +86,7 @@ class MasterAkademikAwalSeederTest extends TestCase
         }
 
         $this->assertSame(24, Kelas::withTrashed()->count());
-        $this->assertSame(2, DataKepegawaian::count());
+        $this->assertSame(3, DataKepegawaian::count());
     }
 
     public function test_testing_seeder_creates_classes_for_qa_users(): void

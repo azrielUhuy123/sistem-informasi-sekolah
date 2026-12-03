@@ -37,7 +37,7 @@
                     {{-- DETAIL PROFIL --}}
                     <div class="mt-3">
                         <a
-                            href="{{ route('guru.profile.detail') }}"
+                            href="{{ route('profile.detail') }}"
                             class="btn btn-primary rounded-3"
                         >
                             <i class="bi bi-person-lines-fill me-1"></i>

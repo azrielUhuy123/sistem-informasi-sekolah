@@ -265,10 +265,10 @@ class NisBatchWorkflowTest extends TestCase
 
         // Tempatkan kelas: 1A = andy, budy, charlie; 1B = ade, ardi
         foreach ([$charlie, $andy, $budy] as $p) {
-            $this->actingAs($ppdbAdmin)->post(route('operator.ppdb.penempatan-kelas.simpan', $p), ['kelas_id' => $kelas1A->id]);
+            $this->actingAs($ppdbAdmin)->post(route('ppdb.penempatan-kelas.simpan', $p), ['kelas_id' => $kelas1A->id]);
         }
         foreach ([$ardi, $ade] as $p) {
-            $this->actingAs($ppdbAdmin)->post(route('operator.ppdb.penempatan-kelas.simpan', $p), ['kelas_id' => $kelas1B->id]);
+            $this->actingAs($ppdbAdmin)->post(route('ppdb.penempatan-kelas.simpan', $p), ['kelas_id' => $kelas1B->id]);
         }
 
         // Pastikan sebelum generate: siswa belum punya NIS dan preview terurut benar
@@ -411,7 +411,7 @@ class NisBatchWorkflowTest extends TestCase
 
         // Baru Andy yang ditempatkan ke kelas; Aaron belum ditempatkan
         $this->actingAs($ppdbAdmin)
-            ->post(route('operator.ppdb.penempatan-kelas.simpan', $andy), ['kelas_id' => $kelas1A->id]);
+            ->post(route('ppdb.penempatan-kelas.simpan', $andy), ['kelas_id' => $kelas1A->id]);
 
         $this->actingAs($operator)
             ->get(route('operator.generate-nis.index', ['tahun_ajaran_id' => $tahunAjaran->id]))
@@ -435,7 +435,7 @@ class NisBatchWorkflowTest extends TestCase
 
         // Sekarang susulan ditempatkan -> harus lanjut 2627.1.002 tanpa mengubah Andy
         $this->actingAs($ppdbAdmin)
-            ->post(route('operator.ppdb.penempatan-kelas.simpan', $susulan), ['kelas_id' => $kelas1A->id]);
+            ->post(route('ppdb.penempatan-kelas.simpan', $susulan), ['kelas_id' => $kelas1A->id]);
 
         $this->actingAs($operator)
             ->post(route('operator.generate-nis.store'), [
@@ -494,7 +494,7 @@ class NisBatchWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($ppdbAdmin)
-            ->post(route('operator.pindahan.daftar-ulang.konfirmasi', $pindahan))
+            ->post(route('ppdb.pindahan.daftar-ulang.konfirmasi', $pindahan))
             ->assertRedirect();
 
         $this->assertSame('2627.1.002', $pindahan->fresh()->siswa->nis);
@@ -538,7 +538,7 @@ class NisBatchWorkflowTest extends TestCase
         $kelas1A = Kelas::firstOrCreate(['kelas_grup_id' => $kelasGrup->id, 'nama_kelas' => 'IA']);
 
         $this->actingAs($ppdbAdmin)
-            ->post(route('operator.ppdb.penempatan-kelas.simpan', $pendaftar), ['kelas_id' => $kelas1A->id]);
+            ->post(route('ppdb.penempatan-kelas.simpan', $pendaftar), ['kelas_id' => $kelas1A->id]);
 
         $this->actingAs($operator)
             ->post(route('operator.generate-nis.store'), [
@@ -591,7 +591,7 @@ class NisBatchWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($ppdbAdmin)
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success');
 

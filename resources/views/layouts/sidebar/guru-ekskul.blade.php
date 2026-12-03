@@ -26,8 +26,8 @@
     {{-- DASHBOARD --}}
     <a
         class="menu-item
-        {{ request()->is('guru/ekskul/dashboard*') ? 'active' : '' }}"
-        href="{{ route('guru.ekskul.dashboard') }}"
+        {{ request()->routeIs('ekskul.dashboard') ? 'active' : '' }}"
+        href="{{ route('ekskul.dashboard') }}"
     >
 
         <div class="menu-left">
@@ -48,7 +48,7 @@
     @if(empty($sidebarEmbedded))
     <a
         class="menu-item"
-        href="{{ route('guru.profile') }}"
+        href="{{ route('profile.edit') }}"
     >
 
         <div class="menu-left">
@@ -64,8 +64,8 @@
         </div>
 
     </a>
-    <a class="menu-item {{ request()->is('guru/pegawai/perubahan*') ? 'active' : '' }}"
-       href="{{ route('guru.pegawai-changes.index') }}">
+    <a class="menu-item {{ request()->routeIs('profile.pegawai-changes.*') ? 'active' : '' }}"
+       href="{{ route('profile.pegawai-changes.index') }}">
         <div class="menu-left">
             <i class="bi bi-person-vcard"></i>
             <span>Perubahan Data Pegawai</span>
@@ -104,8 +104,8 @@
         @if($user->hasFeature('ekskul.schedule'))
         <a
             class="menu-item
-            {{ request()->is('guru/ekskul/jadwal*') ? 'active' : '' }}"
-            href="{{ route('guru.ekskul.jadwal.index') }}">
+            {{ request()->routeIs('ekskul.jadwal.*') ? 'active' : '' }}"
+            href="{{ route('ekskul.jadwal.index') }}">
             <div class="menu-left">
 
                 <i class="bi bi-calendar-week"></i>
@@ -124,8 +124,8 @@
         @if($user->hasFeature('ekskul.schedule_status'))
         <a
             class="menu-item
-            {{ request()->is('guru/ekskul/status-validasi*') ? 'active' : '' }}"
-            href="{{ route('guru.ekskul.validasi.index') }}">
+            {{ request()->routeIs('ekskul.validasi.*') ? 'active' : '' }}"
+            href="{{ route('ekskul.validasi.index') }}">
 
             <div class="menu-left">
 
@@ -175,8 +175,8 @@
         @if($user->hasFeature('ekskul.registration'))
         <a
             class="menu-item
-            {{ request()->is('guru/ekskul/anggota*') ? 'active' : '' }}"
-            href="{{ route('guru.ekskul.anggota.index') }}"
+            {{ request()->routeIs('ekskul.anggota.*') ? 'active' : '' }}"
+            href="{{ route('ekskul.anggota.index') }}"
         >
 
             <div class="menu-left">
@@ -197,8 +197,8 @@
         @if($user->hasFeature('ekskul.members'))
         <a
             class="menu-item
-            {{ request()->is('guru/ekskul/daftar-anggota*') ? 'active' : '' }}"
-            href="{{ route('guru.ekskul.daftar-anggota') }}"
+            {{ request()->routeIs('ekskul.daftar-anggota*') ? 'active' : '' }}"
+            href="{{ route('ekskul.daftar-anggota') }}"
         >
 
             <div class="menu-left">
@@ -219,8 +219,8 @@
         @if($user->hasFeature('ekskul.attendance'))
         <a
             class="menu-item
-            {{ request()->is('guru/ekskul/absensi*') ? 'active' : '' }}"
-            href="{{ route('guru.ekskul.absensi.index') }}"
+            {{ request()->routeIs('ekskul.absensi.*') ? 'active' : '' }}"
+            href="{{ route('ekskul.absensi.index') }}"
         >
 
             <div class="menu-left">
@@ -241,8 +241,8 @@
         @if($user->hasFeature('ekskul.attendance_report'))
         <a
             class="menu-item
-            {{ request()->is('guru/ekskul/absensi*') ? 'active' : '' }}"
-            href="{{ route('guru.ekskul.absensi.rekap') }}"
+            {{ request()->routeIs('ekskul.absensi.*') ? 'active' : '' }}"
+            href="{{ route('ekskul.absensi.rekap') }}"
         >
 
             <div class="menu-left">
@@ -263,8 +263,8 @@
         @if($user->hasFeature('ekskul.journal'))
             <a
                 class="menu-item
-                {{ request()->is('guru/ekskul/jurnal*') ? 'active' : '' }}"
-                href="{{ route('guru.ekskul.jurnal.index') }}"
+                {{ request()->routeIs('ekskul.jurnal.*') ? 'active' : '' }}"
+                href="{{ route('ekskul.jurnal.index') }}"
             >
 
             <div class="menu-left">
@@ -285,8 +285,8 @@
         @if($user->hasFeature('ekskul.coaching'))
         <a
             class="menu-item
-            {{ request()->is('guru/ekskul/catatan-pembinaan*') ? 'active' : '' }}"
-            href="{{ route('guru.ekskul.pembinaan.index') }}">
+            {{ request()->routeIs('ekskul.pembinaan.*') ? 'active' : '' }}"
+            href="{{ route('ekskul.pembinaan.index') }}">
 
             <div class="menu-left">
 

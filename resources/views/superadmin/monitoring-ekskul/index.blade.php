@@ -113,7 +113,7 @@
                             {{-- AKSI --}}
                             <td data-dt-column="aksi">
                                 <a
-                                    href="{{ route('superadmin.monitoring-ekskul.show', $e->id) }}"
+                                    href="{{ route('kepsek.monitoring-ekskul.show', $e->id) }}"
                                     class="btn btn-primary btn-sm rounded-pill px-3 py-0"
                                 >
                                     Monitoring

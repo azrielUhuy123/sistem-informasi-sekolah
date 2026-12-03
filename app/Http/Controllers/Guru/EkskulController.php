@@ -106,8 +106,7 @@ class EkskulController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return view(
-            'guru.ekskul.dashboard',
+        return view('guru.ekskul.dashboard',
             compact(
 
                 'guru',
@@ -201,8 +200,7 @@ class EkskulController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return view(
-            'guru.ekskul.anggota',
+        return view('guru.ekskul.index',
             compact(
 
                 'ekskuls',

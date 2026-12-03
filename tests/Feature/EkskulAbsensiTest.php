@@ -19,12 +19,12 @@ class EkskulAbsensiTest extends TestCase
 
     public function test_attendance_report_uses_its_own_menu_permission(): void
     {
-        $teacher = $this->createAssignedTeacher('ekskul', ['ekskul.attendance_report']);
         $tahun = TahunAjaran::create([
             'tahun' => '2026/2027',
             'semester' => 'Ganjil',
             'status' => 'aktif',
         ]);
+        $teacher = $this->createAssignedTeacher('ekskul', ['ekskul.attendance_report']);
         $ekskul = Ekskul::create([
             'nama' => 'Basket',
             'hari' => 'Senin',
@@ -38,10 +38,10 @@ class EkskulAbsensiTest extends TestCase
         ]);
 
         $this->actingAs($teacher)
-            ->get(route('guru.ekskul.absensi.rekap'))
+            ->get(route('ekskul.absensi.rekap'))
             ->assertOk();
         $this->actingAs($teacher)
-            ->get(route('guru.ekskul.absensi.index'))
+            ->get(route('ekskul.absensi.index'))
             ->assertForbidden();
     }
 
@@ -67,11 +67,7 @@ class EkskulAbsensiTest extends TestCase
         ]);
         $this->assignTeacherMenus($user, 'ekskul', ['ekskul.attendance']);
 
-        $tahun = TahunAjaran::create([
-            'tahun' => '2026/2027',
-            'semester' => 'Ganjil',
-            'status' => 'aktif',
-        ]);
+        $tahun = TahunAjaran::current();
 
         $ekskul = Ekskul::create([
             'nama' => 'Basket',
@@ -101,7 +97,7 @@ class EkskulAbsensiTest extends TestCase
 
         $siswa->delete();
 
-        $response = $this->actingAs($user)->get('/guru/ekskul/absensi');
+        $response = $this->actingAs($user)->get('/ekskul/absensi');
 
         $response->assertOk();
         $response->assertSeeText('Absensi Ekstrakurikuler');
@@ -129,11 +125,7 @@ class EkskulAbsensiTest extends TestCase
         ]);
         $this->assignTeacherMenus($user, 'ekskul', ['ekskul.coaching']);
 
-        $tahun = TahunAjaran::create([
-            'tahun' => '2026/2027',
-            'semester' => 'Ganjil',
-            'status' => 'aktif',
-        ]);
+        $tahun = TahunAjaran::current();
 
         $ekskul = Ekskul::create([
             'nama' => 'Basket',
@@ -163,7 +155,7 @@ class EkskulAbsensiTest extends TestCase
 
         $siswa->delete();
 
-        $response = $this->actingAs($user)->get('/guru/ekskul/catatan-pembinaan');
+        $response = $this->actingAs($user)->get('/ekskul/catatan-pembinaan');
 
         $response->assertOk();
         $response->assertSeeText('Data Siswa Hilang');

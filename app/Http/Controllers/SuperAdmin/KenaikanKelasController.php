@@ -63,8 +63,7 @@ class KenaikanKelasController extends Controller
             return $kelas->kelasGrup?->kelasMaster?->tingkat ?? 'Lainnya';
         });
 
-        return view(
-            'superadmin.monitoring-kenaikan.index',
+        return view('superadmin.monitoring-kenaikan.index',
             compact(
                 'tahunAktif',
                 'kelasPerTingkat',
@@ -108,8 +107,7 @@ class KenaikanKelasController extends Controller
         $jumlahTinggal = $keputusan->where('status', 'tinggal')->count();
         $approvalStatus = $keputusan->first()?->approval_status ?? 'draft';
 
-        return view(
-            'superadmin.monitoring-kenaikan.show',
+        return view('superadmin.monitoring-kenaikan.show',
             compact(
                 'tahunAktif',
                 'kelas',
@@ -173,7 +171,7 @@ class KenaikanKelasController extends Controller
         });
 
         return redirect()
-            ->route('superadmin.monitoring-kenaikan.show', $kelas)
+            ->route('kepsek.monitoring-kenaikan.show', $kelas)
             ->with('success', 'Pengajuan kenaikan kelas berhasil ditolak.');
     }
     public function approve(Request $request, Kelas $kelas)
@@ -282,8 +280,7 @@ class KenaikanKelasController extends Controller
         });
 
         return redirect()
-            ->route(
-                'superadmin.monitoring-kenaikan.show',
+            ->route('kepsek.monitoring-kenaikan.show',
                 $kelas
             )
             ->with(

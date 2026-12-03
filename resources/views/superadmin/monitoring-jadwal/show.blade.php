@@ -40,7 +40,7 @@
                     {{-- APPROVE --}}
                     <form
                         method="POST"
-                        action="{{ route('superadmin.monitoring-jadwal.approve', $kelas->id) }}"
+                        action="{{ route('kepsek.monitoring-jadwal.approve', $kelas->id) }}"
                     >
                         @csrf
                         <button
@@ -56,7 +56,7 @@
                         {{-- PUBLISH --}}
                         <form
                             method="POST"
-                            action="{{ route('superadmin.monitoring-jadwal.publish', $kelas->id) }}"
+                            action="{{ route('kepsek.monitoring-jadwal.publish', $kelas->id) }}"
                         >
                             @csrf
                             @method('PATCH')
@@ -84,8 +84,7 @@
         <div class="card border-0 rounded-top-5 rounded-bottom-0 col-md-4 col-5 pt-2 mb-0 mx-auto">
             <div class="d-flex flex-wrap justify-content-center gap-2">                    
                 <a
-                    href="{{ route(
-                        'superadmin.monitoring-jadwal.show',
+                    href="{{ route('kepsek.monitoring-jadwal.show',
                         [
                             'kelas' => $kelas->id,
                             'view' => 'grid',
@@ -101,8 +100,7 @@
                     <span class="ms-1 desc-add">Tampilan Grid</span>
                 </a>
                 <a
-                    href="{{ route(
-                        'superadmin.monitoring-jadwal.show',
+                    href="{{ route('kepsek.monitoring-jadwal.show',
                         [
                             'kelas' => $kelas->id,
                             'view' => 'table',
@@ -238,7 +236,7 @@
     </div>
     <div class="sticky-bottom bg-white border border-light-subtle py-3 mt-4">
         <div class="d-flex justify-content-between align-items-center">                
-            <a href="{{ route('superadmin.monitoring-jadwal.index') }}" class="btn btn-outline-secondary rounded-3 ml-4">
+            <a href="{{ route('kepsek.monitoring-jadwal.index') }}" class="btn btn-outline-secondary rounded-3 ml-4">
                 <i class="bi bi-chevron-left me-1"></i> Kembali
             </a>                
         </div>
@@ -410,7 +408,7 @@
         </x-table.card>
         <div class="sticky-bottom bg-white border border-light-subtle py-3 mt-4">
             <div class="d-flex justify-content-between align-items-center">                
-                <a href="{{ route('superadmin.monitoring-jadwal.index') }}" class="btn btn-outline-secondary rounded-3 ml-4">
+                <a href="{{ route('kepsek.monitoring-jadwal.index') }}" class="btn btn-outline-secondary rounded-3 ml-4">
                     <i class="bi bi-chevron-left me-1"></i> Kembali
                 </a>                
             </div>
@@ -426,8 +424,7 @@
         <div class="modal-content border-0 shadow">
             <form
                 method="POST"
-                action="{{ route(
-                    'superadmin.monitoring-jadwal.reject',
+                action="{{ route('kepsek.monitoring-jadwal.reject',
                     $kelas->id
                 ) }}"
             >

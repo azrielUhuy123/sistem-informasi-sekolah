@@ -121,8 +121,7 @@
                                 <td class="d-flex gap-2">
 
                                     <a
-                                        href="{{ route(
-                                            'guru.nilai.index',
+                                        href="{{ route('guru-bidang.nilai.index',
                                             [
                                                 'kelas_id' => $item->kelas_id,
                                                 'mapel_id' => $item->mapel_id,
@@ -136,8 +135,7 @@
                                     </a>
 
                                     <a
-                                        href="{{ route(
-                                            'guru.nilai.index',
+                                        href="{{ route('guru-bidang.nilai.index',
                                             [
                                                 'kelas_id' => $item->kelas_id,
                                                 'mapel_id' => $item->mapel_id,

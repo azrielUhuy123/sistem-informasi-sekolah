@@ -73,8 +73,7 @@ class AbsensiEkskulController extends Controller
             )
             ->get();
 
-        return view(
-            'guru.ekskul.absensi.index',
+        return view('guru.ekskul.absensi.index',
             compact(
                 'ekskul',
                 'anggota',
@@ -401,8 +400,7 @@ class AbsensiEkskulController extends Controller
 
         ];
 
-        return view(
-            'guru.ekskul.absensi.rekap',
+        return view('guru.ekskul.absensi.rekap',
             compact(
 
                 'ekskul',

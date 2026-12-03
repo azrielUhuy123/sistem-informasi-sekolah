@@ -33,7 +33,7 @@
                 :refreshable="true"
                 :refresh-url="request()->fullUrl()"
             >
-                <form action="{{ route('superadmin.nomor-surat.generate') }}" method="POST">
+                <form action="{{ route('kepsek.nomor-surat.generate') }}" method="POST">
                     @csrf
                     <button type="submit" class="btn btn-primary dt-toolbar__button">
                         <i class="bi bi-plus-circle-fill"></i>

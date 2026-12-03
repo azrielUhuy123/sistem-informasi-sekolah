@@ -27,8 +27,7 @@ class PengajuanSuratController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        return view(
-            'tu.pengajuan-surat.index',
+        return view('tu.pengajuan-surat.index',
             [
                 'pengajuan' => $pengajuan,
                 'search' => $filters['search'],
@@ -187,8 +186,7 @@ class PengajuanSuratController extends Controller
     {
         $pengajuan = PengajuanSurat::findOrFail($id);
 
-        return view(
-            'tu.pengajuan-surat.show',
+        return view('tu.pengajuan-surat.show',
             compact('pengajuan')
         );
     }
@@ -202,8 +200,7 @@ class PengajuanSuratController extends Controller
     {
         $pengajuan = PengajuanSurat::findOrFail($id);
 
-        return view(
-            'tu.pengajuan-surat.edit',
+        return view('tu.pengajuan-surat.edit',
             compact('pengajuan')
         );
     }

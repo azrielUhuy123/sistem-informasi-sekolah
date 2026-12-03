@@ -23,8 +23,7 @@ class NomorSuratGuruController extends Controller
             ->paginate(5)
             ->withQueryString();
 
-        return view(
-            'guru.nomor-surat.index',
+        return view('guru.nomor-surat.index',
             compact('nomorSurat')
         );
     }

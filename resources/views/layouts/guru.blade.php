@@ -384,8 +384,8 @@
             </div>
 
             <!-- Dashboard -->
-            <a class="menu-item {{ request()->is('guru/dashboard') ? 'active' : '' }}"
-            href="{{ route('guru.dashboard') }}">
+            <a class="menu-item {{ request()->routeIs('guru-bidang.dashboard') ? 'active' : '' }}"
+            href="{{ route('guru-bidang.dashboard') }}">
 
                 <div class="menu-left">
                     <i class="bi bi-speedometer2"></i>
@@ -411,8 +411,8 @@
             <div class="submenu" id="menuJadwal">
 
                 <!-- Jadwal Saya -->
-                <a class="menu-item {{ request()->is('guru/jadwal-saya*') ? 'active' : '' }}"
-                href="{{ route('guru.jadwal-saya.index') }}">
+                <a class="menu-item {{ request()->routeIs('guru-bidang.jadwal-saya.*') ? 'active' : '' }}"
+                href="{{ route('guru-bidang.jadwal-saya.index') }}">
 
                     <div class="menu-left">
                         <i class="bi bi-calendar3"></i>
@@ -422,8 +422,8 @@
                 </a>
 
                 <!-- Pengajuan Jadwal -->
-                <a class="menu-item {{ request()->is('guru/pengajuan-jadwal*') ? 'active' : '' }}"
-                href="{{ route('guru.pengajuan-jadwal.index') }}">
+                <a class="menu-item {{ request()->routeIs('guru-bidang.pengajuan-jadwal.*') ? 'active' : '' }}"
+                href="{{ route('guru-bidang.pengajuan-jadwal.index') }}">
 
                     <div class="menu-left">
                         <i class="bi bi-send-check"></i>
@@ -433,8 +433,8 @@
                 </a>
 
                 <!-- Status Validasi -->
-                <a class="menu-item {{ request()->is('guru/status-validasi*') ? 'active' : '' }}"
-                href="{{ route('guru.status-validasi.index') }}">
+                <a class="menu-item {{ request()->routeIs('guru-bidang.status-validasi.*') ? 'active' : '' }}"
+                href="{{ route('guru-bidang.status-validasi.index') }}">
 
                     <div class="menu-left">
                         <i class="bi bi-patch-check"></i>
@@ -461,8 +461,8 @@
             <div class="submenu" id="menuKelas">
 
                 <!-- Kelas Saya -->
-                <a class="menu-item {{ request()->is('guru/jadwal-saya*') ? 'active' : '' }}"
-                href="{{ route('guru.jadwal-saya.index') }}">
+                <a class="menu-item {{ request()->routeIs('guru-bidang.jadwal-saya.*') ? 'active' : '' }}"
+                href="{{ route('guru-bidang.jadwal-saya.index') }}">
 
                     <div class="menu-left">
                         <i class="bi bi-people"></i>
@@ -472,8 +472,8 @@
                 </a>
 
                 <!-- Pengajuan Jadwal -->
-                <a class="menu-item {{ request()->is('guru/pengajuan-jadwal*') ? 'active' : '' }}"
-                href="{{ route('guru.pengajuan-jadwal.index') }}">
+                <a class="menu-item {{ request()->routeIs('guru-bidang.pengajuan-jadwal.*') ? 'active' : '' }}"
+                href="{{ route('guru-bidang.pengajuan-jadwal.index') }}">
 
                     <div class="menu-left">
                         <i class="bi bi-send-check"></i>
@@ -483,8 +483,8 @@
                 </a>
 
                 <!-- Status Validasi -->
-                <a class="menu-item {{ request()->is('guru/status-validasi*') ? 'active' : '' }}"
-                href="{{ route('guru.status-validasi.index') }}">
+                <a class="menu-item {{ request()->routeIs('guru-bidang.status-validasi.*') ? 'active' : '' }}"
+                href="{{ route('guru-bidang.status-validasi.index') }}">
 
                     <div class="menu-left">
                         <i class="bi bi-patch-check"></i>
@@ -494,8 +494,8 @@
                 </a>
 
                 <!-- Status Validasi -->
-                <a class="menu-item {{ request()->is('guru/status-validasi*') ? 'active' : '' }}"
-                href="{{ route('guru.status-validasi.index') }}">
+                <a class="menu-item {{ request()->routeIs('guru-bidang.status-validasi.*') ? 'active' : '' }}"
+                href="{{ route('guru-bidang.status-validasi.index') }}">
 
                     <div class="menu-left">
                         <i class="bi bi-patch-check"></i>

@@ -41,8 +41,7 @@ class UserApprovalController extends Controller
         ->latest()
         ->paginate(10);
 
-        return view(
-            'superadmin.users.pending',
+        return view('superadmin.users.pending',
             compact('users')
         );
     }
@@ -56,8 +55,7 @@ class UserApprovalController extends Controller
         ->orderBy('approved_at', 'desc')
         ->paginate(10);
 
-        return view(
-            'superadmin.users.approved',
+        return view('superadmin.users.approved',
             compact('users')
         );
     }
@@ -73,8 +71,7 @@ class UserApprovalController extends Controller
         ->orderBy('approved_at', 'desc')
         ->paginate(10);
 
-        return view(
-            'superadmin.users.rejected',
+        return view('superadmin.users.rejected',
             compact('users')
         );
     }
@@ -117,7 +114,7 @@ class UserApprovalController extends Controller
             });
 
         return redirect()
-            ->route('superadmin.users.pending')
+            ->route('kepsek.users.pending')
             ->with('success', 'Akun berhasil diapprove.');
     }
     

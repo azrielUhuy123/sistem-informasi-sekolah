@@ -114,7 +114,7 @@
                             </td>
                             <td>
                                 <form
-                                    action="{{ route('guru.ekskul.daftar-anggota.destroy', $a->id) }}"
+                                    action="{{ route('ekskul.daftar-anggota.destroy', $a->id) }}"
                                     method="POST"
                                     onsubmit="return confirm('Keluarkan anggota ini?')"
                                 >

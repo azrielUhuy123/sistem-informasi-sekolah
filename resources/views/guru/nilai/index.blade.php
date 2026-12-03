@@ -6,6 +6,7 @@
 
 @php
     $totalSiswa = $penempatan->count();
+    $assignmentRoutePrefix = session('active_penugasan') === 'wali' ? 'walikelas' : 'guru-bidang';
 @endphp
 
 <div class="container-fluid">
@@ -221,7 +222,7 @@
     @if($penempatan->count())
 
         <form
-            action="{{ route('guru.nilai.store') }}"
+            action="{{ route($assignmentRoutePrefix . '.nilai.store') }}"
             method="POST"
         >
 

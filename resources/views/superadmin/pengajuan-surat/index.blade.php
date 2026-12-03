@@ -183,7 +183,7 @@
                             <td data-dt-column="action">
                                 <a
                                     class="btn btn-primary btn-sm rounded-pill px-3 py-0"
-                                    href="{{ route('superadmin.pengajuan-surat.show', $row->id) }}"
+                                    href="{{ route('kepsek.pengajuan-surat.show', $row->id) }}"
                                 >                                    
                                     Validasi <i class="bi bi-chevron-right ms-1"></i>
                                 </a>                                                       

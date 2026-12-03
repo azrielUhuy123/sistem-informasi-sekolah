@@ -41,8 +41,7 @@ use App\Http\Controllers\Tu\EmployeeManagementController;
 Route::middleware([
         'auth',
         'approved',
-        'role:guru',
-        'operator.mode',
+        'penugasan:operator',
         'menu.route',
     ])
     ->prefix('operator')
@@ -57,36 +56,6 @@ Route::middleware([
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
         
-        /*
-        |--------------------------------------------------------------------------
-        | SWITCH MODE
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get(
-            '/switch-mode/{mode}',
-            function ($mode) {
-
-                if (
-                    in_array(
-                        $mode,
-                        [
-                            'operasional',
-                            'ppdb'
-                        ]
-                    )
-                ) {
-
-                    session([
-                        'operator_mode' => $mode
-                    ]);
-
-                }
-
-                return back();
-            }
-        )->name('switch-mode');
-
         /*
         |--------------------------------------------------------------------------
         | KELAS & ROMBEL

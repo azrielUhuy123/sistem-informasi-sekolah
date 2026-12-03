@@ -163,8 +163,7 @@ class AbsensiController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return view(
-            'siswa.absensi.index',
+        return view('siswa.absensi.index',
             compact(
 
                 'absensi',

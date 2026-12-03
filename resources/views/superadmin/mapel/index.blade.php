@@ -34,7 +34,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="superadmin-mapel-table"
-                :action="route('superadmin.mapel.index')"
+                :action="route('kepsek.mapel.index')"
                 :searchable="true"
                 search-name="q"
                 :search-value="request('q')"

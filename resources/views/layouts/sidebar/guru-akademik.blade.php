@@ -5,6 +5,7 @@
 @php
 
     $user = auth()->user();
+    $assignmentPrefix = $assignmentMode === 'wali' ? 'walikelas' : 'guru-bidang';
     $modeMenus = array_keys(config("assignment_menus.types.{$assignmentMode}.menus", []));
     $canMenu = fn (string $menu) => in_array($menu, $modeMenus, true) && $user->hasFeature($menu);
     $canAnyMenu = fn (array $menus) => collect($menus)->contains($canMenu);
@@ -29,8 +30,8 @@
     @if($canMenu('guru.dashboard'))
     <a
         class="menu-item
-        {{ request()->routeIs('guru.dashboard-gurubidang') ? 'active' : '' }}"
-        href="{{ route('guru.dashboard-gurubidang') }}"
+        {{ request()->routeIs('guru-bidang.dashboard') ? 'active' : '' }}"
+        href="{{ route('guru-bidang.dashboard') }}"
     >
 
         <div class="menu-left">
@@ -44,8 +45,8 @@
     @if($canMenu('wali.dashboard'))
     <a
         class="menu-item
-        {{ request()->routeIs('guru.dashboard-walikelas') ? 'active' : '' }}"
-        href="{{ route('guru.dashboard-walikelas') }}"
+        {{ request()->routeIs('walikelas.dashboard') ? 'active' : '' }}"
+        href="{{ route('walikelas.dashboard') }}"
     >
 
         <div class="menu-left">
@@ -59,8 +60,8 @@
     @if($canMenu('guru.elearning'))
     <a
         class="menu-item
-        {{ request()->is('guru/e-learning*') ?  : '' }}"
-        href="{{ route('guru.e-learning.index') }}">
+        {{ request()->routeIs('guru-bidang.e-learning.*') ? 'active' : '' }}"
+        href="{{ route('guru-bidang.e-learning.index') }}">
 
         <div class="menu-left">
             <i class="bi bi-mortarboard"></i>
@@ -84,8 +85,8 @@
     <div class="submenu" id="menuJadwal">
 
         @if($canMenu('guru.schedule'))
-        <a class="menu-item {{ request()->is('guru/jadwal-saya*') ?  : '' }}"
-           href="{{ route('guru.jadwal-saya.index') }}">
+        <a class="menu-item {{ request()->routeIs('guru-bidang.jadwal-saya.*') ? 'active' : '' }}"
+           href="{{ route('guru-bidang.jadwal-saya.index') }}">
             <div class="menu-left">
                 <i class="bi bi-calendar3"></i>
                 <span>Jadwal Saya</span>
@@ -94,8 +95,8 @@
         @endif
 
         @if($canMenu('guru.schedule_status'))
-        <a class="menu-item {{ request()->is('guru/status-validasi*') ?  : '' }}"
-           href="{{ route('guru.status-validasi.index') }}">
+        <a class="menu-item {{ request()->routeIs('guru-bidang.status-validasi.*') ? 'active' : '' }}"
+           href="{{ route('guru-bidang.status-validasi.index') }}">
             <div class="menu-left">
                 <i class="bi bi-patch-check"></i>
                 <span>Status Validasi</span>
@@ -119,8 +120,8 @@
 
     <div class="submenu" id="menuKelas">
         @if($canMenu('wali.classes'))
-            <a class="menu-item {{ request()->is('guru/kelas-saya*') ?  : '' }}"
-            href="{{ route('guru.kelas-saya') }}">
+            <a class="menu-item {{ request()->routeIs('walikelas.kelas-saya*') ? 'active' : '' }}"
+            href="{{ route('walikelas.kelas-saya') }}">
                 <div class="menu-left">
                     <i class="bi bi-person"></i>
                     <span>Kelas Saya</span>
@@ -128,8 +129,8 @@
             </a>
         @endif
         @if($canAnyMenu(['guru.attendance', 'wali.attendance']))
-        <a class="menu-item {{ request()->is('guru/absensi*') ?  : '' }}"
-           href="{{ route('guru.absensi.index') }}">
+        <a class="menu-item {{ request()->routeIs($assignmentPrefix . '.absensi.*') ? 'active' : '' }}"
+           href="{{ route($assignmentPrefix . '.absensi.index') }}">
             <div class="menu-left">
                 <i class="bi bi-send-check"></i>
                 <span>Absensi Kelas</span>
@@ -138,8 +139,8 @@
         @endif
 
         @if($canAnyMenu(['guru.grades', 'wali.grades']))
-        <a class="menu-item {{ request()->is('guru/nilai*') ?  : '' }}"
-           href="{{ route('guru.nilai.index') }}">
+        <a class="menu-item {{ request()->routeIs($assignmentPrefix . '.nilai.*') ? 'active' : '' }}"
+           href="{{ route($assignmentPrefix . '.nilai.index') }}">
             <div class="menu-left">
                 <i class="bi bi-journal-check"></i>
                 <span>Nilai</span>
@@ -148,8 +149,8 @@
         @endif
 
         @if($canAnyMenu(['guru.development', 'wali.development']))
-        <a class="menu-item {{ request()->is('guru/perkembangan*') ?  : '' }}"
-           href="{{ route('guru.perkembangan.index') }}">
+        <a class="menu-item {{ request()->routeIs($assignmentPrefix . '.perkembangan.*') ? 'active' : '' }}"
+           href="{{ route($assignmentPrefix . '.perkembangan.index') }}">
             <div class="menu-left">
                 <i class="bi bi-graph-up-arrow"></i>
                 <span>Pengembangan Siswa</span>
@@ -158,8 +159,8 @@
         @endif
 
         @if($canMenu('wali.promotion'))
-            <a class="menu-item {{ request()->is('guru/kenaikan*') ?  : '' }}"
-            href="{{ route('guru.kenaikan.index') }}">
+            <a class="menu-item {{ request()->routeIs('walikelas.kenaikan.*') ? 'active' : '' }}"
+            href="{{ route('walikelas.kenaikan.index') }}">
                 <div class="menu-left">
                     <i class="bi bi-mortarboard"></i>
                     <span>Kenaikan Kelas</span>
@@ -184,8 +185,8 @@
         @if($canMenu('guru.monthly_report'))
         <a
             class="menu-item
-            {{ request()->is('guru/rekap-bulanan*') ?  : '' }}"
-            href="{{ route('guru.absensi.rekap-bulanan') }}"
+            {{ request()->routeIs('guru-bidang.absensi.rekap-bulanan') ? 'active' : '' }}"
+            href="{{ route('guru-bidang.absensi.rekap-bulanan') }}"
         >
             <div class="menu-left">
                 <i class="bi bi-calendar3"></i>
@@ -196,8 +197,8 @@
         @if($canMenu('guru.semester_report'))
         <a
             class="menu-item
-            {{ request()->is('guru/rekap-semester*') ? 'active' : '' }}"
-            href="{{ route('guru.absensi.rekap-semester') }}"
+            {{ request()->routeIs('guru-bidang.absensi.rekap-semester') ? 'active' : '' }}"
+            href="{{ route('guru-bidang.absensi.rekap-semester') }}"
         >
             <div class="menu-left">
                 <i class="bi bi-calendar-range"></i>
@@ -230,8 +231,8 @@
         @if($canMenu('guru.documents'))
         <a
             class="menu-item
-            {{ request()->is('guru/dokumen*') ?  : '' }}"
-            href="{{ route('guru.dokumen.surat') }}"
+            {{ request()->routeIs('guru-bidang.dokumen.*') ? 'active' : '' }}"
+            href="{{ route('guru-bidang.dokumen.surat') }}"
         >
 
             <div class="menu-left">
@@ -245,8 +246,8 @@
         @if($canMenu('guru.letters'))
             <a
                 class="menu-item
-                {{ request()->is('guru/pengajuan-surat*') ?  : '' }}"
-                href="{{ route('guru.pengajuan-surat.index') }}"
+                {{ request()->routeIs('guru-bidang.pengajuan-surat.*') ? 'active' : '' }}"
+                href="{{ route('guru-bidang.pengajuan-surat.index') }}"
             >
 
                 <div class="menu-left">
@@ -260,8 +261,8 @@
         @if($canMenu('guru.letter_numbers'))
             <a
                 class="menu-item
-                {{ request()->is('guru/nomor-surat*') ?  : '' }}"
-                href="{{ route('guru.nomor-surat.index') }}">
+                {{ request()->routeIs('guru-bidang.nomor-surat.*') ? 'active' : '' }}"
+                href="{{ route('guru-bidang.nomor-surat.index') }}">
 
                 <div class="menu-left">
                     <i class="bi bi-hash"></i>

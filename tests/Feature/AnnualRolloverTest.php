@@ -40,7 +40,7 @@ class AnnualRolloverTest extends TestCase
             ->where('id', $fixture['sourcePlacement']->id)
             ->firstOrFail()->kelas->kelasGrup->kelasMaster->tingkat);
 
-        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
+        $this->post(route('operator.tahun.tutup'))->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'IIA');
         $this->assertSame(
@@ -58,7 +58,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('II');
         $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
+        $this->post(route('operator.tahun.tutup'))->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'IIIA');
     }
@@ -68,7 +68,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('V');
         $this->createDecision($fixture, 'naik', 'approved');
 
-        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
+        $this->post(route('operator.tahun.tutup'))->assertSessionHas('success');
 
         $this->assertRollover($fixture, 'VIA');
     }
@@ -89,7 +89,7 @@ class AnnualRolloverTest extends TestCase
             $this->createDecision($studentFixture, $status, $approvalStatus);
         }
 
-        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
+        $this->post(route('operator.tahun.tutup'))->assertSessionHas('success');
 
         $this->assertSame(0, PenempatanSiswa::where('tahun_ajaran_id', $fixture['targetPeriod']->id)
             ->whereNull('tanggal_keluar')
@@ -219,11 +219,11 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->from(route('superadmin.monitoring-kenaikan.show', $fixture['sourceClass']))
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->from(route('kepsek.monitoring-kenaikan.show', $fixture['sourceClass']))
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
-            ->assertRedirect(route('superadmin.monitoring-kenaikan.show', $fixture['sourceClass']));
+            ->assertRedirect(route('kepsek.monitoring-kenaikan.show', $fixture['sourceClass']));
 
         $this->assertSame('approved', $decision->fresh()->approval_status);
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
@@ -240,17 +240,17 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($admin)
             ->withMiddleware()
-            ->get(route('superadmin.monitoring-kenaikan.index'))
+            ->get(route('kepsek.monitoring-kenaikan.index'))
             ->assertOk()
             ->assertSee('Monitoring Kenaikan Kelas');
 
         $this->actingAs($admin)
             ->withMiddleware()
-            ->get(route('superadmin.monitoring-kenaikan.show', $fixture['sourceClass']))
+            ->get(route('kepsek.monitoring-kenaikan.show', $fixture['sourceClass']))
             ->assertOk()
             ->assertSee('Persetujuan Akhir')
-            ->assertSee(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), false)
-            ->assertSee(route('superadmin.monitoring-kenaikan.reject', $fixture['sourceClass']), false);
+            ->assertSee(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), false)
+            ->assertSee(route('kepsek.monitoring-kenaikan.reject', $fixture['sourceClass']), false);
     }
 
     public function test_superadmin_vi_tinggal_approval_over_http_keeps_placement_open(): void
@@ -258,12 +258,12 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $user = $this->makeStudentAccount($fixture['siswa']);
         $decision = $this->createDecision($fixture, 'tinggal', 'pending');
-        $showUrl = route('superadmin.monitoring-kenaikan.show', $fixture['sourceClass']);
+        $showUrl = route('kepsek.monitoring-kenaikan.show', $fixture['sourceClass']);
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
             ->from($showUrl)
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertRedirect($showUrl);
@@ -285,7 +285,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertRedirect();
@@ -299,7 +299,10 @@ class AnnualRolloverTest extends TestCase
             'tanggal_keluar' => null,
         ]);
 
-        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
+        $operator = $this->createAssignedTeacher('operator', ['operator.school_year']);
+        $this->actingAs($operator)
+            ->post(route('operator.tahun.tutup'))
+            ->assertSessionHas('success');
 
         $this->assertDatabaseHas('penempatan_siswa', [
             'siswa_id' => $fixture['siswa']->id,
@@ -316,7 +319,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertRedirect();
@@ -337,7 +340,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertSessionHasErrors('siswa');
@@ -358,7 +361,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertSessionHasErrors('siswa');
@@ -389,7 +392,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertSessionHasErrors('siswa');
@@ -429,7 +432,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertRedirect();
@@ -445,7 +448,10 @@ class AnnualRolloverTest extends TestCase
             ->whereNull('tanggal_keluar')
             ->count());
 
-        $this->post('/operator/tahun/tutup')->assertSessionHas('success');
+        $operator = $this->createAssignedTeacher('operator', ['operator.school_year']);
+        $this->actingAs($operator)
+            ->post(route('operator.tahun.tutup'))
+            ->assertSessionHas('success');
 
         $this->assertSame(2, PenempatanSiswa::where('tahun_ajaran_id', $fixture['targetPeriod']->id)
             ->whereNull('tanggal_keluar')
@@ -460,11 +466,11 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->from(route('superadmin.monitoring-kenaikan.show', $fixture['sourceClass']))
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->from(route('kepsek.monitoring-kenaikan.show', $fixture['sourceClass']))
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
-            ->assertRedirect(route('superadmin.monitoring-kenaikan.show', $fixture['sourceClass']));
+            ->assertRedirect(route('kepsek.monitoring-kenaikan.show', $fixture['sourceClass']));
 
         $this->assertSame('approved', $decision->fresh()->approval_status);
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
@@ -477,11 +483,11 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->from(route('superadmin.monitoring-kenaikan.show', $fixture['sourceClass']))
-            ->patch(route('superadmin.monitoring-kenaikan.reject', $fixture['sourceClass']), [
+            ->from(route('kepsek.monitoring-kenaikan.show', $fixture['sourceClass']))
+            ->patch(route('kepsek.monitoring-kenaikan.reject', $fixture['sourceClass']), [
                 'catatan_kepsek' => 'Tidak disetujui',
             ])
-            ->assertRedirect(route('superadmin.monitoring-kenaikan.show', $fixture['sourceClass']));
+            ->assertRedirect(route('kepsek.monitoring-kenaikan.show', $fixture['sourceClass']));
 
         $this->assertSame('rejected', $decision->fresh()->approval_status);
         $this->assertNull($fixture['sourcePlacement']->fresh()->tanggal_keluar);
@@ -507,7 +513,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertNotFound();
@@ -521,7 +527,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $decision = $this->createDecision($fixture, 'naik', 'pending');
         $admin = $this->makeSuperAdmin();
-        $url = route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']);
+        $url = route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']);
 
         $this->actingAs($admin)->withMiddleware()->patch($url, ['confirmation' => 'NAIK KELAS'])
             ->assertRedirect();
@@ -553,7 +559,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertNotFound();
@@ -582,7 +588,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertSessionHasErrors('siswa');
@@ -610,7 +616,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $otherClass), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $otherClass), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertNotFound();
@@ -624,7 +630,7 @@ class AnnualRolloverTest extends TestCase
         $fixture = $this->makeRolloverFixture('VI', createTargetClass: false);
         $decision = $this->createDecision($fixture, 'naik', 'pending');
         $admin = $this->makeSuperAdmin();
-        $approveUrl = route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']);
+        $approveUrl = route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']);
 
         $this->actingAs($admin)->withMiddleware()
             ->patch($approveUrl, ['confirmation' => 'NAIK KELAS'])
@@ -651,7 +657,7 @@ class AnnualRolloverTest extends TestCase
 
         $this->actingAs($this->makeSuperAdmin())
             ->withMiddleware()
-            ->patch(route('superadmin.monitoring-kenaikan.approve', $fixture['sourceClass']), [
+            ->patch(route('kepsek.monitoring-kenaikan.approve', $fixture['sourceClass']), [
                 'confirmation' => 'NAIK KELAS',
             ])
             ->assertRedirect();
@@ -1018,12 +1024,9 @@ class AnnualRolloverTest extends TestCase
 
     private function makeSuperAdmin(): User
     {
-        return User::factory()->create([
+        return $this->createKepsekUser([
             'username' => 'superadmin-' . random_int(100000, 999999),
             'password' => 'test-password',
-            'role' => 'superadmin',
-            'is_active' => true,
-            'approval_status' => 'approved',
             'approved_at' => now(),
         ]);
     }

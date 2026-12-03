@@ -71,7 +71,7 @@
                 </span>
             </div>
 
-            <form id="memberForm" action="{{ route('guru.ekskul.anggota.store') }}" method="POST" class="d-inline">
+            <form id="memberForm" action="{{ route('ekskul.anggota.store') }}" method="POST" class="d-inline">
                 @csrf
                 <div id="selectedIdsContainer"></div>
 

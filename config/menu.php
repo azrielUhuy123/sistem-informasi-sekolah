@@ -25,7 +25,7 @@ return [
     UserRole::GURU => [
         [
             'label' => 'Dashboard',
-            'route' => 'guru.dashboard-gurubidang',
+            'route' => 'guru-bidang.dashboard',
         ],
     ],
 

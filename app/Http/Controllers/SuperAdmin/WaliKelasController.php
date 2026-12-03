@@ -20,8 +20,7 @@ class WaliKelasController extends Controller
             ->latest()
             ->get();
 
-        return view(
-            'superadmin.wali-kelas.index',
+        return view('superadmin.wali-kelas.index',
             compact('waliKelas')
         );
     }
@@ -34,8 +33,7 @@ class WaliKelasController extends Controller
 
         $kelas = Kelas::orderBy('nama_kelas')->get();
 
-        return view(
-            'superadmin.wali-kelas.create',
+        return view('superadmin.wali-kelas.create',
             compact(
                 'guru',
                 'kelas'
@@ -105,7 +103,7 @@ class WaliKelasController extends Controller
         ]);
 
         return redirect()
-            ->route('superadmin.wali-kelas.index')
+            ->route('kepsek.wali-kelas.index')
             ->with(
                 'success',
                 'Wali kelas berhasil ditentukan'

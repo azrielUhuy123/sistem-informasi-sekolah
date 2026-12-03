@@ -107,8 +107,7 @@ class PerkembanganSiswaController extends Controller
             }
         }
 
-        return view(
-            'guru.perkembangan.index',
+        return view('guru.perkembangan.index',
             [
                 'kelas'          => $kelas,
                 'penempatan'     => $penempatan,

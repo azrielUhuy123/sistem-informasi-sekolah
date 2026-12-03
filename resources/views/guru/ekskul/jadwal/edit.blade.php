@@ -41,7 +41,7 @@
         <div class="card-body">
 
             <form
-                action="{{ route('guru.ekskul.jadwal.update', $jadwal->id) }}"
+                action="{{ route('ekskul.jadwal.update', $jadwal->id) }}"
                 method="POST"
             >
 
@@ -122,7 +122,7 @@
                 <div class="mt-4 d-flex justify-content-end gap-2">
 
                     <a
-                        href="{{ route('guru.ekskul.validasi.index') }}"
+                        href="{{ route('ekskul.validasi.index') }}"
                         class="btn btn-light"
                     >
 

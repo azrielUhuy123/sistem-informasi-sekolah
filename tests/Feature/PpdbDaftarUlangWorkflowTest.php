@@ -29,10 +29,10 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $pendaftar = $this->makePendaftar('belum');
 
         $this->actingAs($this->makeTu())
-            ->get(route('operator.ppdb.daftar-ulang.index'))
+            ->get(route('ppdb.daftar-ulang.index'))
             ->assertOk()
             ->assertSee('Menunggu Daftar Ulang')
-            ->assertDontSee('/operator/ppdb/daftar-ulang/' . $pendaftar->id . '/konfirmasi', false);
+            ->assertDontSee('/ppdb/daftar-ulang/' . $pendaftar->id . '/konfirmasi', false);
     }
 
     public function test_publicly_registered_pendaftar_without_siswa_shows_tu_confirmation_button(): void
@@ -40,10 +40,10 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $pendaftar = $this->makePendaftar('sudah');
 
         $this->actingAs($this->makeTu())
-            ->get(route('operator.ppdb.daftar-ulang.index'))
+            ->get(route('ppdb.daftar-ulang.index'))
             ->assertOk()
             ->assertSee('Sudah Daftar Ulang')
-            ->assertSee('/operator/ppdb/daftar-ulang/' . $pendaftar->id . '/konfirmasi', false);
+            ->assertSee('/ppdb/daftar-ulang/' . $pendaftar->id . '/konfirmasi', false);
     }
 
     public function test_completed_pendaftar_shows_no_confirmation_button(): void
@@ -57,10 +57,10 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $pendaftar->update(['siswa_id' => $siswa->id]);
 
         $this->actingAs($this->makeTu())
-            ->get(route('operator.ppdb.daftar-ulang.index'))
+            ->get(route('ppdb.daftar-ulang.index'))
             ->assertOk()
             ->assertSee('Sudah Dikonfirmasi')
-            ->assertDontSee('/operator/ppdb/daftar-ulang/' . $pendaftar->id . '/konfirmasi', false);
+            ->assertDontSee('/ppdb/daftar-ulang/' . $pendaftar->id . '/konfirmasi', false);
     }
 
     public function test_tu_confirmation_rejects_pendaftar_before_public_daftar_ulang_without_creating_accounts_or_students(): void
@@ -70,7 +70,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $siswaCount = Siswa::count();
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('error', 'Daftar ulang belum dilakukan oleh orang tua atau wali.');
 
@@ -91,7 +91,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $pendaftar->update(['siswa_id' => $siswa->id]);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success', 'Akun siswa untuk daftar ulang ini sudah pernah dibuat.');
 
@@ -103,7 +103,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $pendaftar = $this->makePendaftar('sudah', 'verifikasi');
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('error', 'Pendaftar belum diterima.');
 
@@ -208,7 +208,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $pendaftar->update(['ktp' => 'ppdb/ktp/private-test.pdf']);
         Storage::disk('local')->put('ppdb/ktp/private-test.pdf', 'PRIVATE-PDF-CONTENT');
 
-        $directUrl = route('operator.ppdb.pendaftar.document', [
+        $directUrl = route('ppdb.pendaftar.document', [
             'pendaftar' => $pendaftar,
             'field' => 'ktp',
         ]);
@@ -313,7 +313,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $siswaCount = Siswa::count();
 
         $this->actingAs($tu)
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success', 'Daftar ulang berhasil dikonfirmasi.');
 
@@ -342,7 +342,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         Mail::assertNothingSent();
 
         $this->actingAs($tu)
-            ->get(route('operator.ppdb.daftar-ulang.index'))
+            ->get(route('ppdb.daftar-ulang.index'))
             ->assertOk()
             ->assertSee('Menunggu Generate');
     }
@@ -354,7 +354,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $tu = $this->makeTu();
 
         $this->actingAs($tu)
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success', 'Daftar ulang berhasil dikonfirmasi.');
 
@@ -368,7 +368,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $siswaCount = Siswa::count();
 
         $this->actingAs($tu)
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success', 'Akun siswa untuk daftar ulang ini sudah pernah dibuat.');
 
@@ -388,7 +388,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $tahunAjaran = TahunAjaran::findOrFail($pendaftar->tahun_ajaran_id);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -456,7 +456,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -515,7 +515,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $first))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $first))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -543,7 +543,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $second))
+            ->post(route('ppdb.daftar-ulang.konfirmasi', $second))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -606,7 +606,7 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
 
         try {
             $this->actingAs($tu)
-                ->post(route('operator.ppdb.daftar-ulang.konfirmasi', $pendaftar));
+                ->post(route('ppdb.daftar-ulang.konfirmasi', $pendaftar));
         } catch (\RuntimeException $caught) {
             $exception = $caught;
         } finally {

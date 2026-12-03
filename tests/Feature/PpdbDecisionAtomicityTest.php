@@ -24,7 +24,7 @@ class PpdbDecisionAtomicityTest extends TestCase
         $tu = $this->makeTu();
 
         $this->actingAs($tu)
-            ->post(route('operator.ppdb.pendaftar.terima', $pendaftar))
+            ->post(route('ppdb.pendaftar.terima', $pendaftar))
             ->assertSessionHas('success', 'Pendaftar berhasil diterima.');
 
         $this->assertSame('diterima', $pendaftar->fresh()->status);
@@ -33,9 +33,9 @@ class PpdbDecisionAtomicityTest extends TestCase
                 && $mail->pendaftar->status === 'diterima';
         });
 
-        $this->post(route('operator.ppdb.pendaftar.tolak', $pendaftar))
+        $this->post(route('ppdb.pendaftar.tolak', $pendaftar))
             ->assertSessionHas('error', 'Pendaftar ini sudah memiliki keputusan.');
-        $this->post(route('operator.ppdb.pendaftar.terima', $pendaftar))
+        $this->post(route('ppdb.pendaftar.terima', $pendaftar))
             ->assertSessionHas('error', 'Pendaftar ini sudah memiliki keputusan.');
 
         $this->assertSame('diterima', $pendaftar->fresh()->status);
@@ -50,7 +50,7 @@ class PpdbDecisionAtomicityTest extends TestCase
         $pendaftar = $this->makePendaftar($tahunAjaran, 'verifikasi');
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.pendaftar.terima', $pendaftar))
+            ->post(route('ppdb.pendaftar.terima', $pendaftar))
             ->assertSessionHas('success', 'Pendaftar berhasil diterima.');
 
         $this->assertSame('diterima', $pendaftar->fresh()->status);
@@ -66,7 +66,7 @@ class PpdbDecisionAtomicityTest extends TestCase
         $tu = $this->makeTu();
 
         $this->actingAs($tu)
-            ->post(route('operator.ppdb.pendaftar.tolak', $pendaftar))
+            ->post(route('ppdb.pendaftar.tolak', $pendaftar))
             ->assertSessionHas('success', 'Pendaftar berhasil ditolak.');
 
         $this->assertSame('ditolak', $pendaftar->fresh()->status);
@@ -75,9 +75,9 @@ class PpdbDecisionAtomicityTest extends TestCase
                 && $mail->pendaftar->status === 'ditolak';
         });
 
-        $this->post(route('operator.ppdb.pendaftar.terima', $pendaftar))
+        $this->post(route('ppdb.pendaftar.terima', $pendaftar))
             ->assertSessionHas('error', 'Pendaftar ini sudah memiliki keputusan.');
-        $this->post(route('operator.ppdb.pendaftar.tolak', $pendaftar))
+        $this->post(route('ppdb.pendaftar.tolak', $pendaftar))
             ->assertSessionHas('error', 'Pendaftar ini sudah memiliki keputusan.');
 
         $this->assertSame('ditolak', $pendaftar->fresh()->status);
@@ -91,7 +91,7 @@ class PpdbDecisionAtomicityTest extends TestCase
         $pendaftar = $this->makePendaftar($tahunAjaran, 'verifikasi');
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.pendaftar.tolak', $pendaftar))
+            ->post(route('ppdb.pendaftar.tolak', $pendaftar))
             ->assertSessionHas('success', 'Pendaftar berhasil ditolak.');
 
         $this->assertSame('ditolak', $pendaftar->fresh()->status);

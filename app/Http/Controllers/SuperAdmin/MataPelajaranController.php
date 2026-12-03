@@ -89,7 +89,7 @@ class MataPelajaranController extends Controller
         MataPelajaran::create($data);
 
         return redirect()
-            ->route('superadmin.mapel.index')
+            ->route('kepsek.mapel.index')
             ->with('success', 'Mata pelajaran berhasil ditambahkan.');
     }
 
@@ -129,7 +129,7 @@ class MataPelajaranController extends Controller
         $mapel->update($data);
 
         return redirect()
-            ->route('superadmin.mapel.index')
+            ->route('kepsek.mapel.index')
             ->with('success', 'Data mata pelajaran berhasil diperbarui.');
     }
 
@@ -141,7 +141,7 @@ class MataPelajaranController extends Controller
         MataPelajaran::findOrFail($id)->delete();
 
         return redirect()
-            ->route('superadmin.mapel.index')
+            ->route('kepsek.mapel.index')
             ->with('success', 'Mata pelajaran berhasil dihapus permanen.');
     }
 

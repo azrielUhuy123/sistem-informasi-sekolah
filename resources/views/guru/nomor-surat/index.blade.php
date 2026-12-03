@@ -38,7 +38,7 @@
         </x-slot:badge>
 
         <x-slot:actions>
-           <form action="{{ route('guru.nomor-surat.generate') }}" method="POST">
+           <form action="{{ route('guru-bidang.nomor-surat.generate') }}" method="POST">
                 @csrf
                 <button class="btn btn-primary rounded-3">
                     <i class="bi bi-plus-circle-fill me-2"></i>

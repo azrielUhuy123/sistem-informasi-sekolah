@@ -81,7 +81,7 @@
                                 );
                             @endphp
 
-                            <form method="POST" action="{{ route('operator.ppdb.penempatan-kelas.simpan', $item) }}">
+                            <form method="POST" action="{{ route('ppdb.penempatan-kelas.simpan', $item) }}">
                                 @csrf
                                 <div class="d-flex gap-2">
                                     @if($kelasSesuaiAngkatan->isNotEmpty())

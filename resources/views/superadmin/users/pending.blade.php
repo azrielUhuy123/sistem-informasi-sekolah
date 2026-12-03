@@ -145,7 +145,7 @@
 
                                     {{-- APPROVE --}}
                                     <form
-                                        action="{{ route('superadmin.users.approve', $user) }}"
+                                        action="{{ route('kepsek.users.approve', $user) }}"
                                         method="POST"
                                     >
                                         @csrf
@@ -165,7 +165,7 @@
 
                                     {{-- TOLAK --}}
                                     <form
-                                        action="{{ route('superadmin.users.reject', $user) }}"
+                                        action="{{ route('kepsek.users.reject', $user) }}"
                                         method="POST"
                                     >
                                         @csrf

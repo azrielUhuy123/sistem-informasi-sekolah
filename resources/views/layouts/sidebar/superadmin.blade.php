@@ -12,8 +12,8 @@
 
     {{-- DASHBOARD --}}
     <a
-        class="menu-item {{ request()->is('superadmin/dashboard') ? 'active' : '' }}"
-        href="{{ route('superadmin.dashboard') }}"
+        class="menu-item {{ request()->routeIs('kepsek.dashboard') ? 'active' : '' }}"
+        href="{{ route('kepsek.dashboard') }}"
     >
         <div class="menu-left">
             <i class="bi bi-speedometer2"></i>
@@ -41,8 +41,8 @@
         id="menuAkademik"
     >
         <a
-            class="menu-item {{ request()->is('superadmin/akademik/mapel*') ? 'active' : '' }}"
-            href="{{ route('superadmin.mapel.index') }}"
+            class="menu-item {{ request()->routeIs('kepsek.mapel.*') ? 'active' : '' }}"
+            href="{{ route('kepsek.mapel.index') }}"
         >
             <div class="menu-left">
                 <i class="bi bi-book"></i>
@@ -50,8 +50,8 @@
             </div>
         </a>
         <a
-            class="menu-item {{ request()->is('superadmin/guru*') ? 'active' : '' }}"
-            href="{{ route('superadmin.guru.index') }}"
+            class="menu-item {{ request()->routeIs('kepsek.guru.*') ? 'active' : '' }}"
+            href="{{ route('kepsek.guru.index') }}"
         >
             <div class="menu-left">
                 <i class="bi bi-people"></i>
@@ -59,8 +59,8 @@
             </div>
         </a>
         <a
-            class="menu-item {{ request()->is('superadmin/siswa*') ? 'active' : '' }}"
-            href="{{ route('superadmin.siswa.index') }}"
+            class="menu-item {{ request()->routeIs('kepsek.siswa.*') ? 'active' : '' }}"
+            href="{{ route('kepsek.siswa.index') }}"
         >
             <div class="menu-left">
                 <i class="bi bi-mortarboard"></i>
@@ -68,8 +68,8 @@
             </div>
         </a>
         <a
-            class="menu-item {{ request()->is('superadmin/jadwal-final*') ? 'active' : '' }}"
-            href="{{ route('superadmin.jadwal-final.index') }}"
+            class="menu-item {{ request()->routeIs('kepsek.jadwal-final.*') ? 'active' : '' }}"
+            href="{{ route('kepsek.jadwal-final.index') }}"
         >
             <div class="menu-left">
                 <i class="bi bi-calendar2-check"></i>
@@ -79,11 +79,11 @@
         <a
             class="menu-item
             {{
-                request()->is('superadmin/jadwal-final-ekskul*')
+                request()->routeIs('kepsek.jadwal-final-ekskul.*')
                     ? 'active'
                     : ''
             }}"
-            href="{{ route('superadmin.jadwal-final-ekskul.index') }}"
+            href="{{ route('kepsek.jadwal-final-ekskul.index') }}"
         >
             <div class="menu-left">
                 <i class="bi bi-calendar4-week"></i>
@@ -119,8 +119,8 @@
     >
 
         <a
-            class="menu-item {{ request()->is('superadmin/monitoring-jadwal*') ? 'active' : '' }}"
-            href="{{ route('superadmin.monitoring-jadwal.index') }}"
+            class="menu-item {{ request()->routeIs('kepsek.monitoring-jadwal.*') ? 'active' : '' }}"
+            href="{{ route('kepsek.monitoring-jadwal.index') }}"
         >
 
             <div class="menu-left">
@@ -131,8 +131,8 @@
         </a>        
 
         <a
-            class="menu-item {{ request()->is('superadmin/monitoring-kenaikan*') ? 'active' : '' }}"
-            href="{{ route('superadmin.monitoring-kenaikan.index') }}"
+            class="menu-item {{ request()->routeIs('kepsek.monitoring-kenaikan.*') ? 'active' : '' }}"
+            href="{{ route('kepsek.monitoring-kenaikan.index') }}"
         >
 
             <div class="menu-left">
@@ -144,11 +144,11 @@
         <a
             class="menu-item
             {{
-                request()->is('superadmin/monitoring-ekskul*')
+                request()->routeIs('kepsek.monitoring-ekskul.*')
                     ? 'active'
                     : ''
             }}"
-            href="{{ route('superadmin.monitoring-ekskul.index') }}"
+            href="{{ route('kepsek.monitoring-ekskul.index') }}"
         >
 
             <div class="menu-left">
@@ -169,13 +169,11 @@
     {{-- MANAJEMEN KEPEGAWAIAN --}}
     @php
         $manajemenKepegawaianActive =
-            request()->is('superadmin/data-kepegawaian*') ||
-            request()->is('superadmin/perubahan-data-kepegawaian*') ||
-            request()->is('superadmin/datakepegawaian*');
+            request()->routeIs('kepsek.pegawai-changes.*', 'kepsek.datakepegawaian.*');
     @endphp
     <a
         class="menu-item {{ $manajemenKepegawaianActive ? 'active' : '' }}"
-        href="{{ route('superadmin.pegawai-changes.employees') }}"
+        href="{{ route('kepsek.pegawai-changes.employees') }}"
     >
         <div class="menu-left">
             <i class="bi bi-person-gear"></i>
@@ -184,8 +182,8 @@
     </a>
 
     <a
-        class="menu-item {{ request()->is('superadmin/manajemen-penugasan*') ? 'active' : '' }}"
-        href="{{ route('superadmin.manajemen-penugasan.index') }}"
+        class="menu-item {{ request()->routeIs('kepsek.manajemen-penugasan.*') ? 'active' : '' }}"
+        href="{{ route('kepsek.manajemen-penugasan.index') }}"
     >
         <div class="menu-left">
             <i class="bi bi-sliders"></i>
@@ -214,7 +212,7 @@
 
             <div
                 class="submenu
-                    {{ request()->is('superadmin/dokumen*')
+                    {{ request()->routeIs('kepsek.dokumen.*')
                     ? 'show'
                     : '' }}"
                 id="menuDokumen"
@@ -223,8 +221,8 @@
                 {{-- SURAT --}}
                 <a
                     class="menu-item
-                        {{ request()->is('superadmin/dokumen*') ? 'active' : '' }}"
-                    href="{{ route('superadmin.dokumen.surat') }}"
+                        {{ request()->routeIs('kepsek.dokumen.*') ? 'active' : '' }}"
+                    href="{{ route('kepsek.dokumen.surat') }}"
                 >
 
                     <div class="menu-left">
@@ -234,8 +232,8 @@
     
                 </a>                
 
-                <a class="menu-item {{ request()->is('superadmin/pengajuan-surat*') ? 'active' : '' }}"
-                    href="{{ route('superadmin.pengajuan-surat.index') }}">
+                <a class="menu-item {{ request()->routeIs('kepsek.pengajuan-surat.*') ? 'active' : '' }}"
+                    href="{{ route('kepsek.pengajuan-surat.index') }}">
                     <div class="menu-left">
 
                         <i class="bi bi-send-check"></i>
@@ -247,8 +245,8 @@
                 </a>
                 <a
                     class="menu-item
-                    {{ request()->is('superadmin/nomor-surat*') ? 'active' : '' }}"
-                    href="{{ route('superadmin.nomor-surat.index') }}">
+                    {{ request()->routeIs('kepsek.nomor-surat.*') ? 'active' : '' }}"
+                    href="{{ route('kepsek.nomor-surat.index') }}">
 
                     <div class="menu-left">
                         <i class="bi bi-hash"></i>

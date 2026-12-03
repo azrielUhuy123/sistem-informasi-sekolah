@@ -36,8 +36,7 @@ class PendaftarController extends Controller
         $data = PpdbPendaftar::latest()
             ->paginate(20);
 
-        return view(
-            'ppdb.pendaftar.index',
+        return view('ppdb.pendaftar.index',
             compact('data')
         );
     }
@@ -46,8 +45,7 @@ class PendaftarController extends Controller
         PpdbPendaftar $pendaftar
     )
     {
-        return view(
-            'ppdb.pendaftar.show',
+        return view('ppdb.pendaftar.show',
             compact('pendaftar')
         );
     }
@@ -86,8 +84,7 @@ class PendaftarController extends Controller
         ->latest()
         ->paginate(20);
 
-        return view(
-            'ppdb.pendaftar.verifikasi',
+        return view('ppdb.pendaftar.verifikasi',
             compact('data')
         );
     }
@@ -111,8 +108,7 @@ class PendaftarController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view(
-            'ppdb.pendaftar.diterima',
+        return view('ppdb.pendaftar.diterima',
             compact('data', 'tahunAjaran', 'tahunAjaranId')
         );
     }
@@ -138,7 +134,7 @@ class PendaftarController extends Controller
 
         return Excel::download(
             new RekapPpdbExport($reportService->export($filters)),
-            'rekap-ppdb.xlsx'
+            'rekap-operator.ppdb.xlsx'
         );
     }
 
@@ -149,7 +145,7 @@ class PendaftarController extends Controller
         return Pdf::loadView('ppdb.pendaftar.export-pdf', [
             'data' => $reportService->export($filters),
             'filters' => $filters,
-        ])->download('rekap-ppdb.pdf');
+        ])->download('rekap-operator.ppdb.pdf');
     }
 
     public function resendEmailDiterima(Request $request, PpdbPendaftar $pendaftar)
@@ -188,8 +184,7 @@ class PendaftarController extends Controller
             ->where('status', 'ditolak')
             ->paginate(20);
 
-        return view(
-            'ppdb.pendaftar.ditolak',
+        return view('ppdb.pendaftar.ditolak',
             compact('data')
         );
     }
@@ -264,8 +259,7 @@ class PendaftarController extends Controller
         PpdbPendaftar $pendaftar
     )
     {
-        return view(
-            'ppdb.pendaftar.verifikasi-form',
+        return view('ppdb.pendaftar.verifikasi-form',
             compact('pendaftar')
         );
     }
@@ -299,8 +293,7 @@ class PendaftarController extends Controller
         $emailSent = $this->sendPpdbEmail($pendaftar);
 
         $response = redirect()
-            ->route(
-                'operator.ppdb.pendaftar.show',
+            ->route('ppdb.pendaftar.show',
                 $pendaftar
             )
             ->with(
@@ -355,8 +348,7 @@ class PendaftarController extends Controller
             ->where('status', 'diterima')
             ->paginate(20);
 
-        return view(
-            'ppdb.pendaftar.daftar-ulang',
+        return view('ppdb.pendaftar.daftar-ulang',
             compact('data')
         );
     }
@@ -530,8 +522,7 @@ class PendaftarController extends Controller
             ->orderBy('nama_kelas')
             ->get();
 
-        return view(
-            'ppdb.pendaftar.penempatan-kelas',
+        return view('ppdb.pendaftar.penempatan-kelas',
             compact(
                 'data',
                 'kelas'

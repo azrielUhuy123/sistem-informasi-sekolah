@@ -31,8 +31,7 @@ class PembinaEkskulController extends Controller
             ->latest()
             ->get();
 
-        return view(
-            'superadmin.pembina-ekskul.index',
+        return view('superadmin.pembina-ekskul.index',
             compact(
 
                 'guru',

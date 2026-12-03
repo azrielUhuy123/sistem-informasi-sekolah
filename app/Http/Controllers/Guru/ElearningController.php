@@ -83,8 +83,7 @@ class ElearningController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view(
-            'guru.elearning.index',
+        return view('guru.elearning.index',
             compact('forums')
         );
     }
@@ -129,8 +128,7 @@ class ElearningController extends Controller
 
         }
 
-        return view(
-            'guru.elearning.create',
+        return view('guru.elearning.create',
             compact(
                 'pengampu',
                 'waliKelas',
@@ -263,7 +261,7 @@ class ElearningController extends Controller
         }
 
         return redirect()
-            ->route('guru.e-learning.index')
+            ->route('guru-bidang.e-learning.index')
             ->with(
                 'success',
                 'Forum berhasil dibuat'
@@ -365,8 +363,7 @@ class ElearningController extends Controller
             })
             ->findOrFail($e_learning);
 
-        return view(
-            'guru.elearning.show',
+        return view('guru.elearning.show',
             compact('elearning')
         );
     }

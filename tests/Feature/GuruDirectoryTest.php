@@ -18,16 +18,17 @@ class GuruDirectoryTest extends TestCase
     public function test_tu_and_superadmin_guru_tables_share_search_and_filter_behavior(): void
     {
         $operator = $this->createAssignedTeacher('operator', ['operator.teachers']);
-        $superadmin = User::factory()->create([
+        $kepsekEmployee = DataKepegawaian::create([
+            'nama' => 'Kepala Sekolah Guru Directory',
+            'jabatan' => 'Kepala Sekolah',
+        ]);
+        $kepsek = User::factory()->create([
+            'pegawai_id' => $kepsekEmployee->id,
             'role' => 'superadmin',
             'approval_status' => 'approved',
             'is_active' => true,
         ]);
-        $tahunAktif = TahunAjaran::create([
-            'tahun' => '2026/2027',
-            'semester' => 'Ganjil',
-            'status' => 'aktif',
-        ]);
+        $tahunAktif = TahunAjaran::current();
         $kelas = Kelas::create(['nama_kelas' => 'IA']);
         $pegawai = DataKepegawaian::create([
             'nama' => 'Guru Wali Filter',
@@ -56,8 +57,8 @@ class GuruDirectoryTest extends TestCase
                 $gurus->total() === 1 && $gurus->first()->is($guruWali)
             );
 
-        $this->actingAs($superadmin)
-            ->get(route('superadmin.guru.index', $query))
+        $this->actingAs($kepsek)
+            ->get(route('kepsek.guru.index', $query))
             ->assertOk()
             ->assertViewHas('gurus', fn ($gurus) =>
                 $gurus->total() === 1 && $gurus->first()->is($guruWali)

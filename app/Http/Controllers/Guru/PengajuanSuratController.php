@@ -21,8 +21,7 @@ class PengajuanSuratController extends Controller
             auth()->id()
         )->latest()->get();
 
-        return view(
-            'guru.pengajuan-surat.index',
+        return view('guru.pengajuan-surat.index',
             compact('pengajuan')
         );
     }
@@ -87,7 +86,7 @@ class PengajuanSuratController extends Controller
         ]);
 
         return redirect()
-            ->route('guru.pengajuan-surat.index')
+            ->route('guru-bidang.pengajuan-surat.index')
             ->with(
                 'success',
                 'Pengajuan surat berhasil dibuat'
@@ -103,8 +102,7 @@ class PengajuanSuratController extends Controller
     {
         $pengajuan = PengajuanSurat::findOrFail($id);
 
-        return view(
-            'guru.pengajuan-surat.show',
+        return view('guru.pengajuan-surat.show',
             compact('pengajuan')
         );
     }
@@ -118,8 +116,7 @@ class PengajuanSuratController extends Controller
     {
         $pengajuan = PengajuanSurat::findOrFail($id);
 
-        return view(
-            'guru.pengajuan-surat.edit',
+        return view('guru.pengajuan-surat.edit',
             compact('pengajuan')
         );
     }
@@ -199,7 +196,7 @@ class PengajuanSuratController extends Controller
         $pengajuan->update($data);
 
         return redirect()
-            ->route('guru.pengajuan-surat.index')
+            ->route('guru-bidang.pengajuan-surat.index')
             ->with(
                 'success',
                 'Pengajuan surat berhasil diupdate'
@@ -233,7 +230,7 @@ class PengajuanSuratController extends Controller
         $pengajuan->delete();
 
         return redirect()
-            ->route('guru.pengajuan-surat.index')
+            ->route('guru-bidang.pengajuan-surat.index')
             ->with(
                 'success',
                 'Pengajuan surat berhasil dihapus'

@@ -73,7 +73,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-superadmin-guru"
-                :action="route('superadmin.guru.index')"
+                :action="route('kepsek.guru.index')"
                 :searchable="true"
                 search-name="q"
                 :search-value="request('q')"
@@ -131,7 +131,7 @@
                             @endif
                         </td>
                         <td data-dt-column="action">
-                            <x-table.detail-link :href="route('superadmin.guru.show', $guru)" />
+                            <x-table.detail-link :href="route('kepsek.guru.show', $guru)" />
                         </td>
                     </tr>
                 @empty

@@ -40,7 +40,7 @@
                 <div class="d-flex gap-2">
 
                     <a
-                        href="{{ route('guru.ekskul.anggota.index') }}"
+                        href="{{ route('ekskul.anggota.index') }}"
                         class="btn btn-light text-primary shadow-sm">
 
                         <i class="bi bi-people me-2"></i>
@@ -50,7 +50,7 @@
                     </a>
 
                     <a
-                        href="{{ route('guru.ekskul.jurnal.index') }}"
+                        href="{{ route('ekskul.jurnal.index') }}"
                         class="btn btn-outline-light shadow-sm">
 
                         <i class="bi bi-journal-text me-2"></i>
@@ -287,7 +287,7 @@
                         <div class="col-md-6">
 
                             <a
-                                href="{{ route('guru.ekskul.anggota.index') }}"
+                                href="{{ route('ekskul.anggota.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="border rounded-4 p-3 quick-link h-100">
@@ -323,7 +323,7 @@
                         <div class="col-md-6">
 
                             <a
-                                href="{{ route('guru.ekskul.absensi.index') }}"
+                                href="{{ route('ekskul.absensi.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="border rounded-4 p-3 quick-link h-100">
@@ -359,7 +359,7 @@
                         <div class="col-md-6">
 
                             <a
-                                href="{{ route('guru.ekskul.jurnal.index') }}"
+                                href="{{ route('ekskul.jurnal.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="border rounded-4 p-3 quick-link h-100">
@@ -395,7 +395,7 @@
                         <div class="col-md-6">
 
                             <a
-                                href="{{ route('guru.ekskul.pembinaan.index') }}"
+                                href="{{ route('ekskul.pembinaan.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="border rounded-4 p-3 quick-link h-100">

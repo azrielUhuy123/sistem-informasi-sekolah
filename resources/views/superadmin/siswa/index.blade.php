@@ -55,7 +55,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-siswa-table"
-                :action="route('superadmin.siswa.index')"
+                :action="route('kepsek.siswa.index')"
                 :searchable="true"
                 search-name="search"
                 :search-value="request('search')"
@@ -113,7 +113,7 @@
                         </td>
                         <td data-dt-column="action">
                             <x-table.detail-link
-                                :href="route('superadmin.siswa.show', $row)"
+                                :href="route('kepsek.siswa.show', $row)"
                                 :disabled="$row->trashed()"
                                 disabled-title="Detail tidak tersedia untuk siswa nonaktif"
                             />

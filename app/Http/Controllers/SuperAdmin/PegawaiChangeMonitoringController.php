@@ -73,8 +73,7 @@ class PegawaiChangeMonitoringController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        return view(
-            'superadmin.pegawai-changes.employees',
+        return view('superadmin.pegawai-changes.employees',
             compact(
                 'employees',
                 'jabatanOptions',

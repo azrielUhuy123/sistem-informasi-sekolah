@@ -167,8 +167,7 @@ class NilaiController extends Controller
                 $p->persentase_kehadiran = $persen;
             }
 
-            return view(
-                'guru.nilai.index',
+            return view('guru.nilai.index',
                 compact(
                     'kelas',
                     'mapels',
@@ -341,8 +340,7 @@ class NilaiController extends Controller
                 $p->persentase_kehadiran = $persen;
             }
         }
-        return view(
-            'guru.nilai.index',
+        return view('guru.nilai.index',
             compact(
                 'kelasList',
                 'mapels',

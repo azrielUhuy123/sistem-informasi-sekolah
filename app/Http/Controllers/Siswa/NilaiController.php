@@ -46,8 +46,7 @@ class NilaiController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return view(
-            'siswa.nilai.index',
+        return view('siswa.nilai.index',
             compact(
 
                 'siswa',

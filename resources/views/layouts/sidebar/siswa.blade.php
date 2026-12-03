@@ -8,7 +8,7 @@
 
     <a
         class="menu-item
-        {{ request()->is('siswa/dashboard*') ? 'active' : '' }}"
+        {{ request()->routeIs('siswa.dashboard.*') ? 'active' : '' }}"
         href="{{ route('siswa.dashboard.index') }}">
 
         <div class="menu-left">
@@ -19,7 +19,7 @@
 
     <a
         class="menu-item
-        {{ request()->is('siswa/profile*') ? 'active' : '' }}"
+        {{ request()->routeIs('siswa.profile*') ? 'active' : '' }}"
         href="{{ route('siswa.profile') }}">
 
         <div class="menu-left">
@@ -50,7 +50,7 @@
         @if(auth()->user()->hasFeature('siswa.academic'))
         <a
             class="menu-item
-            {{ request()->is('siswa/jadwal*') ? 'active' : '' }}"
+            {{ request()->routeIs('siswa.jadwal.*') ? 'active' : '' }}"
             href="{{ route('siswa.jadwal.index') }}"
         >
 
@@ -65,7 +65,7 @@
         @if(auth()->user()->hasFeature('siswa.academic'))
         <a
             class="menu-item
-            {{ request()->is('siswa/nilai*') ? 'active' : '' }}"
+            {{ request()->routeIs('siswa.nilai.*') ? 'active' : '' }}"
             href="{{ route('siswa.nilai.index') }}"
         >
 
@@ -80,7 +80,7 @@
         @if(auth()->user()->hasFeature('siswa.academic'))
         <a
             class="menu-item
-            {{ request()->is('siswa/absensi*') ? 'active' : '' }}"
+            {{ request()->routeIs('siswa.absensi.*') ? 'active' : '' }}"
             href="{{ route('siswa.absensi.index') }}">
 
             <div class="menu-left">
@@ -94,7 +94,7 @@
         @if(auth()->user()->hasFeature('siswa.extracurricular'))
         <a
             class="menu-item
-            {{ request()->is('siswa/ekskul*') ? 'active' : '' }}"
+            {{ request()->routeIs('siswa.ekskul.*') ? 'active' : '' }}"
             href="{{ route('siswa.ekskul.index') }}"
         >
 
@@ -109,7 +109,7 @@
         @if(auth()->user()->hasFeature('siswa.elearning'))
         <a
             class="menu-item
-            {{ request()->is('siswa/e-learning*') ? 'active' : '' }}"
+            {{ request()->routeIs('siswa.e-learning.*') ? 'active' : '' }}"
             href="{{ route('siswa.e-learning.index') }}"
         >
 
@@ -146,7 +146,7 @@
         @if(auth()->user()->hasFeature('siswa.documents'))
         <a
             class="menu-item
-            {{ request()->is('siswa/download-dokumen*') ? 'active' : '' }}"
+            {{ request()->routeIs('siswa.download-dokumen.*') ? 'active' : '' }}"
             href="{{ route('siswa.download-dokumen.index') }}"
         >
 
@@ -162,7 +162,7 @@
         @if(auth()->user()->hasFeature('siswa.letter'))
         <a
             class="menu-item
-            {{ request()->is('siswa/nomor-surat*') ? 'active' : '' }}"
+            {{ request()->routeIs('siswa.nomor-surat.*') ? 'active' : '' }}"
             href="{{ route('siswa.nomor-surat.index') }}"
         >
 

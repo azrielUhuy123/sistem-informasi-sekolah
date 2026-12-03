@@ -24,8 +24,7 @@ class StatusValidasiController extends Controller
         ->latest('updated_at')
         ->get();
 
-        return view(
-            'guru.status-validasi.index',
+        return view('guru.status-validasi.index',
             compact('jadwals')
         );
     }

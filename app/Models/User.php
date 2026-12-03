@@ -94,34 +94,19 @@ class User extends Authenticatable
 
     public function getDashboardUrl()
     {
-        if ($this->role === UserRole::GURU) {
-            foreach ([
-                'wali.dashboard' => '/guru/dashboard-walikelas',
-                'operator.dashboard' => '/operator/dashboard',
-                'ppdb.dashboard' => '/operator/ppdb/dashboard',
-                'ekskul.dashboard' => '/guru/ekskul/dashboard',
-                'guru.dashboard' => '/guru/dashboard-gurubidang',
-                'operator.employees' => '/operator/datakepegawaian',
-                'operator.accounts' => '/operator/akun',
-            ] as $menu => $url) {
-                if ($this->hasFeature($menu)) {
-                    return $url;
-                }
-            }
+        if ($this->hasJabatan('Kepala Sekolah')) {
+            return route('kepsek.dashboard');
+        }
 
-            if ($this->pegawai_id && $this->guru()->exists()) {
-                return '/guru/pegawai/perubahan';
-            }
-
-            return '/';
+        $activePenugasan = $this->getDefaultPenugasan();
+        if ($activePenugasan) {
+            return $this->getAssignmentModes()[$activePenugasan]['url'];
         }
 
         return match ($this->role) {
-            UserRole::SUPERADMIN => '/superadmin/dashboard',
-            UserRole::ADMIN => '/admin/dashboard',
-            UserRole::TU => '/',
-            UserRole::MURID => '/siswa/dashboard',
-            default => '/dashboard',
+            UserRole::ADMIN => route('admin.dashboard'),
+            UserRole::MURID => route('siswa.dashboard.index'),
+            default => route('dashboard'),
         };
     }
 
@@ -234,52 +219,30 @@ class User extends Authenticatable
 
     public function getAssignmentModes(): array
     {
-        if ($this->role !== UserRole::GURU) {
-            return [];
-        }
-
         $modes = [];
         foreach (config('assignment_menus.modes', []) as $mode => $definition) {
-            $menuKeys = array_keys(config("assignment_menus.types.{$definition['type']}.menus", []));
-            if (! $this->hasAnyAssignmentMenu($menuKeys)) {
+            $type = $definition['type'] ?? $mode;
+            if (! $this->hasPenugasan($type)) {
                 continue;
             }
 
             $dashboardRoute = $definition['dashboard'];
-            $url = $this->hasFeature($this->dashboardMenuForMode($definition['type']))
-                ? route($dashboardRoute)
-                : null;
-
-            if (! $url) {
-                foreach ($definition['routes'] as $menuKey => $routeName) {
-                    if ($this->hasFeature($menuKey) && \Illuminate\Support\Facades\Route::has($routeName)) {
-                        $url = route($routeName);
-                        break;
-                    }
-                }
-            }
-
-            if ($url) {
-                $modes[$mode] = [
-                    'label' => $definition['label'],
-                    'url' => $url,
-                ];
-            }
+            $modes[$type] = [
+                'label' => $definition['label'],
+                'route' => $dashboardRoute,
+                'url' => route($dashboardRoute),
+            ];
         }
 
         return $modes;
     }
 
-    private function dashboardMenuForMode(string $type): string
+    public function getDefaultPenugasan(): ?string
     {
-        return match ($type) {
-            'operator' => 'operator.dashboard',
-            'ppdb' => 'ppdb.dashboard',
-            'wali' => 'wali.dashboard',
-            'guru' => 'guru.dashboard',
-            'ekskul' => 'ekskul.dashboard',
-            default => '',
-        };
+        $modes = $this->getAssignmentModes();
+        $active = session('active_penugasan');
+
+        return isset($modes[$active]) ? $active : array_key_first($modes);
     }
 
     public function getNameAttribute()

@@ -82,35 +82,35 @@ class EnsureAssignmentMiddlewareTest extends TestCase
         ]);
 
         Route::middleware(['web', 'auth', 'penugasan:operator'])
-            ->get('/guru/__test-penugasan-context', fn () => response('ok'));
+            ->get('/kepsek/__test-penugasan-context', fn () => response('ok'));
 
         $this->actingAs($user)
             ->withSession(['active_penugasan' => 'wali'])
-            ->get('/guru/__test-penugasan-context')
+            ->get('/kepsek/__test-penugasan-context')
             ->assertOk()
             ->assertSessionHas('active_penugasan', 'operator');
 
         $withoutAssignment = $this->userWithJabatan('Guru');
 
         $this->actingAs($withoutAssignment)
-            ->get('/guru/__test-penugasan-context')
+            ->get('/kepsek/__test-penugasan-context')
             ->assertForbidden();
     }
 
     public function test_jabatan_middleware_requires_exact_employee_jabatan(): void
     {
         Route::middleware(['web', 'auth', 'jabatan:Guru'])
-            ->get('/guru/__test-jabatan', fn () => response('ok'));
+            ->get('/kepsek/__test-jabatan', fn () => response('ok'));
 
         $guru = $this->userWithJabatan('Guru');
         $operator = $this->userWithJabatan('Operator Sekolah');
 
         $this->actingAs($guru)
-            ->get('/guru/__test-jabatan')
+            ->get('/kepsek/__test-jabatan')
             ->assertOk();
 
         $this->actingAs($operator)
-            ->get('/guru/__test-jabatan')
+            ->get('/kepsek/__test-jabatan')
             ->assertForbidden();
     }
 
@@ -129,7 +129,12 @@ class EnsureAssignmentMiddlewareTest extends TestCase
             'approval_status' => 'approved',
             'is_active' => true,
         ]);
+        $adminEmployee = DataKepegawaian::create([
+            'nama' => 'Kepala Sekolah Assignment Publish Test',
+            'jabatan' => 'Kepala Sekolah',
+        ]);
         $admin = User::factory()->create([
+            'pegawai_id' => $adminEmployee->id,
             'role' => 'superadmin',
             'approval_status' => 'approved',
             'is_active' => true,
@@ -148,7 +153,7 @@ class EnsureAssignmentMiddlewareTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->postJson(route('superadmin.manajemen-penugasan.publish'), ['ids' => [$assignment->id]])
+            ->postJson(route('kepsek.manajemen-penugasan.publish'), ['ids' => [$assignment->id]])
             ->assertOk();
 
         $this->assertDatabaseHas('penugasans', [

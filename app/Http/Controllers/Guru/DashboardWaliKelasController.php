@@ -239,8 +239,7 @@ class DashboardWaliKelasController extends Controller
             5
         );
 
-        return view(
-            'guru.dashboard-walikelas.index',
+        return view('guru.dashboard-walikelas.index',
             compact(
                 'kelas',
                 'totalSiswa',

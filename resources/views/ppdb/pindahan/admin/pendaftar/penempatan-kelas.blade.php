@@ -27,7 +27,7 @@
                                 <td>{{ $item->nama }}</td>
                                 <td>Kelas {{ $item->tingkat_tujuan }}</td>
                                 <td>
-                                    <form method="POST" action="{{ route('operator.pindahan.penempatan-kelas.simpan', $item) }}" class="d-flex gap-2">
+                                    <form method="POST" action="{{ route('ppdb.pindahan.penempatan-kelas.simpan', $item) }}" class="d-flex gap-2">
                                         @csrf
                                         <select name="kelas_id" class="form-select form-select-sm" required>
                                             <option value="">Pilih Kelas</option>

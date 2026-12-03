@@ -43,8 +43,7 @@ class SiswaController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view(
-            'superadmin.siswa.index',
+        return view('superadmin.siswa.index',
             [
                 'siswa'      => $siswa,
                 'angkatan'   => Angkatan::all(),
@@ -61,8 +60,7 @@ class SiswaController extends Controller
             'ppdb',
         ]);
 
-        return view(
-            'superadmin.siswa.show',
+        return view('superadmin.siswa.show',
             compact('siswa')
         );
     }

@@ -53,7 +53,7 @@
         <div class="card-body">
 
             <form
-                action="{{ route('guru.ekskul.jurnal.store') }}"
+                action="{{ route('ekskul.jurnal.store') }}"
                 method="POST"
             >
 
@@ -208,7 +208,7 @@
                             <td>
 
                                 <form
-                                    action="{{ route('guru.ekskul.jurnal.destroy', $item->id) }}"
+                                    action="{{ route('ekskul.jurnal.destroy', $item->id) }}"
                                     method="POST"
                                 >
 

@@ -11,11 +11,11 @@
             ],
             [
                 'label' => 'Data Kepegawaian',
-                'url' => route('superadmin.pegawai-changes.employees'),
+                'url' => route('kepsek.pegawai-changes.employees'),
             ],
             [
                 'label' => 'Monitoring Perubahan Data Kepegawaian',
-                'url' => route('superadmin.pegawai-changes.index'),
+                'url' => route('kepsek.pegawai-changes.index'),
             ],
             [
                 'label' => 'Detail Monitoring Pengajuan',                
@@ -67,6 +67,6 @@
         </div>
     @endforeach
 
-    <a href="{{ route('superadmin.pegawai-changes.index') }}" class="btn btn-outline-secondary">Kembali ke Monitoring</a>
+    <a href="{{ route('kepsek.pegawai-changes.index') }}" class="btn btn-outline-secondary">Kembali ke Monitoring</a>
 </x-table.page>
 @endsection

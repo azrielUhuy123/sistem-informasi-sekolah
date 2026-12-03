@@ -265,7 +265,7 @@ class DataKepegawaianController extends Controller
             ->orderBy('id', 'asc')
             ->get();
 
-        return view('kepsek.datakepegawaian.approval', compact('data'));
+        return view('superadmin.datakepegawaian.approval', compact('data'));
     }
 
     private function normalizeNumber($value)

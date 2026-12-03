@@ -6,7 +6,7 @@
 
 <h3>Edit User</h3>
 
-<form method="POST" action="{{ route('superadmin.users.update', $user) }}">
+<form method="POST" action="{{ route('kepsek.users.update', $user) }}">
     @csrf
     @method('PUT')
 
@@ -29,7 +29,7 @@
     </div>
 
     <button class="btn btn-primary">Simpan</button>
-    <a href="{{ route('superadmin.users.index') }}" class="btn btn-secondary">Kembali</a>
+    <a href="{{ route('kepsek.users.index') }}" class="btn btn-secondary">Kembali</a>
 </form>
 
 @endsection

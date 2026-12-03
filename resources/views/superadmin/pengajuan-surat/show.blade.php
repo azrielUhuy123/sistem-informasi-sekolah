@@ -165,7 +165,7 @@
                 @if($pengajuan->status == 'pending' || $pengajuan->status == 'draft')
                     <div class="d-flex justify-content-end gap-2 mt-4">
                         <form
-                            action="{{ route('superadmin.pengajuan.tolak', $pengajuan->id) }}"
+                            action="{{ route('kepsek.pengajuan.tolak', $pengajuan->id) }}"
                             method="POST"
                         >
                             @csrf
@@ -182,7 +182,7 @@
                             </button>
                         </form>
                         <form
-                            action="{{ route('superadmin.pengajuan.validasi', $pengajuan->id) }}"
+                            action="{{ route('kepsek.pengajuan.validasi', $pengajuan->id) }}"
                             method="POST"
                         >
                             @csrf
@@ -205,7 +205,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-2">
 
                 <a
-                    href="{{ route('superadmin.pengajuan-surat.index') }}"
+                    href="{{ route('kepsek.pengajuan-surat.index') }}"
                     class="btn btn-outline-secondary rounded-3"
                 >
                     <i class="bi bi-chevron-left me-1"></i> <span class="desc-add">Kembali</span>                    

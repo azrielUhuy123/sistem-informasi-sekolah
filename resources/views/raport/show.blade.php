@@ -72,7 +72,7 @@
             <div class="raport-meta">Peserta Didik / Tahun Pelajaran {{ current_tahun()?->tahun }} / Semester {{ current_tahun()?->semester }}</div>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('guru.raport.pdf', $siswa) }}" class="btn btn-outline-secondary">Download PDF</a>
+            <a href="{{ route('walikelas.raport.pdf', $siswa) }}" class="btn btn-outline-secondary">Download PDF</a>
             <button type="button" onclick="window.print()" class="btn btn-outline-secondary">Print Raport</button>
         </div>
     </header>

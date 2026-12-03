@@ -27,7 +27,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-superadmin-dokumen"
-                action="{{ route('superadmin.dokumen.surat') }}"
+                action="{{ route('kepsek.dokumen.surat') }}"
                 search-name="__dt_superadmin_dokumen_unused_search"
                 filter-name="kategori"
                 :filter-value="request('kategori')"

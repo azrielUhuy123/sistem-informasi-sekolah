@@ -24,7 +24,7 @@ class EkskulJadwalWorkflowTest extends TestCase
         $admin = $this->makeNotificationUser('admin');
 
         $this->actingAs($fixture['guruUser'])
-            ->post(route('guru.ekskul.jadwal.store'), [
+            ->post(route('ekskul.jadwal.store'), [
                 'hari_id' => $fixture['hari']->id,
                 'jam_mulai' => '08:00',
                 'jam_selesai' => '09:00',
@@ -37,13 +37,13 @@ class EkskulJadwalWorkflowTest extends TestCase
         $this->assertSame(0, $fixture['superAdmin']->notifications()->count());
 
         $this->actingAs($fixture['guruUser'])
-            ->from(route('guru.ekskul.jadwal.edit', $jadwal))
-            ->put(route('guru.ekskul.jadwal.update', $jadwal), [
+            ->from(route('ekskul.jadwal.edit', $jadwal))
+            ->put(route('ekskul.jadwal.update', $jadwal), [
                 'hari_id' => $fixture['hari']->id,
                 'jam_mulai' => '09:00',
                 'jam_selesai' => '10:00',
             ])
-            ->assertRedirect(route('guru.ekskul.validasi.index'))
+            ->assertRedirect(route('ekskul.validasi.index'))
             ->assertSessionHas('success');
 
         $this->assertSame('submitted', $jadwal->fresh()->status);
@@ -56,12 +56,12 @@ class EkskulJadwalWorkflowTest extends TestCase
         $this->assertExtracurricularNotification($fixture['secondSuperAdmin'], $fixture['ekskul']);
 
         $this->actingAs($fixture['guruUser'])
-            ->put(route('guru.ekskul.jadwal.update', $jadwal), [
+            ->put(route('ekskul.jadwal.update', $jadwal), [
                 'hari_id' => $fixture['hari']->id,
                 'jam_mulai' => '10:00',
                 'jam_selesai' => '11:00',
             ])
-            ->assertRedirect(route('guru.ekskul.validasi.index'))
+            ->assertRedirect(route('ekskul.validasi.index'))
             ->assertSessionHas('success');
 
         $this->assertSame(1, $fixture['superAdmin']->notifications()->count());
@@ -74,13 +74,13 @@ class EkskulJadwalWorkflowTest extends TestCase
         $jadwal = $this->makeSchedule($fixture, 'draft');
 
         $this->actingAs($fixture['guruUser'])
-            ->from(route('guru.ekskul.jadwal.edit', $jadwal))
-            ->put(route('guru.ekskul.jadwal.update', $jadwal), [
+            ->from(route('ekskul.jadwal.edit', $jadwal))
+            ->put(route('ekskul.jadwal.update', $jadwal), [
                 'hari_id' => $fixture['hari']->id,
                 'jam_mulai' => '',
                 'jam_selesai' => '10:00',
             ])
-            ->assertRedirect(route('guru.ekskul.jadwal.edit', $jadwal))
+            ->assertRedirect(route('ekskul.jadwal.edit', $jadwal))
             ->assertSessionHasErrors(['jam_mulai']);
 
         $this->assertSame('draft', $jadwal->fresh()->status);
@@ -93,12 +93,12 @@ class EkskulJadwalWorkflowTest extends TestCase
         $jadwal = $this->makeSchedule($fixture, 'rejected', 1, 'Please correct the time.');
 
         $this->actingAs($fixture['guruUser'])
-            ->put(route('guru.ekskul.jadwal.update', $jadwal), [
+            ->put(route('ekskul.jadwal.update', $jadwal), [
                 'hari_id' => $fixture['hari']->id,
                 'jam_mulai' => '10:00',
                 'jam_selesai' => '11:00',
             ])
-            ->assertRedirect(route('guru.ekskul.validasi.index'))
+            ->assertRedirect(route('ekskul.validasi.index'))
             ->assertSessionHas('success');
 
         $this->assertSame('submitted', $jadwal->fresh()->status);
@@ -113,12 +113,12 @@ class EkskulJadwalWorkflowTest extends TestCase
         $jadwal = $this->makeSchedule($fixture, 'submitted', 1, 'Existing note');
 
         $this->actingAs($fixture['guruUser'])
-            ->put(route('guru.ekskul.jadwal.update', $jadwal), [
+            ->put(route('ekskul.jadwal.update', $jadwal), [
                 'hari_id' => $fixture['hari']->id,
                 'jam_mulai' => '15:00',
                 'jam_selesai' => '16:00',
             ])
-            ->assertRedirect(route('guru.ekskul.validasi.index'))
+            ->assertRedirect(route('ekskul.validasi.index'))
             ->assertSessionHas('success');
 
         $this->assertSame('submitted', $jadwal->fresh()->status);
@@ -135,13 +135,13 @@ class EkskulJadwalWorkflowTest extends TestCase
             $jadwal = $this->makeSchedule($fixture, $status, 1, 'Existing note');
 
             $this->actingAs($fixture['guruUser'])
-                ->from(route('guru.ekskul.jadwal.edit', $jadwal))
-                ->put(route('guru.ekskul.jadwal.update', $jadwal), [
+                ->from(route('ekskul.jadwal.edit', $jadwal))
+                ->put(route('ekskul.jadwal.update', $jadwal), [
                     'hari_id' => $fixture['hari']->id,
                     'jam_mulai' => '15:00',
                     'jam_selesai' => '16:00',
                 ])
-                ->assertRedirect(route('guru.ekskul.jadwal.edit', $jadwal))
+                ->assertRedirect(route('ekskul.jadwal.edit', $jadwal))
                 ->assertSessionHas('error');
 
             $this->assertSame($status, $jadwal->fresh()->status);
@@ -158,7 +158,7 @@ class EkskulJadwalWorkflowTest extends TestCase
         $jadwal = $this->makeSchedule($fixture, 'draft');
 
         $this->actingAs($otherGuru['user'])
-            ->put(route('guru.ekskul.jadwal.update', $jadwal), [
+            ->put(route('ekskul.jadwal.update', $jadwal), [
                 'hari_id' => $fixture['hari']->id,
                 'jam_mulai' => '09:00',
                 'jam_selesai' => '10:00',
@@ -184,7 +184,7 @@ class EkskulJadwalWorkflowTest extends TestCase
         $historicalPublished = $this->makeSchedule($fixture, 'published', 4, null, $fixture['previousYear']);
 
         $this->actingAs($fixture['superAdmin'])
-            ->post(route('superadmin.monitoring-ekskul.approve', $fixture['ekskul']))
+            ->post(route('kepsek.monitoring-ekskul.approve', $fixture['ekskul']))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -217,7 +217,7 @@ class EkskulJadwalWorkflowTest extends TestCase
         $historicalPublished = $this->makeSchedule($fixture, 'published', 3, null, $fixture['previousYear']);
 
         $this->actingAs($fixture['superAdmin'])
-            ->post(route('superadmin.monitoring-ekskul.reject', $fixture['ekskul']), [
+            ->post(route('kepsek.monitoring-ekskul.reject', $fixture['ekskul']), [
                 'catatan' => 'Please revise the schedule.',
             ])
             ->assertRedirect()
@@ -243,20 +243,20 @@ class EkskulJadwalWorkflowTest extends TestCase
         $submitted = $this->makeSchedule($fixture, 'submitted');
 
         $this->actingAs($fixture['guruUser'])
-            ->post(route('superadmin.monitoring-ekskul.approve', $fixture['ekskul']))
-            ->assertRedirect(route('guru.ekskul.dashboard'));
+            ->post(route('kepsek.monitoring-ekskul.approve', $fixture['ekskul']))
+            ->assertForbidden();
 
         $this->assertSame('submitted', $submitted->fresh()->status);
-        $this->get(route('guru.ekskul.dashboard'))->assertOk();
+        $this->get(route('ekskul.dashboard'))->assertOk();
 
         $this->actingAs($fixture['superAdmin'])
-            ->post(route('superadmin.monitoring-ekskul.approve', $fixture['ekskul']))
+            ->post(route('kepsek.monitoring-ekskul.approve', $fixture['ekskul']))
             ->assertRedirect()
             ->assertSessionHas('success');
         $this->assertSame('approved', $submitted->fresh()->status);
 
         $this->actingAs($fixture['superAdmin'])
-            ->post(route('superadmin.monitoring-ekskul.reject', $fixture['ekskul']), [
+            ->post(route('kepsek.monitoring-ekskul.reject', $fixture['ekskul']), [
                 'catatan' => 'Rejected after approval attempt.',
             ])
             ->assertRedirect()
@@ -274,7 +274,7 @@ class EkskulJadwalWorkflowTest extends TestCase
         $historicalPublished = $this->makeSchedule($fixture, 'published', 2, null, $fixture['previousYear']);
 
         $this->actingAs($fixture['superAdmin'])
-            ->post(route('superadmin.monitoring-ekskul.publish', $fixture['ekskul']))
+            ->post(route('kepsek.monitoring-ekskul.publish', $fixture['ekskul']))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -294,14 +294,14 @@ class EkskulJadwalWorkflowTest extends TestCase
         $publishedTwo = $this->makeSchedule($fixture, 'published', 2);
 
         $this->actingAs($fixture['superAdmin'])
-            ->post(route('superadmin.monitoring-ekskul.approve', $fixture['ekskul']))
+            ->post(route('kepsek.monitoring-ekskul.approve', $fixture['ekskul']))
             ->assertRedirect()
             ->assertSessionHas('error', 'Masih terdapat jadwal yang bentrok.');
 
         $this->assertSame('submitted', $submitted->fresh()->status);
 
         $this->actingAs($fixture['superAdmin'])
-            ->post(route('superadmin.monitoring-ekskul.publish', $fixture['ekskul']))
+            ->post(route('kepsek.monitoring-ekskul.publish', $fixture['ekskul']))
             ->assertRedirect()
             ->assertSessionHas('error', 'Masih terdapat jadwal yang bentrok.');
 
@@ -332,12 +332,17 @@ class EkskulJadwalWorkflowTest extends TestCase
             'tahun_ajaran_id' => $activeYear->id,
         ]);
 
+        $superAdminPegawai = DataKepegawaian::create([
+            'nama' => 'Kepala Sekolah Ekskul Test',
+            'jabatan' => 'Kepala Sekolah',
+        ]);
         $superAdmin = User::create([
             'name' => 'SuperAdmin test',
             'email' => 'superadmin-'.uniqid().'@example.test',
             'username' => 'superadmin-'.uniqid(),
             'password' => 'test-password',
             'role' => 'superadmin',
+            'pegawai_id' => $superAdminPegawai->id,
             'approval_status' => 'approved',
             'is_active' => true,
         ]);
@@ -378,7 +383,7 @@ class EkskulJadwalWorkflowTest extends TestCase
             'message' => "Pengajuan jadwal ekstrakurikuler {$ekskul->nama} menunggu pemeriksaan SuperAdmin.",
             'category' => 'jadwal',
             'priority' => 'action_required',
-            'action_url' => route('superadmin.monitoring-ekskul.show', $ekskul),
+            'action_url' => route('kepsek.monitoring-ekskul.show', $ekskul),
             'action_label' => 'Lihat Pengajuan',
             'entity_type' => Ekskul::class,
             'entity_id' => $ekskul->getKey(),

@@ -38,7 +38,7 @@
                 </dl>
                 @if ($item->status === 'rejected' && ! $item->resubmissions()->exists())
                     <a class="btn btn-sm btn-outline-primary mt-3"
-                        href="{{ route('guru.pegawai-changes.create', ['retry' => $item->id]) }}">
+                        href="{{ route('profile.pegawai-changes.create', ['retry' => $item->id]) }}">
                         Ajukan Ulang Item
                     </a>
                 @endif
@@ -46,6 +46,6 @@
         </div>
     @endforeach
 
-    <a href="{{ route('guru.pegawai-changes.index') }}" class="btn btn-outline-secondary">Kembali ke Riwayat</a>
+    <a href="{{ route('profile.pegawai-changes.index') }}" class="btn btn-outline-secondary">Kembali ke Riwayat</a>
 </div>
 @endsection

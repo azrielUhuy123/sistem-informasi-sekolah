@@ -17,8 +17,7 @@ class ElearningController extends Controller
 
             $mapels = collect();
 
-            return view(
-                'siswa.elearning.index',
+            return view('siswa.elearning.index',
                 compact('mapels')
             );
         }
@@ -36,8 +35,7 @@ class ElearningController extends Controller
             ->get()
             ->groupBy('mapel_id');
 
-        return view(
-            'siswa.elearning.index',
+        return view('siswa.elearning.index',
             compact('mapels')
         );
     }
@@ -70,8 +68,7 @@ class ElearningController extends Controller
             ->latest()
             ->paginate(12);
 
-        return view(
-            'siswa.elearning.mapel',
+        return view('siswa.elearning.mapel',
             compact(
                 'forums',
                 'mapel'
@@ -106,8 +103,7 @@ class ElearningController extends Controller
             abort(403);
         }
 
-        return view(
-            'siswa.elearning.show',
+        return view('siswa.elearning.show',
             compact('forum')
         );
     }

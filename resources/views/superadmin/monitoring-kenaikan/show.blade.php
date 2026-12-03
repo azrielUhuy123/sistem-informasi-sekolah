@@ -203,13 +203,13 @@
                             </tr>
                         @endforelse
                     </tbody>
-                </table>                       
+                </table>
         </div>
         <div class="d-flex justify-content-between align-items-center mt-4">
-            <a href="{{ route('superadmin.monitoring-kenaikan.index') }}" 
+            <a href="{{ route('kepsek.monitoring-kenaikan.index') }}"
             class="btn btn-outline-secondary rounded-3">
                 <i class="bi bi-chevron-left me-1"></i> Kembali
-            </a>    
+            </a>
         </div>
     </x-table.card>
 </x-table.page>
@@ -221,7 +221,7 @@
                 <h5 class="modal-title fw-bold">Tolak Pengajuan Kenaikan Kelas</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="{{ route('superadmin.monitoring-kenaikan.reject', $kelas) }}" method="POST">
+            <form action="{{ route('kepsek.monitoring-kenaikan.reject', $kelas) }}" method="POST">
                 @csrf
                 @method('PATCH')
                 <div class="modal-body">
@@ -246,7 +246,7 @@
                 <h5 class="modal-title fw-bold">Persetujuan Akhir</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="{{ route('superadmin.monitoring-kenaikan.approve', $kelas) }}" method="POST">
+            <form action="{{ route('kepsek.monitoring-kenaikan.approve', $kelas) }}" method="POST">
                 @csrf
                 @method('PATCH')
                 <div class="modal-body">

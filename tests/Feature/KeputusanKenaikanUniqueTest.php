@@ -39,7 +39,7 @@ class KeputusanKenaikanUniqueTest extends TestCase
     public function test_one_student_can_save_one_decision_and_resave_updates_the_same_record(): void
     {
         $fixture = $this->makeWriterFixture();
-        $url = route('guru.kenaikan.store');
+        $url = route('walikelas.kenaikan.store');
 
         $this->actingAs($fixture['user'])
             ->post($url, ['keputusan' => [
@@ -83,11 +83,11 @@ class KeputusanKenaikanUniqueTest extends TestCase
             ->delete();
 
         $this->actingAs($fixture['user'])
-            ->from('/guru/kenaikan-kelas')
-            ->post(route('guru.kenaikan.store'), ['keputusan' => [
+            ->from(route('walikelas.kenaikan.index', [], false))
+            ->post(route('walikelas.kenaikan.store'), ['keputusan' => [
                 $fixture['siswa']->id => ['status' => 'naik', 'catatan' => null],
             ]])
-            ->assertRedirect('/guru/kenaikan-kelas')
+            ->assertRedirect(route('walikelas.kenaikan.index', [], false))
             ->assertSessionHasErrors('keputusan');
 
         $this->assertSame(0, KeputusanKenaikan::where('siswa_id', $fixture['siswa']->id)
@@ -107,11 +107,11 @@ class KeputusanKenaikanUniqueTest extends TestCase
             ->update(['kelas_id' => $otherClass->id]);
 
         $this->actingAs($fixture['user'])
-            ->from('/guru/kenaikan-kelas')
-            ->post(route('guru.kenaikan.store'), ['keputusan' => [
+            ->from(route('walikelas.kenaikan.index', [], false))
+            ->post(route('walikelas.kenaikan.store'), ['keputusan' => [
                 $fixture['siswa']->id => ['status' => 'naik', 'catatan' => null],
             ]])
-            ->assertRedirect('/guru/kenaikan-kelas')
+            ->assertRedirect(route('walikelas.kenaikan.index', [], false))
             ->assertSessionHasErrors('keputusan');
 
         $this->assertSame(0, KeputusanKenaikan::where('siswa_id', $fixture['siswa']->id)
@@ -135,7 +135,7 @@ class KeputusanKenaikanUniqueTest extends TestCase
         ]);
 
         $this->actingAs($fixture['user'])
-            ->post(route('guru.kenaikan.store'), ['keputusan' => [
+            ->post(route('walikelas.kenaikan.store'), ['keputusan' => [
                 $fixture['siswa']->id => ['status' => 'tinggal', 'catatan' => 'Tidak boleh mengubah final'],
             ]])
             ->assertRedirect();
@@ -179,9 +179,9 @@ class KeputusanKenaikanUniqueTest extends TestCase
         ]);
 
         $this->actingAs($fixture['user'])
-            ->from('/guru/kenaikan-kelas')
-            ->patch(route('guru.kenaikan.submit'))
-            ->assertRedirect('/guru/kenaikan-kelas')
+            ->from(route('walikelas.kenaikan.index', [], false))
+            ->patch(route('walikelas.kenaikan.submit'))
+            ->assertRedirect(route('walikelas.kenaikan.index', [], false))
             ->assertSessionHasErrors('keputusan');
 
         foreach ($decisions as $decision) {
@@ -207,7 +207,7 @@ class KeputusanKenaikanUniqueTest extends TestCase
         ]);
 
         $this->actingAs($fixture['user'])
-            ->patch(route('guru.kenaikan.submit'))
+            ->patch(route('walikelas.kenaikan.submit'))
             ->assertRedirect();
 
         $this->assertSame('pending', $decision->fresh()->approval_status);
@@ -226,14 +226,14 @@ class KeputusanKenaikanUniqueTest extends TestCase
         $this->assertSame('akademik', $notification->data['category']);
         $this->assertSame('action_required', $notification->data['priority']);
         $this->assertSame(
-            route('superadmin.monitoring-kenaikan.index'),
+            route('kepsek.monitoring-kenaikan.index'),
             $notification->data['action_url']
         );
         $this->assertSame(KeputusanKenaikan::class, $notification->data['entity_type']);
         $this->assertSame($decision->id, $notification->data['entity_id']);
 
         $this->actingAs($fixture['user'])
-            ->patch(route('guru.kenaikan.submit'))
+            ->patch(route('walikelas.kenaikan.submit'))
             ->assertRedirect();
 
         $this->assertSame('pending', $decision->fresh()->approval_status);
@@ -258,7 +258,7 @@ class KeputusanKenaikanUniqueTest extends TestCase
         ]);
 
         $this->actingAs($fixture['user'])
-            ->patch(route('guru.kenaikan.submit'))
+            ->patch(route('walikelas.kenaikan.submit'))
             ->assertRedirect();
 
         $this->assertSame('pending', $decision->fresh()->approval_status);
@@ -276,14 +276,14 @@ class KeputusanKenaikanUniqueTest extends TestCase
         $this->assertSame('akademik', $notification->data['category']);
         $this->assertSame('action_required', $notification->data['priority']);
         $this->assertSame(
-            route('superadmin.monitoring-kenaikan.index'),
+            route('kepsek.monitoring-kenaikan.index'),
             $notification->data['action_url']
         );
         $this->assertSame(KeputusanKenaikan::class, $notification->data['entity_type']);
         $this->assertSame($decision->id, $notification->data['entity_id']);
 
         $this->actingAs($fixture['user'])
-            ->patch(route('guru.kenaikan.submit'))
+            ->patch(route('walikelas.kenaikan.submit'))
             ->assertRedirect();
 
         $this->assertSame('pending', $decision->fresh()->approval_status);
@@ -326,7 +326,7 @@ class KeputusanKenaikanUniqueTest extends TestCase
         ]);
 
         $this->actingAs($fixture['user'])
-            ->patch(route('guru.kenaikan.submit'))
+            ->patch(route('walikelas.kenaikan.submit'))
             ->assertRedirect();
 
         $this->assertSame('pending', $draft->fresh()->approval_status);
@@ -361,7 +361,7 @@ class KeputusanKenaikanUniqueTest extends TestCase
         ]);
 
         $this->actingAs($fixture['user'])
-            ->patch(route('guru.kenaikan.submit'))
+            ->patch(route('walikelas.kenaikan.submit'))
             ->assertRedirect();
 
         $this->assertSame('pending', $draft->fresh()->approval_status);
@@ -464,7 +464,7 @@ class KeputusanKenaikanUniqueTest extends TestCase
         });
 
         $response = $this->actingAs($fixture['user'])
-            ->post(route('guru.kenaikan.store'), ['keputusan' => [
+            ->post(route('walikelas.kenaikan.store'), ['keputusan' => [
                 $siswaId => ['status' => 'naik', 'catatan' => 'Request pemenang'],
             ]]);
 

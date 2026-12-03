@@ -21,8 +21,7 @@ class NomorSuratSiswaController extends Controller
             ->latest()
             ->get();
 
-        return view(
-            'siswa.nomor-surat.index',
+        return view('siswa.nomor-surat.index',
             compact('nomorSurat')
         );
     }

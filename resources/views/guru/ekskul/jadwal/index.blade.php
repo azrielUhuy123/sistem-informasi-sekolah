@@ -42,7 +42,7 @@
                 </div>                
             </div>
 
-            <form action="{{ route('guru.ekskul.jadwal.store') }}" method="POST">
+            <form action="{{ route('ekskul.jadwal.store') }}" method="POST">
                 @csrf
 
                 <div class="row g-3 align-items-end">
@@ -154,7 +154,7 @@
                                             <li>
                                                 <a
                                                     class="dropdown-item"
-                                                    href="{{ route('guru.ekskul.jadwal.edit', $j->id) }}"
+                                                    href="{{ route('ekskul.jadwal.edit', $j->id) }}"
                                                 >
                                                     <i class="bi bi-pencil-square me-2"></i>
                                                     Edit
@@ -162,7 +162,7 @@
                                             </li>
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
-                                                <form action="{{ route('guru.ekskul.jadwal.destroy', $j->id) }}" method="POST">
+                                                <form action="{{ route('ekskul.jadwal.destroy', $j->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE') 
                                                     <button

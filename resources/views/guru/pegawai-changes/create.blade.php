@@ -21,7 +21,7 @@
         </div>
     @endif
 
-    <form action="{{ route('guru.pegawai-changes.store') }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('profile.pegawai-changes.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @if ($retryItem)
             <input type="hidden" name="resubmits[{{ $retryItem->field }}]" value="{{ $retryItem->id }}">
@@ -76,7 +76,7 @@
         @endforeach
 
         <div class="d-flex justify-content-between">
-            <a href="{{ route('guru.pegawai-changes.index') }}" class="btn btn-outline-secondary">Kembali</a>
+            <a href="{{ route('profile.pegawai-changes.index') }}" class="btn btn-outline-secondary">Kembali</a>
             <button type="submit" class="btn btn-primary">Kirim Pengajuan</button>
         </div>
     </form>

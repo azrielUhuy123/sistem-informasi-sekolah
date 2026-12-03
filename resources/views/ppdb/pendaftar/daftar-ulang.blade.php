@@ -134,7 +134,7 @@
                             @if($item->status_daftar_ulang === 'sudah' && !$item->siswa_id)
 
                             <form
-                                action="{{ route('operator.ppdb.daftar-ulang.konfirmasi',$item) }}"
+                                action="{{ route('ppdb.daftar-ulang.konfirmasi',$item) }}"
                                 method="POST"
                             >
 

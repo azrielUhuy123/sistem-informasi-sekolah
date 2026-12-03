@@ -22,7 +22,7 @@ class PpdbQuotaEnforcementTest extends TestCase
         $pendaftar = $this->makePendaftar($tahunAjaran);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.pendaftar.terima', $pendaftar))
+            ->post(route('ppdb.pendaftar.terima', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('success', 'Pendaftar berhasil diterima.');
 
@@ -38,7 +38,7 @@ class PpdbQuotaEnforcementTest extends TestCase
         $pendaftar = $this->makePendaftar($tahunAjaran);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.pendaftar.terima', $pendaftar))
+            ->post(route('ppdb.pendaftar.terima', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('error', 'Kuota PPDB untuk tahun ajaran ini telah penuh.');
 
@@ -59,7 +59,7 @@ class PpdbQuotaEnforcementTest extends TestCase
         $pendaftarTahunB = $this->makePendaftar($tahunB);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.pendaftar.terima', $pendaftarTahunB))
+            ->post(route('ppdb.pendaftar.terima', $pendaftarTahunB))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -73,7 +73,7 @@ class PpdbQuotaEnforcementTest extends TestCase
         $pendaftar = $this->makePendaftar($tahunAjaran, 'pending', false);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.pendaftar.terima', $pendaftar))
+            ->post(route('ppdb.pendaftar.terima', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('error', 'Kartu keluarga, KTP orang tua, dan foto wajib tersedia sebelum pendaftar diterima.');
 
@@ -86,7 +86,7 @@ class PpdbQuotaEnforcementTest extends TestCase
         $pendaftar = $this->makePendaftar($tahunAjaran);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.pendaftar.terima', $pendaftar))
+            ->post(route('ppdb.pendaftar.terima', $pendaftar))
             ->assertRedirect()
             ->assertSessionHas('error', 'Konfigurasi PPDB untuk Tahun Ajaran pendaftar tidak ditemukan.');
 
@@ -104,7 +104,7 @@ class PpdbQuotaEnforcementTest extends TestCase
         $this->makePendaftar($tahunB, 'diterima');
 
         $this->actingAs($this->makeTu())
-            ->get(route('operator.ppdb.dashboard'))
+            ->get(route('ppdb.dashboard'))
             ->assertOk()
             ->assertViewHas('kuota', 2)
             ->assertViewHas('diterima', 1)
@@ -119,14 +119,14 @@ class PpdbQuotaEnforcementTest extends TestCase
         $this->makeSetting($tahunA, 2);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.pengaturan.store'), [
+            ->post(route('ppdb.pengaturan.store'), [
                 'tahun_ajaran_id' => $tahunB->id,
                 'tanggal_mulai' => '2026-01-01',
                 'tanggal_selesai' => '2026-06-30',
                 'kuota' => 3,
                 'status' => 'dibuka',
             ])
-            ->assertRedirect(route('operator.ppdb.pengaturan.index', ['tahun_ajaran_id' => $tahunB->id]))
+            ->assertRedirect(route('ppdb.pengaturan.index', ['tahun_ajaran_id' => $tahunB->id]))
             ->assertSessionHas('success');
 
         $this->assertSame(2, PpdbSetting::where('tahun_ajaran_id', $tahunA->id)->value('kuota'));
@@ -149,14 +149,14 @@ class PpdbQuotaEnforcementTest extends TestCase
         $setting = $this->makeSetting($tahunAjaran, 2);
 
         $this->actingAs($this->makeTu())
-            ->post(route('operator.ppdb.pengaturan.store'), [
+            ->post(route('ppdb.pengaturan.store'), [
                 'tahun_ajaran_id' => $tahunAjaran->id,
                 'tanggal_mulai' => '2026-02-01',
                 'tanggal_selesai' => '2026-07-31',
                 'kuota' => 4,
                 'status' => 'dibuka',
             ])
-            ->assertRedirect(route('operator.ppdb.pengaturan.index', ['tahun_ajaran_id' => $tahunAjaran->id]))
+            ->assertRedirect(route('ppdb.pengaturan.index', ['tahun_ajaran_id' => $tahunAjaran->id]))
             ->assertSessionHas('success');
 
         $this->assertSame(1, PpdbSetting::where('tahun_ajaran_id', $tahunAjaran->id)->count());

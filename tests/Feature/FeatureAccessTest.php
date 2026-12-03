@@ -51,11 +51,11 @@ class FeatureAccessTest extends TestCase
             'allowed' => true,
         ]);
 
-        $this->assertSame('/guru/pegawai/perubahan', $teacher->getDashboardUrl());
+        $this->assertSame(route('dashboard'), $teacher->getDashboardUrl());
         $this->assertFalse($teacher->hasFeature('operator.ppdb'));
         $this->assertFalse($teacher->hasFeature('guru.academic'));
         $this->actingAs($teacher)
-            ->get(route('operator.ppdb.dashboard'))
+            ->get(route('ppdb.dashboard'))
             ->assertForbidden();
     }
 
@@ -67,10 +67,10 @@ class FeatureAccessTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->assertSame('/', $legacyUser->getDashboardUrl());
+        $this->assertSame(route('dashboard'), $legacyUser->getDashboardUrl());
         $this->assertFalse($legacyUser->hasFeature('operator.academic'));
         $this->actingAs($legacyUser)
-            ->get(route('guru.dashboard-gurubidang'))
+            ->get(route('guru-bidang.dashboard'))
             ->assertForbidden();
     }
 
@@ -84,7 +84,7 @@ class FeatureAccessTest extends TestCase
             'password' => 'test-password',
         ]);
 
-        $response->assertRedirect(route('operator.datakepegawaian.index'));
+        $response->assertRedirect(route('operator.dashboard'));
         $this->get(route('operator.datakepegawaian.index'))->assertOk();
         $this->get(route('operator.pegawai-changes.index'))
             ->assertOk()
@@ -93,7 +93,7 @@ class FeatureAccessTest extends TestCase
             ->assertRedirect(route('operator.pegawai-changes.index'));
     }
 
-    public function test_guru_without_academic_assignment_lands_on_own_employee_workflow(): void
+    public function test_guru_without_assignment_lands_on_general_dashboard(): void
     {
         $employee = DataKepegawaian::create([
             'nama' => 'Guru Tanpa Penugasan',
@@ -116,8 +116,8 @@ class FeatureAccessTest extends TestCase
             'password' => 'teacher-password-123',
         ]);
 
-        $response->assertRedirect(route('guru.pegawai-changes.index'));
-        $this->get(route('guru.pegawai-changes.index'))->assertOk();
+        $response->assertRedirect(route('dashboard'));
+        $this->get(route('dashboard'))->assertOk();
         $this->assertAuthenticatedAs($teacher);
     }
 
@@ -136,8 +136,8 @@ class FeatureAccessTest extends TestCase
 
         $this->assertTrue($kepsek->hasFeature('operator.students'));
         $this->actingAs($student)
-            ->get(route('superadmin.manajemen-penugasan.index'))
-            ->assertRedirect();
+            ->get(route('kepsek.manajemen-penugasan.index'))
+            ->assertForbidden();
     }
 
     public function test_feature_access_ui_is_limited_to_students(): void
@@ -157,7 +157,7 @@ class FeatureAccessTest extends TestCase
         ]);
 
         $this->actingAs($kepsek)
-            ->get(route('superadmin.feature-access.edit', $teacher))
+            ->get(route('kepsek.feature-access.edit', $teacher))
             ->assertForbidden();
     }
 

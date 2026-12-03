@@ -12,11 +12,11 @@
             ],
             [
                 'label' => 'Data Kepegawaian',
-                'url' => route('superadmin.pegawai-changes.employees'),
+                'url' => route('kepsek.pegawai-changes.employees'),
             ],
             [
                 'label' => 'Persetujuan Pegawai Baru',
-                'url' => route('superadmin.datakepegawaian.approval'),
+                'url' => route('kepsek.datakepegawaian.approval'),
             ],
         ]"
     />
@@ -41,25 +41,25 @@
             <nav class="dt-employee-navigation" aria-label="Navigasi Manajemen Kepegawaian">
 
                 <a
-                    href="{{ route('superadmin.pegawai-changes.employees') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('superadmin.pegawai-changes.employees') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('superadmin.pegawai-changes.employees')) aria-current="page" @endif
+                    href="{{ route('kepsek.pegawai-changes.employees') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('kepsek.pegawai-changes.employees') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('kepsek.pegawai-changes.employees')) aria-current="page" @endif
                 >
                     Data Pegawai
                 </a>
 
                 <a
-                    href="{{ route('superadmin.datakepegawaian.approval') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('superadmin.datakepegawaian.approval') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('superadmin.datakepegawaian.approval')) aria-current="page" @endif
+                    href="{{ route('kepsek.datakepegawaian.approval') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('kepsek.datakepegawaian.approval') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('kepsek.datakepegawaian.approval')) aria-current="page" @endif
                 >
                     Pegawai Baru
                 </a>
 
                 <a
-                    href="{{ route('superadmin.pegawai-changes.index') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('superadmin.pegawai-changes.index') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('superadmin.pegawai-changes.index')) aria-current="page" @endif
+                    href="{{ route('kepsek.pegawai-changes.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('kepsek.pegawai-changes.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('kepsek.pegawai-changes.index')) aria-current="page" @endif
                 >
                     Perubahan Data
                 </a>
@@ -69,7 +69,7 @@
         <x-slot:toolbar>
             <x-table.toolbar
                 table-id="dt-superadmin-kepegawaian"
-                action="{{ route('superadmin.datakepegawaian.approval') }}"
+                action="{{ route('kepsek.datakepegawaian.approval') }}"
                 :searchable="true"
                 search-name="search"
                 search-value="{{ $search }}"
@@ -164,7 +164,7 @@
                                     <div class="d-flex flex-wrap gap-2">
 
                                         <form
-                                            action="{{ route('superadmin.datakepegawaian.approve', $row->id) }}"
+                                            action="{{ route('kepsek.datakepegawaian.approve', $row->id) }}"
                                             method="POST"
                                         >
                                             @csrf
@@ -194,7 +194,7 @@
                                 
                             </td>
                             <td data-dt-column="action">
-                                <a class="btn btn-sm btn-outline-primary dt-siswa-detail" href="{{ route('superadmin.datakepegawaian.show', [
+                                <a class="btn btn-sm btn-outline-primary dt-siswa-detail" href="{{ route('kepsek.datakepegawaian.show', [
                                     $row,
                                     'from' => 'pegawai-baru',
                                 ]) }}">Detail <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
@@ -248,7 +248,7 @@
                 <div class="modal-content border-0 shadow">
 
                     <form
-                        action="{{ route('superadmin.datakepegawaian.reject', $row->id) }}"
+                        action="{{ route('kepsek.datakepegawaian.reject', $row->id) }}"
                         method="POST"
                     >
 

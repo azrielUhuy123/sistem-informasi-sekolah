@@ -27,9 +27,9 @@ use App\Http\Controllers\SuperAdmin\FeatureAccessController;
 use App\Http\Controllers\SuperAdmin\ManajemenPenugasanController;
 use App\Http\Controllers\SuperAdmin\PegawaiChangeMonitoringController;
 
-Route::middleware(['auth', 'approved', 'role:superadmin'])
-    ->prefix('superadmin')
-    ->name('superadmin.')
+Route::middleware(['auth', 'approved', 'jabatan:Kepala Sekolah'])
+    ->prefix('kepsek')
+    ->name('kepsek.')
     ->group(function () {
 
         Route::get('/dashboard', [DashboardController::class, 'index'])

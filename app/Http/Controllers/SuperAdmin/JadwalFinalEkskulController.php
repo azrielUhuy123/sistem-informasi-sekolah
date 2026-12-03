@@ -40,8 +40,7 @@ class JadwalFinalEkskulController extends Controller
             ][] = $item;
         }
 
-        return view(
-            'superadmin.jadwal-final-ekskul.index',
+        return view('superadmin.jadwal-final-ekskul.index',
             compact(
                 'hari',
                 'grid'

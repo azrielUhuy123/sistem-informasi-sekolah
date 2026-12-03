@@ -7,6 +7,7 @@
 @php
 
     $totalSiswa = $penempatan->count();
+    $assignmentRoutePrefix = session('active_penugasan') === 'wali' ? 'walikelas' : 'guru-bidang';
 
     $hadir = $penempatan->filter(function($p) use ($jadwal){
 
@@ -168,7 +169,7 @@
         </div>
 
         <form
-            action="{{ route('guru.absensi.store') }}"
+            action="{{ route($assignmentRoutePrefix . '.absensi.store') }}"
             method="POST">
 
             @csrf

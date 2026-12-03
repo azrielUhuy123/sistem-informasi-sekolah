@@ -48,8 +48,7 @@ class PublicController extends Controller
             );
         }
 
-        return view(
-                'ppdb.public.ppdb.form',
+        return view('ppdb.public.ppdb.form',
                 compact('setting')
         );
     }
@@ -447,16 +446,14 @@ class PublicController extends Controller
             $no
         )->firstOrFail();
 
-        return view(
-            'ppdb.public.bukti',
+        return view('ppdb.public.bukti',
             compact('data')
         );
     }
 
     public function statusForm()
     {
-        return view(
-            'ppdb.public.status'
+        return view('ppdb.public.status'
         );
     }
 
@@ -484,8 +481,7 @@ class PublicController extends Controller
                 );
         }
 
-        return view(
-            'ppdb.public.status',
+        return view('ppdb.public.status',
             [
                 'data' => $data,
                 'viaLink' => false,
@@ -529,16 +525,14 @@ class PublicController extends Controller
                 ->orderByDesc('id')
                 ->first();
 
-        return view(
-            'ppdb.public.informasi',
+        return view('ppdb.public.informasi',
             compact('setting', 'pindahanSetting', 'tahunAjaran')
         );
     }
 
     public function formDaftarUlang()
     {
-        return view(
-            'ppdb.public.daftar-ulang'
+        return view('ppdb.public.daftar-ulang'
         );
     }
 
@@ -644,8 +638,7 @@ class PublicController extends Controller
 
     public function statusByLink(PpdbPendaftar $pendaftar)
     {
-        return view(
-            'ppdb.public.status',
+        return view('ppdb.public.status',
             [
                 'data' => $pendaftar,
                 'viaLink' => true,

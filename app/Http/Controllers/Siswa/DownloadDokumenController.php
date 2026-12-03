@@ -16,8 +16,7 @@ class DownloadDokumenController extends Controller
             ->latest()
             ->get();
 
-        return view(
-            'siswa.download-dokumen.index',
+        return view('siswa.download-dokumen.index',
             compact('dokumen')
         );
     }

@@ -11,22 +11,17 @@ class LoginResponse implements LoginResponseContract
     {
         $user = Auth::user();
 
-        // Redirect berdasarkan role
-        switch ($user->role) {
-            case 'kepsek':
-            case 'superadmin':
-                return redirect('/superadmin/dashboard');
-
-            case 'guru':
-            case 'tu':
-                return redirect($user->getDashboardUrl());
-
-            case 'murid':
-            case 'siswa':
-                return redirect('/siswa/dashboard');
-
-            default:
-                return redirect('/dashboard');
+        if ($user->hasJabatan('Kepala Sekolah')) {
+            return redirect()->route('kepsek.dashboard');
         }
+
+        $activePenugasan = $user->getDefaultPenugasan();
+        if ($activePenugasan) {
+            $request->session()->put('active_penugasan', $activePenugasan);
+
+            return redirect()->route($user->getAssignmentModes()[$activePenugasan]['route']);
+        }
+
+        return redirect($user->getDashboardUrl());
     }
 }

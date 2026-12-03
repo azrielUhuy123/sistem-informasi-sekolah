@@ -52,7 +52,7 @@
             <i class="bi bi-chevron-right dropdown-arrow" id="arrowSekolah"></i>
         </button>
 
-        <div class="submenu {{ request()->is('operator/kelas*') || request()->is('operator/siswa*') || request()->is('operator/generate-nis*') || request()->is('operator/guru*') || request()->is('operator/jadwal-final*') || request()->is('operator/mapel*') || request()->is('operator/ekskul*') ? 'show' : '' }}" id="menuSekolah">
+        <div class="submenu {{ request()->routeIs('operator.kelas.*', 'operator.siswa.*', 'operator.generate-nis.*', 'operator.guru.*', 'operator.jadwal-final.*', 'operator.mapel.*', 'operator.ekskul.*') ? 'show' : '' }}" id="menuSekolah">
             @if($canClasses)
                 <a class="menu-item" href="{{ route('operator.kelas.index') }}">
                     <div class="menu-left"><i class="bi bi-people"></i><span>Kelas</span></div>
@@ -64,7 +64,7 @@
                 </a>
             @endif
             @if($canGenerateNis)
-                <a class="menu-item {{ request()->is('operator/generate-nis*') ? 'active' : '' }}" href="{{ route('operator.generate-nis.index') }}">
+                <a class="menu-item {{ request()->routeIs('operator.generate-nis.*') ? 'active' : '' }}" href="{{ route('operator.generate-nis.index') }}">
                     <div class="menu-left"><i class="bi bi-key"></i><span>Generate NIS</span></div>
                 </a>
             @endif
@@ -100,7 +100,7 @@
             <i class="bi bi-chevron-right dropdown-arrow" id="arrowArsip"></i>
         </button>
 
-        <div class="submenu {{ request()->is('operator/dokumen*') || request()->is('operator/pengajuan-surat*') || request()->is('operator/nomor-surat*') ? 'show' : '' }}" id="menuArsip">
+        <div class="submenu {{ request()->routeIs('operator.dokumen.*', 'operator.pengajuan-surat.*', 'operator.nomor-surat.*') ? 'show' : '' }}" id="menuArsip">
             <a class="menu-item {{ request()->routeIs('operator.dokumen.sekolah', 'operator.dokumen.siswa') ? 'active' : '' }}"
                 href="{{ route('operator.dokumen.sekolah') }}">
                 <div class="menu-left"><i class="bi bi-file-earmark-text"></i><span>Arsip Dokumen</span></div>

@@ -74,7 +74,7 @@
                                 @endif
                             </td>
                             <td data-dt-column="action">
-                                <a href="{{ route('superadmin.feature-access.edit', $user) }}" class="btn btn-sm btn-primary rounded-pill">
+                                <a href="{{ route('kepsek.feature-access.edit', $user) }}" class="btn btn-sm btn-primary rounded-pill">
                                     Atur Akses
                                 </a>
                             </td>

@@ -43,7 +43,7 @@ class UserController extends Controller
         $user->update($request->only('name', 'email', 'role'));
 
         return redirect()
-            ->route('superadmin.users.index')
+            ->route('kepsek.users.index')
             ->with('success', 'User berhasil diperbarui');
     }
 }

@@ -64,7 +64,7 @@
                         {{-- APPROVE --}}
                         <form
                             method="POST"
-                            action="{{ route('superadmin.monitoring-ekskul.approve', $ekskul->id) }}"
+                            action="{{ route('kepsek.monitoring-ekskul.approve', $ekskul->id) }}"
                         >
                             @csrf
                             <button
@@ -78,7 +78,7 @@
                         </form>                
                         <form
                             method="POST"
-                            action="{{ route('superadmin.monitoring-ekskul.publish', $ekskul->id) }}"
+                            action="{{ route('kepsek.monitoring-ekskul.publish', $ekskul->id) }}"
                         >
                             @csrf
                             
@@ -339,7 +339,7 @@
         <div class="d-flex justify-content-between align-items-center mt-4">
 
             <a
-                href="{{ route('superadmin.monitoring-ekskul.index') }}"
+                href="{{ route('kepsek.monitoring-ekskul.index') }}"
                 class="btn btn-outline-secondary rounded-3"
             >
                 <i class="bi bi-chevron-left me-1"></i>
@@ -365,7 +365,7 @@
 
             <form
                 method="POST"
-                action="{{ route('superadmin.monitoring-ekskul.reject', $ekskul->id) }}"
+                action="{{ route('kepsek.monitoring-ekskul.reject', $ekskul->id) }}"
             >
 
                 @csrf

@@ -36,8 +36,7 @@ class CatatanPembinaanController extends Controller
             )
             ->paginate(15);
 
-        return view(
-            'guru.ekskul.catatan.index',
+        return view('guru.ekskul.catatan.index',
             [
 
                 'ekskul' => $pembina->ekskul,

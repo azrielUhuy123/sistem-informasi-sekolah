@@ -18,8 +18,7 @@ class ValidasiSuratController extends Controller
     {
         $pengajuan = PengajuanSurat::latest()->get();
 
-        return view(
-            'superadmin.pengajuan-surat.index',
+        return view('superadmin.pengajuan-surat.index',
             compact('pengajuan')
         );
     }
@@ -33,8 +32,7 @@ class ValidasiSuratController extends Controller
     {
         $pengajuan = PengajuanSurat::findOrFail($id);
 
-        return view(
-            'superadmin.pengajuan-surat.show',
+        return view('superadmin.pengajuan-surat.show',
             compact('pengajuan')
         );
     }

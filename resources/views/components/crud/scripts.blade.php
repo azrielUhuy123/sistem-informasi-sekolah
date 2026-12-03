@@ -265,6 +265,8 @@ async function doSearch(keyword) {
 }
 
 /* Render hasil ke tabel */
+const editUrlTemplate = @json(route('operator.kelas.rombel.edit', ['id' => '__ROW_ID__']));
+
 function renderTable(rows) {
     const tbody = document.querySelector("tbody");
     tbody.innerHTML = "";
@@ -288,7 +290,7 @@ function renderTable(rows) {
                 <td data-col="tingkatan">${row.tingkatan}</td>
                 <td data-col="tahun_ajaran">${row.tahun_ajaran}</td>
                 <td data-col="aksi">
-                    <a href="/operator/kelas/${row.id}/edit" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="${editUrlTemplate.replace('__ROW_ID__', encodeURIComponent(row.id))}" class="btn btn-sm btn-warning">Edit</a>
                 </td>
             </tr>
         `;

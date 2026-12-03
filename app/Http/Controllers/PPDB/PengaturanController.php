@@ -19,8 +19,7 @@ class PengaturanController extends Controller
         $tahunAjaran = TahunAjaran::orderByDesc('id')
             ->get();
 
-        return view(
-            'ppdb.pengaturan.index',
+        return view('ppdb.pengaturan.index',
             compact(
                 'setting',
                 'tahunAjaran'
@@ -73,7 +72,7 @@ class PengaturanController extends Controller
         );
 
         return redirect()
-            ->route('operator.ppdb.pengaturan.index', [
+            ->route('ppdb.pengaturan.index', [
                 'tahun_ajaran_id' => $request->tahun_ajaran_id,
             ])
             ->with('success', 'Pengaturan PPDB berhasil disimpan');

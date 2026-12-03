@@ -301,8 +301,7 @@
                                     <form
                                         method="POST"
                                         enctype="multipart/form-data"
-                                        action="{{ route(
-                                            'siswa.e-learning.reply.store',
+                                        action="{{ route('siswa.e-learning.reply.store',
                                             $komentar->id
                                         ) }}">
 
@@ -461,8 +460,7 @@
                                         <form
                                             method="POST"
                                             enctype="multipart/form-data"
-                                            action="{{ route(
-                                                'siswa.e-learning.reply.store',
+                                            action="{{ route('siswa.e-learning.reply.store',
                                                 $komentar->id
                                             ) }}">
 

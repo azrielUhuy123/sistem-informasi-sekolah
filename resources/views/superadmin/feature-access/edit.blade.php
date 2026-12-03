@@ -15,7 +15,7 @@
 
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
-            <form method="POST" action="{{ route('superadmin.feature-access.update', $user) }}">
+            <form method="POST" action="{{ route('kepsek.feature-access.update', $user) }}">
                 @csrf
                 @method('PUT')
 
@@ -40,7 +40,7 @@
                 @endforeach
 
                 <div class="d-flex justify-content-end gap-2 mt-4">
-                    <a href="{{ route('superadmin.feature-access.index') }}" class="btn btn-outline-secondary">Kembali</a>
+                    <a href="{{ route('kepsek.feature-access.index') }}" class="btn btn-outline-secondary">Kembali</a>
                     <button type="submit" class="btn btn-primary">Simpan Akses</button>
                 </div>
             </form>

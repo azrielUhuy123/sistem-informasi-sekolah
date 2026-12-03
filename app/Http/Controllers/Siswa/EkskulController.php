@@ -30,8 +30,7 @@ class EkskulController extends Controller
             )
             ->get();
 
-        return view(
-            'siswa.ekskul.index',
+        return view('siswa.ekskul.index',
             compact(
                 'ekskul'
             )
@@ -79,8 +78,7 @@ class EkskulController extends Controller
         )
         : 0;
 
-    return view(
-        'siswa.ekskul.detail',
+    return view('siswa.ekskul.detail',
         compact(
             'ekskul',
             'anggota',
@@ -162,8 +160,7 @@ class EkskulController extends Controller
         )
         ->count();
 
-    return view(
-        'siswa.ekskul.absensi',
+    return view('siswa.ekskul.absensi',
         compact(
             'ekskul',
             'absensi',

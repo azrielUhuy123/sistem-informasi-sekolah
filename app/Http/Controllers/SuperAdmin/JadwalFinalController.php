@@ -51,8 +51,7 @@ class JadwalFinalController extends Controller
 
         $jamList = JamPelajaran::orderBy('mulai')->get();
 
-        return view(
-            'superadmin.jadwal-final.index',
+        return view('superadmin.jadwal-final.index',
             compact(
                 'kelasByTingkat',
                 'hariList',

@@ -131,12 +131,12 @@ class DataKepegawaianApprovalController extends Controller
         // Pemeriksaan dilakukan setelah transaksi selesai.
         if (!$approved) {
             return redirect()
-                ->route('superadmin.datakepegawaian.approval')
+                ->route('kepsek.datakepegawaian.approval')
                 ->with('error', 'Data pegawai ini sudah tidak menunggu validasi.');
         }
 
         return redirect()
-            ->route('superadmin.datakepegawaian.approval')
+            ->route('kepsek.datakepegawaian.approval')
             ->with(
                 'success',
                 'Data pegawai berhasil disetujui.'
@@ -159,7 +159,7 @@ class DataKepegawaianApprovalController extends Controller
         ]);
 
         return redirect()
-            ->route('superadmin.datakepegawaian.approval')
+            ->route('kepsek.datakepegawaian.approval')
             ->with('success', 'Data berhasil direject');
     }
 
@@ -167,8 +167,7 @@ class DataKepegawaianApprovalController extends Controller
     {
         $pegawai = DataKepegawaian::findOrFail($id);
 
-        return view(
-            'superadmin.datakepegawaian.detail',
+        return view('superadmin.datakepegawaian.detail',
             compact('pegawai')
         );
     }

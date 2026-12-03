@@ -151,8 +151,7 @@ class JadwalController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return view(
-            'siswa.jadwal.index',
+        return view('siswa.jadwal.index',
             compact(
 
                 'siswa',

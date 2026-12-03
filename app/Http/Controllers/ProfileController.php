@@ -53,8 +53,7 @@ class ProfileController extends Controller
             $ppdb = PpdbPendaftar::where('siswa_id', $user->siswa->id)
                 ->first();
 
-            return view(
-                'siswa.profile.index',
+            return view('siswa.profile.index',
                 [
                     'user'  => $user,
                     'siswa' => $user->siswa,
@@ -102,8 +101,7 @@ class ProfileController extends Controller
             }
         }
 
-        return view(
-            'profile.index',
+        return view('profile.index',
             [
                 'user'   => $user,
                 'guru'    => $user->guru,    // Kirim juga variabel guru jika dibutuhkan di view
@@ -132,8 +130,7 @@ class ProfileController extends Controller
                 $user->siswa->id
             )->first();
 
-            return view(
-                'siswa.profile.detail',
+            return view('siswa.profile.detail',
                 [
                     'user'  => $user,
                     'siswa' => $user->siswa,
@@ -155,8 +152,7 @@ class ProfileController extends Controller
             $pegawai = $user->guru->pegawai;
         }
 
-        return view(
-            'profile.detail',
+        return view('profile.detail',
             [
                 'user'    => $user,
                 'pegawai' => $pegawai,
@@ -275,7 +271,7 @@ class ProfileController extends Controller
         }
 
     return redirect()
-        ->route('guru.profile.detail')
+        ->route('profile.detail')
         ->with(
             'success',
             'Email profil berhasil diperbarui. Perubahan data kepegawaian diajukan melalui menu Perubahan Data Pegawai.'

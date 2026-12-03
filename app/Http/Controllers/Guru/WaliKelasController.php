@@ -59,8 +59,7 @@ class WaliKelasController extends Controller
             $totalPerempuan = $penempatan->where('siswa.jenis_kelamin', 'P')->count();
             $totalSiswa = $penempatan->count();
 
-            return view(
-                'guru.kelas-saya.index',
+            return view('guru.kelas-saya.index',
                 compact(
                     'waliKelas',
                     'kelas',
@@ -133,8 +132,7 @@ class WaliKelasController extends Controller
                 )
                 ->count();
         }
-        return view(
-            'guru.kelas-saya.guru-bidang',
+        return view('guru.kelas-saya.guru-bidang',
             compact(
                 'kelasDiampu'
             )
@@ -239,8 +237,7 @@ class WaliKelasController extends Controller
             ->latest()
             ->first();
 
-        return view(
-            'guru.kelas-saya.show',
+        return view('guru.kelas-saya.show',
             compact(
                 'siswa',
                 'nilai',

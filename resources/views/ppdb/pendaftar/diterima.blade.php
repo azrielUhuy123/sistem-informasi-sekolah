@@ -45,7 +45,7 @@
                     placeholder="Cari Pendaftar..."
                 >                             
                 <div class="d-flex align-items-center gap-2">
-                    <form method="GET" action="{{ route('operator.ppdb.diterima.index') }}" class="akun-filter-form">
+                    <form method="GET" action="{{ route('ppdb.diterima.index') }}" class="akun-filter-form">
                         <select name="tahun_ajaran_id" class="form-select akun-filter-status" aria-label="Tahun Ajaran">
                             <option value="">Pilih Tahun Ajaran</option>
                             @foreach($tahunAjaran as $tahun)
@@ -58,7 +58,7 @@
                     </form>
 
                     @if($tahunAjaranId)
-                        <a href="{{ route('operator.ppdb.diterima.export', ['tahun_ajaran_id' => $tahunAjaranId]) }}" class="btn btn-success">
+                        <a href="{{ route('ppdb.diterima.export', ['tahun_ajaran_id' => $tahunAjaranId]) }}" class="btn btn-success">
                             <i class="bi bi-file-earmark-excel me-1"></i>
                             Export Excel
                         </a>
@@ -128,7 +128,7 @@
                                     Kirim Ulang Email
                                 </button>
                                 <form class="d-none resend-email-form w-100"
-                                      data-url="{{ route('operator.ppdb.diterima.resend-email', $item) }}">
+                                      data-url="{{ route('ppdb.diterima.resend-email', $item) }}">
                                     @csrf
                                     <div class="d-flex flex-column flex-sm-row align-items-sm-start gap-2 w-100">
                                         <input type="email"
@@ -151,7 +151,7 @@
                             </div>
                         </td>                      
                         <td>
-                            <a href="{{ route('operator.ppdb.pendaftar.show', $item) }}"
+                            <a href="{{ route('ppdb.pendaftar.show', $item) }}"
                             class="btn btn-primary btn-sm rounded-pill px-3 py-0">
                                 Detail
                                 <i class="bi bi-chevron-right ms-1"></i>

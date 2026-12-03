@@ -44,8 +44,7 @@ class JadwalEkskulController extends Controller
             ->orderBy('jam_mulai')
             ->get();
 
-        return view(
-            'guru.ekskul.jadwal.index',
+        return view('guru.ekskul.jadwal.index',
             compact(
                 'pembina',
                 'hari',
@@ -120,8 +119,7 @@ class JadwalEkskulController extends Controller
             abort(403);
         }
 
-        return view(
-            'guru.ekskul.jadwal.edit',
+        return view('guru.ekskul.jadwal.edit',
             compact(
                 'jadwal',
                 'hari'
@@ -191,8 +189,7 @@ class JadwalEkskulController extends Controller
         }
 
         return redirect()
-            ->route(
-                'guru.ekskul.validasi.index'
+            ->route('ekskul.validasi.index'
             )
             ->with(
                 'success',

@@ -33,8 +33,7 @@ public function index()
         ->orderBy('hari_id')
         ->get();
 
-    return view(
-        'guru.ekskul.validasi.index',
+    return view('guru.ekskul.validasi.index',
         compact(
             'jadwal'
         )

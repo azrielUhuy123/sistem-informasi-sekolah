@@ -296,7 +296,7 @@
         <div class="sidebar">
             <div class="sidebar-title">ADMINISTRATOR</div>
 
-            <a class="menu-item {{ request()->is('admin/dashboard') ? 'active' : '' }}"
+            <a class="menu-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
                href="{{ route('admin.dashboard') }}">
                 <i class="bi bi-speedometer2"></i> Dashboard
             </a>

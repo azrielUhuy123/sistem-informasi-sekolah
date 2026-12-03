@@ -29,8 +29,14 @@ class ManajemenPenugasanTest extends TestCase
 
     private function kepsek(): User
     {
+        $employee = DataKepegawaian::create([
+            'nama' => 'Kepala Sekolah',
+            'jabatan' => 'Kepala Sekolah',
+        ]);
+
         return User::factory()->create([
             'role' => 'superadmin',
+            'pegawai_id' => $employee->id,
             'approval_status' => 'approved',
             'is_active' => true,
         ]);
@@ -53,8 +59,15 @@ class ManajemenPenugasanTest extends TestCase
 
     private function activeAssignment(DataKepegawaian $employee, string $type, array $menus): Penugasan
     {
+        $year = TahunAjaran::current() ?? TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
+
         $assignment = Penugasan::create([
             'data_kepegawaian_id' => $employee->id,
+            'tahun_ajaran_id' => $year->id,
             'status' => 'active',
             'published_at' => now(),
         ]);
@@ -94,16 +107,16 @@ class ManajemenPenugasanTest extends TestCase
 
     public function test_teacher_can_switch_between_assignment_specific_sidebars(): void
     {
-        $teacher = $this->createAssignedTeacher('operator', ['operator.dashboard', 'operator.employees']);
-        $this->assignTeacherMenus($teacher, 'ppdb', ['ppdb.dashboard', 'ppdb.applicants']);
-        $this->assignTeacherMenus($teacher, 'wali', ['wali.dashboard', 'wali.classes']);
-        $this->assignTeacherMenus($teacher, 'guru', ['guru.dashboard', 'guru.schedule']);
-        $this->assignTeacherMenus($teacher, 'ekskul', ['ekskul.dashboard', 'ekskul.members']);
         $year = TahunAjaran::create([
             'tahun' => '2026/2027',
             'semester' => 'Ganjil',
             'status' => 'aktif',
         ]);
+        $teacher = $this->createAssignedTeacher('operator', ['operator.dashboard', 'operator.employees']);
+        $this->assignTeacherMenus($teacher, 'ppdb', ['operator.ppdb.dashboard', 'operator.ppdb.applicants']);
+        $this->assignTeacherMenus($teacher, 'wali', ['wali.dashboard', 'wali.classes']);
+        $this->assignTeacherMenus($teacher, 'guru', ['guru.dashboard', 'guru.schedule']);
+        $this->assignTeacherMenus($teacher, 'ekskul', ['ekskul.dashboard', 'ekskul.members']);
         $class = Kelas::create(['nama_kelas' => 'VII-A']);
         WaliKelas::create([
             'guru_id' => $teacher->guru->id,
@@ -112,9 +125,9 @@ class ManajemenPenugasanTest extends TestCase
         ]);
 
         $this->actingAs($teacher)
-            ->get(route('guru.switch-assignment', 'operator'))
+            ->get(route('assignment.switch', 'operator'))
             ->assertRedirect(route('operator.dashboard'))
-            ->assertSessionHas('assignment_mode', 'operator');
+            ->assertSessionHas('active_penugasan', 'operator');
 
         $this->get(route('operator.dashboard'))
             ->assertOk()
@@ -128,11 +141,11 @@ class ManajemenPenugasanTest extends TestCase
             ->assertDontSee('Dashboard Guru Bidang')
             ->assertDontSee('Data Pendaftar');
 
-        $this->get(route('guru.switch-assignment', 'wali'))
-            ->assertRedirect(route('guru.dashboard-walikelas'))
-            ->assertSessionHas('assignment_mode', 'wali');
+        $this->get(route('assignment.switch', 'wali'))
+            ->assertRedirect(route('walikelas.dashboard'))
+            ->assertSessionHas('active_penugasan', 'wali');
 
-        $this->get(route('guru.dashboard-walikelas'))
+        $this->get(route('walikelas.dashboard'))
             ->assertOk()
             ->assertSee('Dashboard Wali Kelas')
             ->assertSee('Kelas Saya')
@@ -140,32 +153,32 @@ class ManajemenPenugasanTest extends TestCase
             ->assertDontSee('Dashboard Guru Bidang')
             ->assertDontSee('Data Pendaftar');
 
-        $this->get(route('guru.switch-assignment', 'ppdb'))
-            ->assertRedirect(route('operator.ppdb.dashboard'))
-            ->assertSessionHas('assignment_mode', 'ppdb');
+        $this->get(route('assignment.switch', 'ppdb'))
+            ->assertRedirect(route('ppdb.dashboard'))
+            ->assertSessionHas('active_penugasan', 'ppdb');
 
-        $this->get(route('operator.ppdb.dashboard'))
+        $this->get(route('ppdb.dashboard'))
             ->assertOk()
             ->assertSee('Data Pendaftar')
             ->assertDontSee('Dashboard Operator')
             ->assertDontSee('Dashboard Wali Kelas');
 
-        $this->get(route('guru.switch-assignment', 'guru'))
-            ->assertRedirect(route('guru.dashboard-gurubidang'))
-            ->assertSessionHas('assignment_mode', 'guru');
+        $this->get(route('assignment.switch', 'guru'))
+            ->assertRedirect(route('guru-bidang.dashboard'))
+            ->assertSessionHas('active_penugasan', 'guru');
 
-        $this->get(route('guru.dashboard-gurubidang'))
+        $this->get(route('guru-bidang.dashboard'))
             ->assertOk()
             ->assertSee('Dashboard Guru Bidang')
             ->assertSee('Jadwal Saya')
             ->assertDontSee('Dashboard Wali Kelas')
             ->assertDontSee('Data Pendaftar');
 
-        $this->get(route('guru.switch-assignment', 'ekskul'))
-            ->assertRedirect(route('guru.ekskul.dashboard'))
-            ->assertSessionHas('assignment_mode', 'ekskul');
+        $this->get(route('assignment.switch', 'ekskul'))
+            ->assertRedirect(route('ekskul.dashboard'))
+            ->assertSessionHas('active_penugasan', 'ekskul');
 
-        $this->get(route('guru.ekskul.dashboard'))
+        $this->get(route('ekskul.dashboard'))
             ->assertOk()
             ->assertSee('Daftar Anggota')
             ->assertDontSee('Dashboard Operator')
@@ -178,13 +191,13 @@ class ManajemenPenugasanTest extends TestCase
         $teacher = $this->createAssignedTeacher('operator', ['operator.dashboard']);
 
         $this->actingAs($teacher)
-            ->get(route('guru.switch-assignment', 'ppdb'))
-            ->assertNotFound();
+            ->get(route('assignment.switch', 'ppdb'))
+            ->assertForbidden();
 
         $this->actingAs($teacher)
-            ->get(route('guru.switch-assignment', 'operator'))
+            ->get(route('assignment.switch', 'operator'))
             ->assertRedirect(route('operator.dashboard'))
-            ->assertSessionHas('assignment_mode', 'operator');
+            ->assertSessionHas('active_penugasan', 'operator');
 
         $this->get(route('operator.dashboard'))
             ->assertOk()
@@ -255,7 +268,7 @@ class ManajemenPenugasanTest extends TestCase
         $this->activeAssignment($employee, 'ekskul', ['ekskul.dashboard']);
 
         $this->actingAs($teacher)
-            ->get(route('guru.ekskul.index'))
+            ->get(route('ekskul.index'))
             ->assertOk()
             ->assertViewIs('guru.ekskul.dashboard');
     }
@@ -278,17 +291,17 @@ class ManajemenPenugasanTest extends TestCase
         $kepsek = $this->kepsek();
         [$employee, , $teacher] = $this->employee();
         $operator = $this->activeAssignment($employee, 'operator', ['operator.students']);
-        $ppdb = $this->activeAssignment($employee, 'ppdb', ['ppdb.dashboard']);
+        $ppdb = $this->activeAssignment($employee, 'ppdb', ['operator.ppdb.dashboard']);
 
         $this->assertTrue($teacher->hasFeature('operator.students'));
-        $this->assertTrue($teacher->hasFeature('ppdb.dashboard'));
+        $this->assertTrue($teacher->hasFeature('operator.ppdb.dashboard'));
 
         $this->actingAs($kepsek)
-            ->patchJson(route('superadmin.manajemen-penugasan.revoke', $operator))
+            ->patchJson(route('kepsek.manajemen-penugasan.revoke', $operator))
             ->assertOk();
 
         $this->assertFalse($teacher->fresh()->hasFeature('operator.students'));
-        $this->assertTrue($teacher->fresh()->hasFeature('ppdb.dashboard'));
+        $this->assertTrue($teacher->fresh()->hasFeature('operator.ppdb.dashboard'));
         $this->assertDatabaseHas('penugasans', ['id' => $ppdb->id, 'status' => 'active']);
     }
 
@@ -313,17 +326,17 @@ class ManajemenPenugasanTest extends TestCase
         $this->assertTrue($teacher->hasFeature('operator.students'));
         $this->assertTrue($teacher->hasFeature('wali.classes'));
         $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertOk();
-        $this->actingAs($teacher)->get(route('guru.kelas-saya'))->assertOk();
+        $this->actingAs($teacher)->get(route('walikelas.kelas-saya'))->assertOk();
 
         $this->actingAs($kepsek)
-            ->patchJson(route('superadmin.manajemen-penugasan.revoke', $operator))
+            ->patchJson(route('kepsek.manajemen-penugasan.revoke', $operator))
             ->assertOk();
 
         $teacher->refresh();
         $this->assertFalse($teacher->hasFeature('operator.students'));
         $this->assertTrue($teacher->hasFeature('wali.classes'));
         $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertForbidden();
-        $this->actingAs($teacher)->get(route('guru.kelas-saya'))->assertOk();
+        $this->actingAs($teacher)->get(route('walikelas.kelas-saya'))->assertOk();
         $this->assertDatabaseHas('penugasans', ['id' => $wali->id, 'status' => 'active']);
     }
 
@@ -338,14 +351,14 @@ class ManajemenPenugasanTest extends TestCase
         $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertOk();
 
         $this->actingAs($kepsek)
-            ->patchJson(route('superadmin.manajemen-penugasan.revoke', $first))
+            ->patchJson(route('kepsek.manajemen-penugasan.revoke', $first))
             ->assertOk();
 
         $this->assertTrue($teacher->fresh()->hasFeature('operator.students'));
         $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertOk();
 
         $this->actingAs($kepsek)
-            ->patchJson(route('superadmin.manajemen-penugasan.revoke', $second))
+            ->patchJson(route('kepsek.manajemen-penugasan.revoke', $second))
             ->assertOk();
 
         $this->assertFalse($teacher->fresh()->hasFeature('operator.students'));
@@ -361,7 +374,7 @@ class ManajemenPenugasanTest extends TestCase
             'semester' => 'Ganjil',
             'status' => 'aktif',
         ]);
-        $draftResponse = $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.store'), [
+        $draftResponse = $this->actingAs($kepsek)->postJson(route('kepsek.manajemen-penugasan.store'), [
             'employee' => $employee->id,
             'assignmentKeys' => ['operator'],
             'menus' => ['operator' => ['operator.students']],
@@ -372,7 +385,7 @@ class ManajemenPenugasanTest extends TestCase
         $this->assertFalse($teacher->fresh()->hasFeature('operator.students'));
         $this->actingAs($teacher)->get(route('operator.siswa.index'))->assertForbidden();
 
-        $this->actingAs($kepsek)->putJson(route('superadmin.manajemen-penugasan.update', $draft), [
+        $this->actingAs($kepsek)->putJson(route('kepsek.manajemen-penugasan.update', $draft), [
             'employee' => $employee->id,
             'assignmentKeys' => ['operator'],
             'menus' => ['operator' => ['operator.teachers']],
@@ -382,7 +395,7 @@ class ManajemenPenugasanTest extends TestCase
         $this->assertFalse($teacher->fresh()->hasFeature('operator.teachers'));
         $this->actingAs($teacher)->get(route('operator.guru.index'))->assertForbidden();
 
-        $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.publish'), [
+        $this->actingAs($kepsek)->postJson(route('kepsek.manajemen-penugasan.publish'), [
             'ids' => [$draft->id],
         ])->assertOk();
 
@@ -410,7 +423,7 @@ class ManajemenPenugasanTest extends TestCase
         $this->actingAs($teacherB)->get(route('operator.siswa.index'))->assertForbidden();
 
         $this->actingAs($kepsek)
-            ->patchJson(route('superadmin.manajemen-penugasan.revoke', $assignmentA))
+            ->patchJson(route('kepsek.manajemen-penugasan.revoke', $assignmentA))
             ->assertOk();
 
         $this->assertFalse($teacherA->fresh()->hasFeature('operator.students'));
@@ -454,8 +467,8 @@ class ManajemenPenugasanTest extends TestCase
 
         $this->assertTrue($kepsek->hasFeature('operator.students'));
         $this->actingAs($student)
-            ->get(route('superadmin.manajemen-penugasan.index'))
-            ->assertRedirect();
+            ->get(route('kepsek.manajemen-penugasan.index'))
+            ->assertForbidden();
     }
 
     public function test_save_edit_publish_and_revoke_work_and_invalid_menu_keys_are_rejected(): void
@@ -468,27 +481,27 @@ class ManajemenPenugasanTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        $response = $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.store'), [
+        $response = $this->actingAs($kepsek)->postJson(route('kepsek.manajemen-penugasan.store'), [
             'employee' => $employee->id,
             'assignmentKeys' => [],
         ]);
         $response->assertCreated();
         $draft = Penugasan::where('status', 'draft')->firstOrFail();
 
-        $this->actingAs($kepsek)->putJson(route('superadmin.manajemen-penugasan.update', $draft), [
+        $this->actingAs($kepsek)->putJson(route('kepsek.manajemen-penugasan.update', $draft), [
             'employee' => $employee->id,
             'assignmentKeys' => ['operator'],
             'menus' => ['operator' => ['operator.students']],
         ])->assertOk();
 
-        $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.publish'), [
+        $this->actingAs($kepsek)->postJson(route('kepsek.manajemen-penugasan.publish'), [
             'ids' => [$draft->id],
         ])->assertOk();
 
         $this->assertTrue($teacher->fresh()->hasFeature('operator.students'));
         $this->assertDatabaseHas('penugasans', ['id' => $draft->id, 'status' => 'active']);
 
-        $invalid = $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.store'), [
+        $invalid = $this->actingAs($kepsek)->postJson(route('kepsek.manajemen-penugasan.store'), [
             'employee' => $employee->id,
             'assignmentKeys' => ['operator'],
             'menus' => ['operator' => ['operator.academic']],
@@ -506,14 +519,14 @@ class ManajemenPenugasanTest extends TestCase
         ]);
         $active = $this->activeAssignment($employee, 'operator', ['operator.students']);
 
-        $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.publish'), [
+        $this->actingAs($kepsek)->postJson(route('kepsek.manajemen-penugasan.publish'), [
             'ids' => [$draft->id, $active->id],
         ])->assertUnprocessable();
 
         $this->assertDatabaseHas('penugasans', ['id' => $draft->id, 'status' => 'draft']);
         $this->assertDatabaseHas('penugasans', ['id' => $active->id, 'status' => 'active']);
 
-        $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.publish'), [
+        $this->actingAs($kepsek)->postJson(route('kepsek.manajemen-penugasan.publish'), [
             'ids' => [$draft->id, 999999],
         ])->assertUnprocessable();
         $this->assertDatabaseHas('penugasans', ['id' => $draft->id, 'status' => 'draft']);
@@ -538,7 +551,7 @@ class ManajemenPenugasanTest extends TestCase
         $teacher->update(['role' => 'admin']);
 
         $this->actingAs($kepsek)
-            ->postJson(route('superadmin.manajemen-penugasan.publish'), ['ids' => [$draft->id]])
+            ->postJson(route('kepsek.manajemen-penugasan.publish'), ['ids' => [$draft->id]])
             ->assertUnprocessable();
 
         $this->assertDatabaseHas('penugasans', ['id' => $draft->id, 'status' => 'draft']);
@@ -564,7 +577,7 @@ class ManajemenPenugasanTest extends TestCase
         ]);
 
         $this->actingAs($kepsek)
-            ->postJson(route('superadmin.manajemen-penugasan.publish'), ['ids' => [$draft->id]])
+            ->postJson(route('kepsek.manajemen-penugasan.publish'), ['ids' => [$draft->id]])
             ->assertUnprocessable();
 
         $this->assertDatabaseHas('penugasans', ['id' => $draft->id, 'status' => 'draft']);
@@ -589,7 +602,7 @@ class ManajemenPenugasanTest extends TestCase
         $draft = $this->draftWaliAssignment($employee, $class);
 
         $this->actingAs($kepsek)
-            ->postJson(route('superadmin.manajemen-penugasan.publish'), ['ids' => [$draft->id]])
+            ->postJson(route('kepsek.manajemen-penugasan.publish'), ['ids' => [$draft->id]])
             ->assertUnprocessable()
             ->assertJsonPath(
                 'message',
@@ -618,7 +631,7 @@ class ManajemenPenugasanTest extends TestCase
         $secondDraft = $this->draftWaliAssignment($secondEmployee, $class);
 
         $this->actingAs($kepsek)
-            ->postJson(route('superadmin.manajemen-penugasan.publish'), [
+            ->postJson(route('kepsek.manajemen-penugasan.publish'), [
                 'ids' => [$firstDraft->id, $secondDraft->id],
             ])
             ->assertUnprocessable()
@@ -662,7 +675,7 @@ class ManajemenPenugasanTest extends TestCase
         ]);
 
         $this->actingAs($kepsek)
-            ->postJson(route('superadmin.manajemen-penugasan.publish', ['ta' => $requestedYear->id]), [
+            ->postJson(route('kepsek.manajemen-penugasan.publish', ['ta' => $requestedYear->id]), [
                 'ids' => [$draft->id],
             ])
             ->assertOk();
@@ -709,7 +722,7 @@ class ManajemenPenugasanTest extends TestCase
         ]);
 
         $this->actingAs($kepsek)
-            ->postJson(route('superadmin.manajemen-penugasan.publish', ['ta' => $firstYear->id]), [
+            ->postJson(route('kepsek.manajemen-penugasan.publish', ['ta' => $firstYear->id]), [
                 'ids' => [$draft->id],
             ])
             ->assertUnprocessable();
@@ -732,7 +745,7 @@ class ManajemenPenugasanTest extends TestCase
         ]);
 
         $this->actingAs($kepsek)
-            ->deleteJson(route('superadmin.manajemen-penugasan.destroy', $draft))
+            ->deleteJson(route('kepsek.manajemen-penugasan.destroy', $draft))
             ->assertOk();
         $this->assertDatabaseMissing('penugasans', ['id' => $draft->id]);
     }
@@ -895,7 +908,7 @@ class ManajemenPenugasanTest extends TestCase
         $subject = MataPelajaran::create(['nama_mapel' => 'Matematika']);
         $activity = Ekskul::create(['nama' => 'Futsal']);
 
-        $response = $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.store'), [
+        $response = $this->actingAs($kepsek)->postJson(route('kepsek.manajemen-penugasan.store'), [
             'employee' => $employee->id,
             'assignmentKeys' => ['wali', 'guru', 'ekskul'],
             'details' => [
@@ -913,7 +926,7 @@ class ManajemenPenugasanTest extends TestCase
         $response->assertCreated();
         $draft = Penugasan::where('status', 'draft')->firstOrFail();
 
-        $this->actingAs($kepsek)->postJson(route('superadmin.manajemen-penugasan.publish'), [
+        $this->actingAs($kepsek)->postJson(route('kepsek.manajemen-penugasan.publish'), [
             'ids' => [$draft->id],
         ])->assertOk();
 
@@ -935,7 +948,7 @@ class ManajemenPenugasanTest extends TestCase
         ]);
 
         $this->actingAs($kepsek)->patchJson(
-            route('superadmin.manajemen-penugasan.revoke', $draft)
+            route('kepsek.manajemen-penugasan.revoke', $draft)
         )->assertOk();
         $this->assertDatabaseHas('wali_kelas', ['guru_id' => $guru->id, 'kelas_id' => $class->id]);
     }
@@ -966,17 +979,17 @@ class ManajemenPenugasanTest extends TestCase
         $this->assertFalse(Hash::check('19900102', $user->password));
     }
 
-    public function test_spmb_compatibility_dashboard_requires_an_active_ppdb_menu(): void
+    public function test_ppdb_dashboard_requires_an_active_ppdb_assignment(): void
     {
         [, , $teacher] = $this->employee();
         $this->actingAs($teacher)
-            ->get(route('spmb.dashboard'))
+            ->get(route('ppdb.dashboard'))
             ->assertForbidden();
 
-        $this->activeAssignment($teacher->pegawai, 'ppdb', ['ppdb.dashboard']);
+        $this->activeAssignment($teacher->pegawai, 'ppdb', ['operator.ppdb.dashboard']);
         $this->actingAs($teacher->fresh())
-            ->get(route('spmb.dashboard'))
-            ->assertRedirect(route('operator.ppdb.dashboard'));
+            ->get(route('ppdb.dashboard'))
+            ->assertOk();
     }
 
     public function test_employee_with_assignment_history_cannot_be_deleted(): void

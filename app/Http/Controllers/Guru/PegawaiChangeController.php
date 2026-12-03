@@ -98,7 +98,7 @@ class PegawaiChangeController extends Controller
         $notifications->notifyPegawaiChangeSubmitted($changeRequest);
 
         return redirect()
-            ->route('guru.pegawai-changes.show', $changeRequest)
+            ->route('profile.pegawai-changes.show', $changeRequest)
             ->with('success', 'Perubahan berhasil diajukan untuk verifikasi Operator.');
     }
 

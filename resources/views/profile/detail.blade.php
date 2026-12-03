@@ -25,7 +25,7 @@
                     </ul>
                 </div>
             @endif
-            <form action="{{ route('guru.profile.detail.update') }}" method="POST" class="mb-4">
+            <form action="{{ route('profile.detail.update') }}" method="POST" class="mb-4">
                 @csrf
                 @method('PUT')
                 <div class="row align-items-end g-3">
@@ -41,9 +41,9 @@
             </form>
             <div class="alert alert-info mb-0">
                 Data kepegawaian resmi tidak dapat diubah langsung dari profil. Ajukan perubahan melalui
-                <a href="{{ route('guru.pegawai-changes.create') }}">form Perubahan Data Pegawai</a>;
+                <a href="{{ route('profile.pegawai-changes.create') }}">form Perubahan Data Pegawai</a>;
                 status dan hasil verifikasi tersedia pada
-                <a href="{{ route('guru.pegawai-changes.index') }}">riwayat pengajuan</a>.
+                <a href="{{ route('profile.pegawai-changes.index') }}">riwayat pengajuan</a>.
             </div>
         </div>
     </div>

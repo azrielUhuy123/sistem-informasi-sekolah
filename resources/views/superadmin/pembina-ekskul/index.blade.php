@@ -35,7 +35,7 @@
             </div>
 
             <form
-                action="{{ route('superadmin.pembina-ekskul.store') }}"
+                action="{{ route('kepsek.pembina-ekskul.store') }}"
                 method="POST"
             >
 
@@ -225,7 +225,7 @@
                             {{-- AKSI --}}
                             <td data-dt-column="action">
                                 <form
-                                    action="{{ route('superadmin.pembina-ekskul.destroy', $p->id) }}"
+                                    action="{{ route('kepsek.pembina-ekskul.destroy', $p->id) }}"
                                     method="POST"
                                 >
 

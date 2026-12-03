@@ -55,7 +55,7 @@ class BusinessNotificationTest extends TestCase
             'title' => 'Akun menunggu persetujuan',
             'category' => 'user',
             'priority' => 'action_required',
-            'action_url' => route('superadmin.users.pending'),
+            'action_url' => route('kepsek.users.pending'),
             'entity_id' => $pendingUser->id,
         ]);
     }
@@ -85,20 +85,20 @@ class BusinessNotificationTest extends TestCase
             'title' => 'Akun menunggu persetujuan',
             'category' => 'user',
             'priority' => 'action_required',
-            'action_url' => route('superadmin.users.pending'),
+            'action_url' => route('kepsek.users.pending'),
             'entity_id' => $pendingUser->id,
         ]);
     }
 
     public function test_approval_transition_notifies_the_approved_user(): void
     {
-        $superAdmin = $this->makeUser('superadmin');
+        $superAdmin = $this->makeKepsek();
         $otherUser = $this->makeUser('tu');
         $pendingUser = $this->makeUser('guru', 'pending', false);
 
         $this->actingAs($superAdmin)
-            ->patch(route('superadmin.users.approve', $pendingUser))
-            ->assertRedirect(route('superadmin.users.pending'));
+            ->patch(route('kepsek.users.approve', $pendingUser))
+            ->assertRedirect(route('kepsek.users.pending'));
 
         $pendingUser->refresh();
 
@@ -118,12 +118,12 @@ class BusinessNotificationTest extends TestCase
 
     public function test_approval_without_pending_to_approved_transition_does_not_notify(): void
     {
-        $superAdmin = $this->makeUser('superadmin');
+        $superAdmin = $this->makeKepsek();
         $alreadyApprovedUser = $this->makeUser('guru', 'approved', false);
 
         $this->actingAs($superAdmin)
-            ->patch(route('superadmin.users.approve', $alreadyApprovedUser))
-            ->assertRedirect(route('superadmin.users.pending'));
+            ->patch(route('kepsek.users.approve', $alreadyApprovedUser))
+            ->assertRedirect(route('kepsek.users.pending'));
 
         $this->assertTrue((bool) $alreadyApprovedUser->fresh()->is_active);
         $this->assertSame(0, $alreadyApprovedUser->notifications()->count());
@@ -131,12 +131,12 @@ class BusinessNotificationTest extends TestCase
 
     public function test_rejected_account_approval_notifies_the_user_once(): void
     {
-        $superAdmin = $this->makeUser('superadmin');
+        $superAdmin = $this->makeKepsek();
         $rejectedUser = $this->makeUser('guru', 'rejected', false);
 
         $this->actingAs($superAdmin)
-            ->patch(route('superadmin.users.approve', $rejectedUser))
-            ->assertRedirect(route('superadmin.users.pending'));
+            ->patch(route('kepsek.users.approve', $rejectedUser))
+            ->assertRedirect(route('kepsek.users.pending'));
 
         $rejectedUser->refresh();
 
@@ -156,8 +156,8 @@ class BusinessNotificationTest extends TestCase
         ]);
 
         $this->actingAs($superAdmin)
-            ->patch(route('superadmin.users.approve', $rejectedUser))
-            ->assertRedirect(route('superadmin.users.pending'));
+            ->patch(route('kepsek.users.approve', $rejectedUser))
+            ->assertRedirect(route('kepsek.users.pending'));
 
         $this->assertSame(1, $rejectedUser->notifications()->count());
     }
@@ -171,7 +171,7 @@ class BusinessNotificationTest extends TestCase
         $secondSlot = $this->makeSchedule($fixture, 'rejected', 2, 2);
 
         $this->actingAs($fixture['teacher'])
-            ->post(route('guru.jadwal-saya.submit'), ['kelas_id' => $fixture['kelas']->id])
+            ->post(route('guru-bidang.jadwal-saya.submit'), ['kelas_id' => $fixture['kelas']->id])
             ->assertRedirect();
 
         $this->assertSame('submitted', $firstSlot->fresh()->status);
@@ -183,12 +183,12 @@ class BusinessNotificationTest extends TestCase
             'title' => 'Pengajuan jadwal menunggu persetujuan',
             'category' => 'jadwal',
             'priority' => 'action_required',
-            'action_url' => route('superadmin.monitoring-jadwal.show', $fixture['kelas']),
+            'action_url' => route('kepsek.monitoring-jadwal.show', $fixture['kelas']),
             'entity_id' => $fixture['kelas']->id,
         ]);
 
         $this->actingAs($fixture['teacher'])
-            ->post(route('guru.jadwal-saya.submit'), ['kelas_id' => $fixture['kelas']->id])
+            ->post(route('guru-bidang.jadwal-saya.submit'), ['kelas_id' => $fixture['kelas']->id])
             ->assertRedirect();
 
         $this->assertSame(1, $superAdmin->notifications()->count());
@@ -206,14 +206,14 @@ class BusinessNotificationTest extends TestCase
 
     public function test_schedule_approval_notifies_once_per_teacher_for_a_multi_slot_operation(): void
     {
-        $superAdmin = $this->makeUser('superadmin');
+        $superAdmin = $this->makeKepsek();
         $otherTeacher = $this->makeUser('guru');
         $fixture = $this->makeScheduleFixture();
         $firstSlot = $this->makeSchedule($fixture, 'submitted', 1, 1);
         $secondSlot = $this->makeSchedule($fixture, 'submitted', 2, 2);
 
         $this->actingAs($superAdmin)
-            ->post(route('superadmin.monitoring-jadwal.approve', $fixture['kelas']))
+            ->post(route('kepsek.monitoring-jadwal.approve', $fixture['kelas']))
             ->assertRedirect();
 
         $this->assertSame('approved', $firstSlot->fresh()->status);
@@ -225,12 +225,12 @@ class BusinessNotificationTest extends TestCase
             'title' => 'Pengajuan jadwal disetujui',
             'category' => 'jadwal',
             'priority' => 'success',
-            'action_url' => route('guru.status-validasi.index'),
+            'action_url' => route('guru-bidang.status-validasi.index'),
             'entity_id' => $fixture['kelas']->id,
         ]);
 
         $this->actingAs($superAdmin)
-            ->post(route('superadmin.monitoring-jadwal.approve', $fixture['kelas']))
+            ->post(route('kepsek.monitoring-jadwal.approve', $fixture['kelas']))
             ->assertRedirect();
 
         $this->assertSame(1, $fixture['teacher']->notifications()->count());
@@ -238,12 +238,12 @@ class BusinessNotificationTest extends TestCase
 
     public function test_schedule_rejection_notifies_teacher_with_the_recorded_reason(): void
     {
-        $superAdmin = $this->makeUser('superadmin');
+        $superAdmin = $this->makeKepsek();
         $fixture = $this->makeScheduleFixture();
         $slot = $this->makeSchedule($fixture, 'submitted', 1, 1);
 
         $this->actingAs($superAdmin)
-            ->post(route('superadmin.monitoring-jadwal.reject', $fixture['kelas']), [
+            ->post(route('kepsek.monitoring-jadwal.reject', $fixture['kelas']), [
                 'alasan' => 'Guru berhalangan pada jam tersebut.',
                 'hari' => $fixture['days'][0]->id,
                 'jam' => $fixture['periods'][0]->id,
@@ -257,7 +257,7 @@ class BusinessNotificationTest extends TestCase
             'title' => 'Pengajuan jadwal ditolak',
             'category' => 'jadwal',
             'priority' => 'warning',
-            'action_url' => route('guru.status-validasi.index'),
+            'action_url' => route('guru-bidang.status-validasi.index'),
             'entity_id' => $slot->id,
         ]);
         $this->assertStringContainsString(
@@ -270,7 +270,7 @@ class BusinessNotificationTest extends TestCase
         );
 
         $this->actingAs($superAdmin)
-            ->post(route('superadmin.monitoring-jadwal.reject', $fixture['kelas']), [
+            ->post(route('kepsek.monitoring-jadwal.reject', $fixture['kelas']), [
                 'alasan' => 'Guru berhalangan pada jam tersebut.',
                 'hari' => $fixture['days'][0]->id,
                 'jam' => $fixture['periods'][0]->id,
@@ -320,7 +320,7 @@ class BusinessNotificationTest extends TestCase
             'message' => "Pendaftar {$pendaftar->no_pendaftaran} ({$pendaftar->nama}) menunggu verifikasi.",
             'category' => 'ppdb',
             'priority' => 'action_required',
-            'action_url' => route('operator.ppdb.verifikasi.index'),
+            'action_url' => route('ppdb.verifikasi.index'),
             'action_label' => 'Verifikasi pendaftar',
             'entity_type' => PpdbPendaftar::class,
             'entity_id' => $pendaftar->id,
@@ -413,7 +413,7 @@ class BusinessNotificationTest extends TestCase
             'message' => "Pendaftar {$pendaftar->no_pendaftaran} ({$pendaftar->nama}) telah menyelesaikan daftar ulang.",
             'category' => 'ppdb',
             'priority' => 'action_required',
-            'action_url' => route('operator.ppdb.daftar-ulang.index'),
+            'action_url' => route('ppdb.daftar-ulang.index'),
             'action_label' => 'Konfirmasi daftar ulang',
             'entity_type' => PpdbPendaftar::class,
             'entity_id' => $pendaftar->id,
@@ -468,7 +468,7 @@ class BusinessNotificationTest extends TestCase
         if ($role === 'tu') {
             return $this->createAssignedTeacher(
                 'ppdb',
-                ['ppdb.verification', 'ppdb.reenrollment'],
+                ['operator.ppdb.verification', 'operator.ppdb.reenrollment'],
                 ['approval_status' => $approvalStatus, 'is_active' => $active]
             );
         }
@@ -483,6 +483,18 @@ class BusinessNotificationTest extends TestCase
             'approved_at' => $approvalStatus === 'approved' ? now() : null,
             'is_active' => $active,
         ]);
+    }
+
+    private function makeKepsek(): User
+    {
+        $user = $this->makeUser('superadmin');
+        $pegawai = DataKepegawaian::create([
+            'nama' => 'Kepala Sekolah '.uniqid(),
+            'jabatan' => 'Kepala Sekolah',
+        ]);
+        $user->update(['pegawai_id' => $pegawai->id]);
+
+        return $user;
     }
 
     private function assertNotification(User $recipient, array $expected): void

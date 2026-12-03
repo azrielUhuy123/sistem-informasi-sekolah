@@ -163,7 +163,7 @@
                     @if($selectedKelas && $selectedMapel)                        
                         <form
                             method="POST"
-                            action="{{ route('guru.jadwal-saya.submit') }}"
+                            action="{{ route('guru-bidang.jadwal-saya.submit') }}"
                         >
                             @csrf
                             <input
@@ -270,8 +270,7 @@
                                                 )
                                                     <form
                                                         method="POST"
-                                                        action="{{ route(
-                                                            'guru.jadwal-saya.hapus-slot',
+                                                        action="{{ route('guru-bidang.jadwal-saya.hapus-slot',
                                                             $item->id
                                                         ) }}"
                                                         class="position-absolute top-0 end-0"
@@ -314,8 +313,7 @@
                                         @else
                                             <form
                                                 method="POST"
-                                                action="{{ route(
-                                                    'guru.jadwal-saya.pilih-slot'
+                                                action="{{ route('guru-bidang.jadwal-saya.pilih-slot'
                                                 ) }}"
                                             >
                                                 @csrf

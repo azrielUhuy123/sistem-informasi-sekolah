@@ -7,14 +7,35 @@ use App\Models\Guru;
 use App\Models\Penugasan;
 use App\Models\PenugasanItem;
 use App\Models\PenugasanMenu;
+use App\Models\TahunAjaran;
 use App\Models\User;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function createKepsekUser(array $attributes = []): User
+    {
+        $employee = DataKepegawaian::create([
+            'nama' => 'Kepala Sekolah '.uniqid(),
+            'jabatan' => 'Kepala Sekolah',
+        ]);
+
+        return User::factory()->create(array_merge([
+            'pegawai_id' => $employee->id,
+            'role' => 'superadmin',
+            'approval_status' => 'approved',
+            'is_active' => true,
+        ], $attributes));
+    }
+
     protected function createAssignedTeacher(string $type, array $menuKeys, array $attributes = []): User
     {
         $unique = uniqid();
+        $year = TahunAjaran::current() ?? TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
         $employee = DataKepegawaian::create([
             'nama' => 'Assigned Teacher '.$unique,
         ]);
@@ -35,6 +56,7 @@ abstract class TestCase extends BaseTestCase
 
         $assignment = Penugasan::create([
             'data_kepegawaian_id' => $employee->id,
+            'tahun_ajaran_id' => $year->id,
             'status' => 'active',
             'published_at' => now(),
         ]);
@@ -54,6 +76,12 @@ abstract class TestCase extends BaseTestCase
 
     protected function assignTeacherMenus(User $user, string $type, array $menuKeys): void
     {
+        $year = TahunAjaran::current() ?? TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
+
         if (! $user->pegawai_id) {
             $employee = DataKepegawaian::create([
                 'nama' => $user->name ?? 'Assigned Teacher',
@@ -67,6 +95,7 @@ abstract class TestCase extends BaseTestCase
 
         $assignment = Penugasan::create([
             'data_kepegawaian_id' => $user->pegawai_id,
+            'tahun_ajaran_id' => $year->id,
             'status' => 'active',
             'published_at' => now(),
         ]);

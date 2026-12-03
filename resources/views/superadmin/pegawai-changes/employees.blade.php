@@ -11,11 +11,11 @@
             ],
             [
                 'label' => 'Data Kepegawaian',
-                'url' => route('superadmin.pegawai-changes.employees'),
+                'url' => route('kepsek.pegawai-changes.employees'),
             ],
             [
                 'label' => 'Monitoring Data Pegawai',
-                'url' => route('superadmin.pegawai-changes.employees'),
+                'url' => route('kepsek.pegawai-changes.employees'),
             ],
         ]"
     />
@@ -29,25 +29,25 @@
             <nav class="dt-employee-navigation" aria-label="Navigasi Manajemen Kepegawaian">
 
                 <a
-                    href="{{ route('superadmin.pegawai-changes.employees') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('superadmin.pegawai-changes.employees') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('superadmin.pegawai-changes.employees')) aria-current="page" @endif
+                    href="{{ route('kepsek.pegawai-changes.employees') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('kepsek.pegawai-changes.employees') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('kepsek.pegawai-changes.employees')) aria-current="page" @endif
                 >
                     Data Pegawai
                 </a>
 
                 <a
-                    href="{{ route('superadmin.datakepegawaian.approval') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('superadmin.datakepegawaian.approval') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('superadmin.datakepegawaian.approval')) aria-current="page" @endif
+                    href="{{ route('kepsek.datakepegawaian.approval') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('kepsek.datakepegawaian.approval') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('kepsek.datakepegawaian.approval')) aria-current="page" @endif
                 >
                     Pegawai Baru
                 </a>
 
                 <a
-                    href="{{ route('superadmin.pegawai-changes.index') }}"
-                    class="dt-employee-navigation__link {{ request()->routeIs('superadmin.pegawai-changes.index') ? 'is-active' : '' }}"
-                    @if (request()->routeIs('superadmin.pegawai-changes.index')) aria-current="page" @endif
+                    href="{{ route('kepsek.pegawai-changes.index') }}"
+                    class="dt-employee-navigation__link {{ request()->routeIs('kepsek.pegawai-changes.index') ? 'is-active' : '' }}"
+                    @if (request()->routeIs('kepsek.pegawai-changes.index')) aria-current="page" @endif
                 >
                     Perubahan Data
                 </a>
@@ -126,11 +126,11 @@
                         <td data-dt-column="history">{{ $employee->pegawai_change_requests_count }}</td>
                         <td data-dt-column="action">
                             <div class="d-flex flex-wrap gap-2">
-                                <a class="btn btn-sm btn-outline-primary dt-siswa-detail" href="{{ route('superadmin.datakepegawaian.show', [
+                                <a class="btn btn-sm btn-outline-primary dt-siswa-detail" href="{{ route('kepsek.datakepegawaian.show', [
                                         $employee,
                                         'from' => 'data-pegawai',
                                     ]) }}">Detail <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-                                <a class="btn btn-sm btn-outline-secondary" href="{{ route('superadmin.pegawai-changes.employee', $employee) }}">Riwayat</a>
+                                <a class="btn btn-sm btn-outline-secondary" href="{{ route('kepsek.pegawai-changes.employee', $employee) }}">Riwayat</a>
                             </div>
                         </td>
                     </tr>

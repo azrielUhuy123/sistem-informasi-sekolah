@@ -1,6 +1,6 @@
 @php
     $modes = $user->getAssignmentModes();
-    $mode = session('assignment_mode');
+    $mode = session('active_penugasan');
     if (! isset($modes[$mode])) {
         $mode = array_key_first($modes);
     }
@@ -17,7 +17,7 @@
                 <ul class="dropdown-menu w-100">
                     @foreach($modes as $modeKey => $assignment)
                         <li>
-                            <a class="dropdown-item" href="{{ route('guru.switch-assignment', $modeKey) }}">
+                            <a class="dropdown-item" href="{{ route('assignment.switch', $modeKey) }}">
                                 {{ $assignment['label'] }}
                             </a>
                         </li>

@@ -9,7 +9,7 @@
             <h3 class="mb-1">Perubahan Data Pegawai</h3>
             <p class="text-muted mb-0">Pengajuan hanya dapat dibuat untuk data kepegawaian akun Anda.</p>
         </div>
-        <a href="{{ route('guru.pegawai-changes.create') }}" class="btn btn-primary">Ajukan Perubahan</a>
+        <a href="{{ route('profile.pegawai-changes.create') }}" class="btn btn-primary">Ajukan Perubahan</a>
     </div>
 
     @if (session('success'))
@@ -18,7 +18,7 @@
 
     @forelse ($requests as $changeRequest)
         <a class="card shadow-sm border-0 mb-3 text-decoration-none text-reset"
-            href="{{ route('guru.pegawai-changes.show', $changeRequest) }}">
+            href="{{ route('profile.pegawai-changes.show', $changeRequest) }}">
             <div class="card-body d-flex justify-content-between align-items-center">
                 <div>
                     <strong>Pengajuan #{{ $changeRequest->id }}</strong>

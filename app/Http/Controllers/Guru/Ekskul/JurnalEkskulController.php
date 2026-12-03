@@ -33,8 +33,7 @@ class JurnalEkskulController extends Controller
             ->latest('tanggal')
             ->paginate(10);
 
-        return view(
-            'guru.ekskul.jurnal.index',
+        return view('guru.ekskul.jurnal.index',
             compact(
                 'ekskul',
                 'jurnal'

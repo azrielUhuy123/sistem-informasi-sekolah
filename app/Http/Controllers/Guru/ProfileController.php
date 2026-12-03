@@ -12,6 +12,6 @@ class ProfileController extends Controller
             ->guru()
             ->first();
 
-        return view('guru.profile', compact('guru'));
+        return view('profile.edit', compact('guru'));
     }
 }

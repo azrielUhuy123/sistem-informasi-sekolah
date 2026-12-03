@@ -115,7 +115,7 @@
                             @endif
                         </td>
                         <td>
-                            <a href="{{ route('operator.ppdb.pendaftar.show', $item) }}"
+                            <a href="{{ route('ppdb.pendaftar.show', $item) }}"
                             class="btn btn-primary btn-sm rounded-pill px-3 py-0">                                
                                 Tinjau Berkas <i class="bi bi-chevron-right ms-2"></i>
                             </a>

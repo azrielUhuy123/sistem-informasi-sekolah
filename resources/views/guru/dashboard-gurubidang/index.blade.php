@@ -33,7 +33,7 @@
                 <div>
 
                     <a
-                        href="{{ route('guru.jadwal-saya.index') }}"
+                        href="{{ route('guru-bidang.jadwal-saya.index') }}"
                         class="btn btn-light">
 
                         <i class="bi bi-calendar3 me-1"></i>
@@ -43,7 +43,7 @@
                     </a>
 
                     <a
-                        href="{{ route('guru.nilai.index') }}"
+                        href="{{ route('guru-bidang.nilai.index') }}"
                         class="btn btn-outline-light">
 
                         <i class="bi bi-journal-check me-1"></i>
@@ -199,7 +199,7 @@
                         <div class="col-md-6 mb-3">
 
                             <a
-                                href="{{ route('guru.nilai.index') }}"
+                                href="{{ route('guru-bidang.nilai.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="border rounded-4 p-3">
@@ -225,7 +225,7 @@
                         <div class="col-md-6 mb-3">
 
                             <a
-                                href="{{ route('guru.jadwal-saya.index') }}"
+                                href="{{ route('guru-bidang.jadwal-saya.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="border rounded-4 p-3">
@@ -251,7 +251,7 @@
                         <div class="col-md-6 mb-3">
 
                             <a
-                                href="{{ route('guru.e-learning.index') }}"
+                                href="{{ route('guru-bidang.e-learning.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="border rounded-4 p-3">
@@ -277,7 +277,7 @@
                         <div class="col-md-6 mb-3">
 
                             <a
-                                href="{{ route('guru.perkembangan.index') }}"
+                                href="{{ route('guru-bidang.perkembangan.index') }}"
                                 class="text-decoration-none">
 
                                 <div class="border rounded-4 p-3">

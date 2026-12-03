@@ -160,7 +160,7 @@
 
                                     {{-- BLOKIR --}}
                                     <form
-                                        action="{{ route('superadmin.users.block', $user) }}"
+                                        action="{{ route('kepsek.users.block', $user) }}"
                                         method="POST"
                                     >
                                         @csrf
@@ -181,7 +181,7 @@
 
                                     {{-- AKTIFKAN --}}
                                     <form
-                                        action="{{ route('superadmin.users.unblock', $user) }}"
+                                        action="{{ route('kepsek.users.unblock', $user) }}"
                                         method="POST"
                                     >
                                         @csrf

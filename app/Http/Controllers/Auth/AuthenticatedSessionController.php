@@ -51,29 +51,18 @@ class AuthenticatedSessionController extends Controller
         // 5️⃣ SESSION & REDIRECT
         $request->session()->regenerate();
 
-        if ($user->role === 'guru') {
-            session(['guru_mode' => $user->hasFeature('ekskul.dashboard') ? 'ekskul' : 'akademik']);
-
-            $dashboardUrl = $user->getDashboardUrl();
-            foreach ($user->getAssignmentModes() as $mode => $assignment) {
-                if ($assignment['url'] === $dashboardUrl) {
-                    session(['assignment_mode' => $mode]);
-                    break;
-                }
-            }
-
-            return redirect($dashboardUrl);
+        if ($user->hasJabatan('Kepala Sekolah')) {
+            return redirect()->route('kepsek.dashboard');
         }
 
-        return match ($user->role) {
-            'tu' => redirect($user->getDashboardUrl()),
-            'superadmin' => redirect()->route('superadmin.dashboard'),
-            'siswa' => redirect()->route('siswa.dashboard.index'),
-            default => abort(403),
-        };
+        $activePenugasan = $user->getDefaultPenugasan();
+        if ($activePenugasan) {
+            $request->session()->put('active_penugasan', $activePenugasan);
 
+            return redirect()->route($user->getAssignmentModes()[$activePenugasan]['route']);
+        }
 
-
+        return redirect($user->getDashboardUrl());
     }
 
     /**

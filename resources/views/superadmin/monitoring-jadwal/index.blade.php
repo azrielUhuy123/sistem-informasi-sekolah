@@ -165,7 +165,7 @@
                                             <td data-dt-column="schedule_count">{{ $total }}</td>
                                             <td data-dt-column="action">
                                                 <a
-                                                    href="{{ route('superadmin.monitoring-jadwal.show', $itemKelas->id) }}"
+                                                    href="{{ route('kepsek.monitoring-jadwal.show', $itemKelas->id) }}"
                                                     class="btn btn-primary btn-sm rounded-pill px-3 py-0"
                                                 >
                                                     Lihat

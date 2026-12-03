@@ -19,8 +19,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'forbid.superadmin' => \App\Http\Middleware\ForbidSuperadminTarget::class,
             'approved' => \App\Http\Middleware\EnsureUserApproved::class,
             'tahun.aktif' => \App\Http\Middleware\EnsureTahunAjaranAktif::class,
-            'guru.mode' => \App\Http\Middleware\GuruModeMiddleware::class,
-            'operator.mode' => \App\Http\Middleware\OperatorModeMiddleware::class,
             'feature' => \App\Http\Middleware\FeatureAccessMiddleware::class,
             'menu.route' => \App\Http\Middleware\MenuRouteAccessMiddleware::class,
             'penugasan' => \App\Http\Middleware\EnsureHasPenugasan::class,

@@ -11,14 +11,14 @@
                     'label' => 'Kepala Sekolah',                                
                 ],
                 [
-                    'label' => 'Master Data',                
+                    'label' => 'Master Data',
                 ],
                 [
-                    'label' => 'Guru & Wali Kelas',    
-                    'url' => route('superadmin.guru.index'),            
+                    'label' => 'Guru & Wali Kelas',
+                    'url' => route('kepsek.guru.index'),
                 ],
                 [
-                    'label' => 'Detail Guru',                
+                    'label' => 'Detail Guru',
                 ],
             ]"
         />
@@ -394,7 +394,7 @@
         </div>
         <div class="sticky-bottom bg-white border border-light-subtle py-3 mt-4">
             <div class="d-flex justify-content-between align-items-center">                
-                <a href="{{ route('superadmin.guru.index') }}" class="btn btn-outline-secondary rounded-3 ml-4">
+                <a href="{{ route('kepsek.guru.index') }}" class="btn btn-outline-secondary rounded-3 ml-4">
                     <i class="bi bi-chevron-left me-1"></i> Kembali
                 </a>                
             </div>

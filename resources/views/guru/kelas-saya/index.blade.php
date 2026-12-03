@@ -196,7 +196,7 @@
                                         <li>
                                             <a
                                                 class="dropdown-item"
-                                                href="{{ route('guru.kelas-saya.show', $item->siswa->id) }}"
+                                                href="{{ route('walikelas.kelas-saya.show', $item->siswa->id) }}"
                                             >
                                                 <i class="bi bi-eye"></i>
                                                 Detail
@@ -210,7 +210,7 @@
                                         <li>
                                             <a
                                                 class="dropdown-item"
-                                                href="{{ route('guru.raport.show', $item->siswa->id) }}"
+                                                href="{{ route('walikelas.raport.show', $item->siswa->id) }}"
                                             >
                                                 <i class="bi bi-journal-richtext"></i>
                                                 Raport

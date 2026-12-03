@@ -41,8 +41,7 @@ class FeatureAccessController extends Controller
                 : in_array($user->role, $feature['roles'] ?? [], true)];
         });
 
-        return view(
-            'superadmin.feature-access.edit',
+        return view('superadmin.feature-access.edit',
             compact('user', 'features', 'permissions', 'effective')
         );
     }
@@ -87,7 +86,7 @@ class FeatureAccessController extends Controller
         });
 
         return redirect()
-            ->route('superadmin.feature-access.edit', $user)
+            ->route('kepsek.feature-access.edit', $user)
             ->with('success', 'Akses fitur berhasil diperbarui.');
     }
 

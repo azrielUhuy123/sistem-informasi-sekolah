@@ -193,8 +193,7 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return view(
-            'siswa.dashboard.index',
+        return view('siswa.dashboard.index',
             compact(
 
                 'siswa',

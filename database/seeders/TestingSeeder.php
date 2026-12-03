@@ -79,7 +79,7 @@ class TestingSeeder extends Seeder
             'penugasan_id' => $assignment->id,
             'type' => 'ppdb',
         ]);
-        foreach (['ppdb.dashboard', 'ppdb.applicants', 'ppdb.verification', 'ppdb.reenrollment'] as $menuKey) {
+        foreach (['operator.ppdb.dashboard', 'operator.ppdb.applicants', 'operator.ppdb.verification', 'operator.ppdb.reenrollment'] as $menuKey) {
             PenugasanMenu::firstOrCreate([
                 'penugasan_item_id' => $item->id,
                 'menu_key' => $menuKey,

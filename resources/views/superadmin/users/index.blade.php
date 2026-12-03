@@ -65,7 +65,7 @@
                                 <span class="badge bg-info">{{ $u->role }}</span>
                             </td>
                             <td data-dt-column="action">
-                                <a href="{{ route('superadmin.users.edit', $u) }}" class="btn btn-sm btn-warning">
+                                <a href="{{ route('kepsek.users.edit', $u) }}" class="btn btn-sm btn-warning">
                                     Edit
                                 </a>
                             </td>

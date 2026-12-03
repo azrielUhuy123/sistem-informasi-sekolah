@@ -81,8 +81,7 @@ class EkskulAnggotaController extends Controller
             ->pluck('siswa_id')
             ->toArray();
 
-        return view(
-            'guru.ekskul.anggota.index',
+        return view('guru.ekskul.anggota.index',
             compact(
                 'ekskul',
                 'siswa',
@@ -275,8 +274,7 @@ class EkskulAnggotaController extends Controller
 
             ->paginate(15);
 
-        return view(
-            'guru.ekskul.anggota.daftar',
+        return view('guru.ekskul.anggota.daftar',
             compact(
                 'ekskul',
                 'anggota',

@@ -23,21 +23,21 @@ class PegawaiChangeWorkflowTest extends TestCase
         $requestB = $this->makeRequest($teacherB, 'Nama B', 'Nama B Baru');
 
         $this->actingAs($teacherA)
-            ->get(route('guru.pegawai-changes.index'))
+            ->get(route('profile.pegawai-changes.index'))
             ->assertOk()
             ->assertSee('Pengajuan #'.$requestA->id)
             ->assertDontSee('Pengajuan #'.$requestB->id);
         $this->actingAs($teacherA)
-            ->get(route('guru.pegawai-changes.create'))
+            ->get(route('profile.pegawai-changes.create'))
             ->assertOk()
             ->assertSee('Nilai yang diajukan');
 
         $this->actingAs($teacherA)
-            ->get(route('guru.pegawai-changes.show', $requestB))
+            ->get(route('profile.pegawai-changes.show', $requestB))
             ->assertNotFound();
 
         $response = $this->actingAs($teacherA)
-            ->post(route('guru.pegawai-changes.store'), [
+            ->post(route('profile.pegawai-changes.store'), [
                 'data_kepegawaian_id' => $teacherB->pegawai_id,
                 'changes' => ['tempat_lahir' => 'Kota A Diperbarui'],
             ]);
@@ -59,17 +59,17 @@ class PegawaiChangeWorkflowTest extends TestCase
         $employee = $teacher->pegawai;
 
         $this->actingAs($teacher)
-            ->get(route('guru.profile.detail'))
+            ->get(route('profile.detail'))
             ->assertOk()
             ->assertSee('Data Kepegawaian Saat Ini');
 
         $this->actingAs($teacher)
-            ->put(route('guru.profile.detail.update'), [
+            ->put(route('profile.detail.update'), [
                 'email' => $teacher->email,
                 'nama' => 'Nama yang Tidak Boleh Langsung Disimpan',
                 'jabatan' => 'Kepala Sekolah',
             ])
-            ->assertRedirect(route('guru.profile.detail'));
+            ->assertRedirect(route('profile.detail'));
 
         $this->assertDatabaseHas('data_kepegawaian', [
             'id' => $employee->id,
@@ -311,7 +311,7 @@ class PegawaiChangeWorkflowTest extends TestCase
         $otherTeacher = $this->createAssignedTeacher('guru', ['guru.schedule']);
 
         $this->actingAs($teacher)
-            ->post(route('guru.pegawai-changes.store'), [
+            ->post(route('profile.pegawai-changes.store'), [
                 'changes' => ['nip' => '123456789'],
                 'evidence' => [
                     'nip' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
@@ -340,14 +340,11 @@ class PegawaiChangeWorkflowTest extends TestCase
             ->assertRedirect(route('login'));
         $this->assertGuest();
 
-        $kepsek = User::create([
+        $kepsek = $this->createKepsekUser([
             'name' => 'Kepala Sekolah',
             'email' => 'kepsek@example.test',
             'username' => 'kepsek',
             'password' => 'test-password',
-            'role' => 'superadmin',
-            'approval_status' => 'approved',
-            'is_active' => true,
         ]);
 
         foreach ([
@@ -371,7 +368,7 @@ class PegawaiChangeWorkflowTest extends TestCase
         $otherTeacher->pegawai->update(['nip' => '123456789']);
 
         $this->actingAs($teacher)
-            ->post(route('guru.pegawai-changes.store'), [
+            ->post(route('profile.pegawai-changes.store'), [
                 'changes' => ['nip' => '123456789'],
             ])
             ->assertSessionHasErrors('changes.nip');
@@ -483,43 +480,40 @@ class PegawaiChangeWorkflowTest extends TestCase
         $teacherB = $this->createAssignedTeacher('guru', ['guru.schedule']);
         $requestA = $this->makeRequest($teacherA, 'Nama A', 'Nama A Baru');
         $requestB = $this->makeRequest($teacherB, 'Nama B', 'Nama B Baru');
-        $kepsek = User::create([
+        $kepsek = $this->createKepsekUser([
             'name' => 'Kepala Sekolah',
             'email' => 'kepsek@example.test',
             'username' => 'kepsek',
             'password' => 'test-password',
-            'role' => 'superadmin',
-            'approval_status' => 'approved',
-            'is_active' => true,
         ]);
 
         $this->actingAs($kepsek)
-            ->get(route('superadmin.pegawai-changes.employees'))
+            ->get(route('kepsek.pegawai-changes.employees'))
             ->assertOk()
             ->assertSee($teacherA->pegawai->nama);
 
         $this->actingAs($kepsek)
-            ->get(route('superadmin.pegawai-changes.employee', $teacherA->pegawai))
+            ->get(route('kepsek.pegawai-changes.employee', $teacherA->pegawai))
             ->assertOk()
             ->assertSee($teacherA->pegawai->nama);
 
         $this->actingAs($kepsek)
-            ->get(route('superadmin.pegawai-changes.index'))
+            ->get(route('kepsek.pegawai-changes.index'))
             ->assertOk()
             ->assertSee($teacherA->pegawai->nama)
             ->assertSee($teacherB->pegawai->nama)
             ->assertDontSee('Setujui dan Terapkan');
 
         $this->actingAs($kepsek)
-            ->get(route('superadmin.pegawai-changes.show', $requestA))
+            ->get(route('kepsek.pegawai-changes.show', $requestA))
             ->assertOk()
             ->assertSee('Nama A Baru');
 
         $monitoringRoutes = [
-            ['superadmin.pegawai-changes.employees', []],
-            ['superadmin.pegawai-changes.index', []],
-            ['superadmin.pegawai-changes.employee', [$requestA->data_kepegawaian_id]],
-            ['superadmin.pegawai-changes.show', [$requestA]],
+            ['kepsek.pegawai-changes.employees', []],
+            ['kepsek.pegawai-changes.index', []],
+            ['kepsek.pegawai-changes.employee', [$requestA->data_kepegawaian_id]],
+            ['kepsek.pegawai-changes.show', [$requestA]],
         ];
 
         foreach ([
@@ -543,7 +537,7 @@ class PegawaiChangeWorkflowTest extends TestCase
         $this->actingAs($kepsek);
         DB::table('users')->where('id', $kepsek->id)->update(['is_active' => false]);
 
-        $this->get(route('superadmin.pegawai-changes.index'))->assertRedirect(route('login'));
+        $this->get(route('kepsek.pegawai-changes.index'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
 

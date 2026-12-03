@@ -11,11 +11,11 @@
             ],
             [
                 'label' => 'Data Kepegawaian',
-                'url' => route('superadmin.pegawai-changes.employees'),
+                'url' => route('kepsek.pegawai-changes.employees'),
             ],
             [
                 'label' => 'Monitoring Data Pegawai',
-                'url' => route('superadmin.pegawai-changes.employees'),
+                'url' => route('kepsek.pegawai-changes.employees'),
             ],
             [
                 'label' => 'Riwayat Perubahan Pegawai',                
@@ -51,7 +51,7 @@
                         @endif
                     </div>
                 @endforeach
-                <a href="{{ route('superadmin.pegawai-changes.show', $changeRequest) }}" class="btn btn-sm btn-outline-primary mt-3">
+                <a href="{{ route('kepsek.pegawai-changes.show', $changeRequest) }}" class="btn btn-sm btn-outline-primary mt-3">
                     Detail riwayat keputusan
                 </a>
             </div>
@@ -60,6 +60,6 @@
         <div class="alert alert-info">Belum ada pengajuan perubahan untuk pegawai ini.</div>
     @endforelse
 
-    <a href="{{ route('superadmin.pegawai-changes.employees') }}" class="btn btn-outline-secondary">Kembali ke Monitoring Pegawai</a>
+    <a href="{{ route('kepsek.pegawai-changes.employees') }}" class="btn btn-outline-secondary">Kembali ke Monitoring Pegawai</a>
 </x-table.page>
 @endsection

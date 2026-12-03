@@ -4,6 +4,10 @@
 
 @section('content')
 
+@php
+    $assignmentRoutePrefix = session('active_penugasan') === 'wali' ? 'walikelas' : 'guru-bidang';
+@endphp
+
 <div class="container-fluid py-3">
 
     {{-- HEADER --}}
@@ -244,7 +248,7 @@
 
                         <a
                             href="{{ route(
-                                'guru.absensi.export',
+                                $assignmentRoutePrefix . '.absensi.export',
                                 [
                                     'kelas_id' => $kelasId,
                                     'mapel_id' => $mapelId,

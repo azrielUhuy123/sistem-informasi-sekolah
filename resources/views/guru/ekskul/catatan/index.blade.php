@@ -203,7 +203,7 @@
                                 <div class="modal-content border-0 rounded-4">
 
                                     <form
-                                        action="{{ route('guru.ekskul.pembinaan.store') }}"
+                                        action="{{ route('ekskul.pembinaan.store') }}"
                                         method="POST"
                                     >
 

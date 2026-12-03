@@ -18,6 +18,7 @@
     $belumAda = $penempatan
         ->where('status_perkembangan', null)
         ->count();
+    $assignmentRoutePrefix = session('active_penugasan') === 'wali' ? 'walikelas' : 'guru-bidang';
 @endphp
 
 <div class="container-fluid">
@@ -259,7 +260,7 @@
                                 <div class="modal-content border-0 rounded-4">
 
                                     <form
-                                        action="{{ route('guru.perkembangan.store') }}"
+                                        action="{{ route($assignmentRoutePrefix . '.perkembangan.store') }}"
                                         method="POST"
                                     >
 

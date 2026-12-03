@@ -8,7 +8,7 @@
 
     <h4>Pengajuan Jadwal</h4>
 
-    <a href="{{ route('guru.pengajuan-jadwal.create') }}"
+    <a href="{{ route('guru-bidang.pengajuan-jadwal.create') }}"
        class="btn btn-primary">
 
         Tambah Pengajuan

@@ -339,7 +339,7 @@ class PindahanWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->post(route('operator.pindahan.pendaftar.terima', $pendaftar))
+            ->post(route('ppdb.pindahan.pendaftar.terima', $pendaftar))
             ->assertRedirect();
 
         $pendaftar->refresh();
@@ -348,7 +348,7 @@ class PindahanWorkflowTest extends TestCase
         $pendaftar->update(['status_daftar_ulang' => 'sudah']);
 
         $this->actingAs($admin)
-            ->post(route('operator.pindahan.daftar-ulang.konfirmasi', $pendaftar))
+            ->post(route('ppdb.pindahan.daftar-ulang.konfirmasi', $pendaftar))
             ->assertRedirect();
 
         $pendaftar->refresh();
@@ -367,13 +367,13 @@ class PindahanWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('operator.pindahan.penempatan-kelas.index'))
+            ->get(route('ppdb.pindahan.penempatan-kelas.index'))
             ->assertOk()
             ->assertSee($pendaftar->no_pendaftaran)
             ->assertSee('IV-A');
 
         $this->actingAs($admin)
-            ->post(route('operator.pindahan.penempatan-kelas.simpan', $pendaftar), [
+            ->post(route('ppdb.pindahan.penempatan-kelas.simpan', $pendaftar), [
                 'kelas_id' => $kelas->id,
             ])
             ->assertRedirect()
@@ -387,7 +387,7 @@ class PindahanWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('operator.pindahan.penempatan-kelas.index'))
+            ->get(route('ppdb.pindahan.penempatan-kelas.index'))
             ->assertOk()
             ->assertDontSee($pendaftar->no_pendaftaran);
     }

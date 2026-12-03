@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 @section('title', 'E-Learning')
 @section('content')
 <div class="container-fluid py-4">
@@ -59,7 +59,7 @@
     @if($forums->count())
     <div class="d-flex justify-content-end mb-4">
         <x-button.add
-            :href="route('guru.e-learning.create')"
+            :href="route('guru-bidang.e-learning.create')"
             label="Buat Forum Baru"
         />
     </div>
@@ -78,7 +78,7 @@
         @endphp
         <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
                 <a
-                    href="{{ route('guru.e-learning.show', $forum->id) }}"
+                    href="{{ route('guru-bidang.e-learning.show', $forum->id) }}"
                     class="text-decoration-none">
                     <div class="forum-modern {{ $color }}">
                         {{-- ================= HEADER ================= --}}
@@ -164,7 +164,7 @@
             agar siswa dapat mengakses materi dan diskusi.
         </p>
         <a
-            href="{{ route('guru.e-learning.create') }}"
+            href="{{ route('guru-bidang.e-learning.create') }}"
             class="btn btn-primary rounded-pill px-4">
             <i class="bi bi-plus-circle me-2"></i>
             Buat Forum Pertama

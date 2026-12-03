@@ -57,12 +57,13 @@ class NotificationInboxTest extends TestCase
     public function test_user_can_mark_their_notification_as_read_and_follow_a_relative_internal_action(): void
     {
         $user = $this->makeUser();
-        $this->notify($user, 'Open dashboard', '/superadmin/dashboard', 'Lihat dashboard');
+        $dashboardPath = route('kepsek.dashboard', [], false);
+        $this->notify($user, 'Open dashboard', $dashboardPath, 'Lihat dashboard');
         $notification = $user->notifications()->sole();
 
         $this->actingAs($user)
             ->post(route('notifications.read', $notification->id))
-            ->assertRedirect('/superadmin/dashboard');
+            ->assertRedirect($dashboardPath);
 
         $this->assertNotNull($notification->fresh()->read_at);
     }
@@ -70,12 +71,12 @@ class NotificationInboxTest extends TestCase
     public function test_user_can_follow_an_absolute_same_origin_internal_action(): void
     {
         $user = $this->makeUser();
-        $this->notify($user, 'Open dashboard', url('/superadmin/dashboard'), 'Lihat dashboard');
+        $this->notify($user, 'Open dashboard', route('kepsek.dashboard'), 'Lihat dashboard');
         $notification = $user->notifications()->sole();
 
         $this->actingAs($user)
             ->post(route('notifications.read', $notification->id))
-            ->assertRedirect('/superadmin/dashboard');
+            ->assertRedirect(route('kepsek.dashboard', [], false));
 
         $this->assertNotNull($notification->fresh()->read_at);
     }
@@ -186,16 +187,16 @@ class NotificationInboxTest extends TestCase
 
     public function test_userinfo_and_encoded_path_traversal_action_urls_are_rejected(): void
     {
-        $validAbsoluteUrl = url('/superadmin/dashboard');
+        $validAbsoluteUrl = route('kepsek.dashboard');
         $parts = parse_url($validAbsoluteUrl);
         $sameOriginWithUserInfo = $parts['scheme'].'://user:pass@'.$parts['host']
             .(isset($parts['port']) ? ':'.$parts['port'] : '')
             .$parts['path'];
 
         foreach ([
-            '/superadmin/../dashboard',
-            '/superadmin/%2e%2e/dashboard',
-            '/superadmin/%252e%252e/dashboard',
+            '/kepsek/../dashboard',
+            '/kepsek/%2e%2e/dashboard',
+            '/kepsek/%252e%252e/dashboard',
             $sameOriginWithUserInfo,
         ] as $index => $actionUrl) {
             $user = $this->makeUser();

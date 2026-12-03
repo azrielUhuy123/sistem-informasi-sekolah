@@ -152,8 +152,8 @@
             </div>
 
             {{-- DASHBOARD --}}
-            <a class="menu-item {{ request()->is('superadmin/dashboard') ? 'active' : '' }}"
-            href="{{ route('superadmin.dashboard') }}">
+            <a class="menu-item {{ request()->routeIs('kepsek.dashboard') ? 'active' : '' }}"
+            href="{{ route('kepsek.dashboard') }}">
 
                 <i class="bi bi-speedometer2"></i>
 
@@ -176,14 +176,14 @@
             </button>
 
             <div
-                class="collapse {{ request()->is('superadmin/users*') ? 'show' : '' }}"
+                class="collapse {{ request()->routeIs('kepsek.users.*') ? 'show' : '' }}"
                 id="approvalMenu"
             >
 
                 <div class="submenu">
 
-                    <a class="menu-item {{ request()->is('superadmin/users/pending') ? 'active' : '' }}"
-                    href="{{ route('superadmin.users.pending') }}">
+                    <a class="menu-item {{ request()->routeIs('kepsek.users.pending') ? 'active' : '' }}"
+                    href="{{ route('kepsek.users.pending') }}">
 
                         <i class="bi bi-hourglass-split"></i>
 
@@ -191,8 +191,8 @@
 
                     </a>
 
-                    <a class="menu-item {{ request()->is('superadmin/users/approved') ? 'active' : '' }}"
-                    href="{{ route('superadmin.users.approved') }}">
+                    <a class="menu-item {{ request()->routeIs('kepsek.users.approved') ? 'active' : '' }}"
+                    href="{{ route('kepsek.users.approved') }}">
 
                         <i class="bi bi-check-circle"></i>
 
@@ -200,8 +200,8 @@
 
                     </a>
 
-                    <a class="menu-item {{ request()->is('superadmin/users/rejected') ? 'active' : '' }}"
-                    href="{{ route('superadmin.users.rejected') }}">
+                    <a class="menu-item {{ request()->routeIs('kepsek.users.rejected') ? 'active' : '' }}"
+                    href="{{ route('kepsek.users.rejected') }}">
 
                         <i class="bi bi-x-circle"></i>
 
@@ -228,14 +228,14 @@
             </button>
 
             <div
-                class="collapse {{ request()->is('superadmin/monitoring*') ? 'show' : '' }}"
+                class="collapse {{ request()->routeIs('kepsek.monitoring-*') ? 'show' : '' }}"
                 id="monitoringMenu"
             >
 
                 <div class="submenu">
 
-                    <a class="menu-item {{ request()->is('superadmin/monitoring-jadwal') ? 'active' : '' }}"
-                    href="{{ route('superadmin.monitoring-jadwal.index') }}">
+                    <a class="menu-item {{ request()->routeIs('kepsek.monitoring-jadwal.index') ? 'active' : '' }}"
+                    href="{{ route('kepsek.monitoring-jadwal.index') }}">
 
                         <i class="bi bi-calendar-week"></i>
 

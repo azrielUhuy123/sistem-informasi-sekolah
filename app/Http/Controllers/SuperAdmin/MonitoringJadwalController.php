@@ -39,8 +39,7 @@ class MonitoringJadwalController extends Controller
 
         });
 
-        return view(
-            'superadmin.monitoring-jadwal.index',
+        return view('superadmin.monitoring-jadwal.index',
             compact('kelasPerTingkat')
         );
     }
@@ -91,8 +90,7 @@ class MonitoringJadwalController extends Controller
             return $isConflict === false;
         })->count();
 
-        return view(
-            'superadmin.monitoring-jadwal.show',
+        return view('superadmin.monitoring-jadwal.show',
             compact(
                 'kelas',
                 'haris',

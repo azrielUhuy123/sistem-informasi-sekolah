@@ -131,7 +131,7 @@
                             <td data-dt-column="action">
 
                                 <form
-                                    action="{{ route('superadmin.users.approve', $user) }}"
+                                    action="{{ route('kepsek.users.approve', $user) }}"
                                     method="POST"
                                 >
                                     @csrf

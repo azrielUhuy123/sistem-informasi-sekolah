@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Absensi Ekskul')
 
@@ -130,7 +130,7 @@
 
     @if ($jadwalAda)
         <form
-            action="{{ route('guru.ekskul.absensi.store') }}"
+            action="{{ route('ekskul.absensi.store') }}"
             method="POST"
         >
             @csrf

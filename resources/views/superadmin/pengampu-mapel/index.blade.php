@@ -21,7 +21,7 @@
         </div>
 
         <div class="card-body pt-3">
-            <form method="GET" action="{{ route('superadmin.pengampu-mapel.index') }}">
+            <form method="GET" action="{{ route('kepsek.pengampu-mapel.index') }}">
                 <div class="row align-items-end">
                     <div class="col-lg-12 mb-5">
                         <label for="guru_id" class="form-label fw-semibold">Pilih Guru</label>
@@ -43,7 +43,7 @@
                     $assignedKelasIds = $pengampuGuru->pluck('kelas_id')->unique();
                 @endphp
 
-                <form action="{{ route('superadmin.pengampu-mapel.store') }}" method="POST" class="mt-4">
+                <form action="{{ route('kepsek.pengampu-mapel.store') }}" method="POST" class="mt-4">
                     @csrf
                     <input type="hidden" name="guru_id" value="{{ $guruTerpilih->id }}">                    
 
@@ -114,7 +114,7 @@
                         Mata pelajaran tidak ditemukan.
                     </div>
                     <div class="text-end">
-                        <a href="{{ route('superadmin.pengampu-mapel.index') }}" class="btn btn-outline-secondary rounded-3 me-2">
+                        <a href="{{ route('kepsek.pengampu-mapel.index') }}" class="btn btn-outline-secondary rounded-3 me-2">
                             <i class="bi bi-chevron-left me-1"></i> <span class="desc-add">Kembali</span>
                         </a>  
                         <button type="submit" class="btn btn-primary rounded-3">                        
@@ -225,7 +225,7 @@
                                 @endif
                             </td>                            
                             <td data-dt-column="action">
-                                <form action="{{ route('superadmin.pengampu-mapel.destroy', $first->id) }}" method="POST">
+                                <form action="{{ route('kepsek.pengampu-mapel.destroy', $first->id) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3 py-0 btn-confirm"

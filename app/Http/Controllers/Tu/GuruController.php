@@ -18,8 +18,7 @@ class GuruController extends Controller
     {
         $gurus = GuruDirectoryTable::paginate($request);
 
-        return view(
-            'tu.guru.index',
+        return view('tu.guru.index',
             compact('gurus')
         );
     }

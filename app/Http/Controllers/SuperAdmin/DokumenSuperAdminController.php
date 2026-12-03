@@ -29,8 +29,7 @@ class DokumenSuperAdminController extends Controller
             ->orderBy('kategori_surat')
             ->get();
 
-        return view(
-            'superadmin.dokumen.index',
+        return view('superadmin.dokumen.index',
             compact('dokumen', 'kategori')
         );
     }

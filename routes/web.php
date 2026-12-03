@@ -1,15 +1,30 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AssignmentContextController;
 use App\Http\Controllers\GatewayController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'approved'])->group(function () {
     Route::get(
         '/employee-change-items/{item}/evidence',
         [\App\Http\Controllers\Guru\PegawaiChangeController::class, 'evidence']
     )->name('pegawai-changes.evidence');
+
+    Route::get('/profile/overview', [ProfileController::class, 'index'])->name('profile.index');
+    Route::get('/profile/detail', [ProfileController::class, 'detail'])->name('profile.detail');
+    Route::put('/profile/detail', [ProfileController::class, 'updateDetail'])->name('profile.detail.update');
+
+    Route::get('/profile/pegawai/perubahan', [\App\Http\Controllers\Guru\PegawaiChangeController::class, 'index'])
+        ->name('profile.pegawai-changes.index');
+    Route::get('/profile/pegawai/perubahan/create', [\App\Http\Controllers\Guru\PegawaiChangeController::class, 'create'])
+        ->name('profile.pegawai-changes.create');
+    Route::post('/profile/pegawai/perubahan', [\App\Http\Controllers\Guru\PegawaiChangeController::class, 'store'])
+        ->name('profile.pegawai-changes.store');
+    Route::get('/profile/pegawai/perubahan/{pegawaiChangeRequest}', [\App\Http\Controllers\Guru\PegawaiChangeController::class, 'show'])
+        ->name('profile.pegawai-changes.show');
 });
 
 Route::middleware('auth')->group(function () {
@@ -19,58 +34,33 @@ Route::middleware('auth')->group(function () {
         ->name('notifications.readAll');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])
         ->name('notifications.read');
-});
 
-/*
-|--------------------------------------------------------------------------
-| PUBLIC (GATEWAY)
-|--------------------------------------------------------------------------
-*/
-Route::get('/{any?}', [GatewayController::class, 'index'])
-    ->where(
-        'any',
-        '^(?!((login|forgot-password|reset-password|verify-email|email|confirm-password|profile|dashboard|notifications|guru|operator|tu|siswa|superadmin|ppdb|admin|spmb)(?:/.*)?)).*$'
-    )
-    ->name('gateway');
-
-/*
-|--------------------------------------------------------------------------
-| AUTH & DASHBOARD DEFAULT
-|--------------------------------------------------------------------------
-*/
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-
-/*
-|--------------------------------------------------------------------------
-| ROLE BASED DASHBOARD
-|--------------------------------------------------------------------------
-*/
-
-
-// SPMB
-use App\Http\Controllers\Spmb\DashboardController as SpmbDashboard;
-Route::middleware(['auth', 'approved', 'role:guru', 'menu.route'])->group(function () {
-    Route::get('/spmb/dashboard', [SpmbDashboard::class, 'index'])->name('spmb.dashboard');
-});
-
-/*
-|--------------------------------------------------------------------------
-| PROFILE (BREEZE)
-|--------------------------------------------------------------------------
-*/
-Route::middleware(['auth', 'approved'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/switch-penugasan/{type}', [AssignmentContextController::class, 'switch'])
+        ->name('assignment.switch');
+
+    Route::get('/dashboard', function (Request $request) {
+        $user = $request->user();
+        $dashboardUrl = $user->getDashboardUrl();
+
+        if ($dashboardUrl === route('dashboard')) {
+            return view('dashboard');
+        }
+
+        return redirect($dashboardUrl);
+    })->name('dashboard');
 });
 
-/*
-|--------------------------------------------------------------------------
-| ROUTE FILE TERPISAH
-|--------------------------------------------------------------------------
-*/
+Route::get('/{any?}', [GatewayController::class, 'index'])
+    ->where(
+        'any',
+        '^(?!((login|forgot-password|reset-password|verify-email|email|confirm-password|profile|dashboard|notifications|employee-change-items|kepsek|walikelas|guru-bidang|operator|siswa|ppdb|ekskul|admin)(?:/.*)?)).*$'
+    )
+    ->name('gateway');
+
 require __DIR__.'/superadmin.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/operator.php';
@@ -81,5 +71,3 @@ require __DIR__.'/ppdb-admin.php';
 require __DIR__.'/pindahan-public.php';
 require __DIR__.'/pindahan-admin.php';
 require __DIR__.'/auth.php';
-
-

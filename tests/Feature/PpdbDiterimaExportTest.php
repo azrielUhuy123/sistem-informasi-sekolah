@@ -77,7 +77,7 @@ class PpdbDiterimaExportTest extends TestCase
         Excel::fake();
 
         $response = $this->actingAs($this->makeTu())
-            ->get(route('operator.ppdb.diterima.export', [
+            ->get(route('ppdb.diterima.export', [
                 'tahun_ajaran_id' => $tahunAjaran->id,
             ]));
 
@@ -88,7 +88,7 @@ class PpdbDiterimaExportTest extends TestCase
     public function test_export_requires_a_valid_selected_academic_year(): void
     {
         $this->actingAs($this->makeTu())
-            ->get(route('operator.ppdb.diterima.export'))
+            ->get(route('ppdb.diterima.export'))
             ->assertRedirect()
             ->assertSessionHasErrors('tahun_ajaran_id');
     }
@@ -101,13 +101,13 @@ class PpdbDiterimaExportTest extends TestCase
         Excel::fake();
 
         $this->actingAs($this->makeTu())
-            ->get(route('operator.ppdb.excel', [
+            ->get(route('ppdb.excel', [
                 'tahun_ajaran_id' => $tahunAjaran->id,
                 'status' => 'pending',
             ]))
             ->assertOk();
 
-        Excel::assertDownloaded('rekap-ppdb.xlsx');
+        Excel::assertDownloaded('rekap-operator.ppdb.xlsx');
 
         $export = new RekapPpdbExport(
             app(\App\Services\PpdbReportService::class)->export([
@@ -134,13 +134,13 @@ class PpdbDiterimaExportTest extends TestCase
         $this->makePendaftar($tahunAjaran, 'diterima');
 
         $this->actingAs($this->makeTu())
-            ->get(route('operator.ppdb.pdf', ['tahun_ajaran_id' => $tahunAjaran->id]))
+            ->get(route('ppdb.pdf', ['tahun_ajaran_id' => $tahunAjaran->id]))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf')
-            ->assertHeader('content-disposition', 'attachment; filename=rekap-ppdb.pdf');
+            ->assertHeader('content-disposition', 'attachment; filename=rekap-operator.ppdb.pdf');
 
         $this->actingAs($this->makeTu())
-            ->get(route('operator.ppdb.pdf', ['status' => 'unknown']))
+            ->get(route('ppdb.pdf', ['status' => 'unknown']))
             ->assertRedirect()
             ->assertSessionHasErrors('status');
     }
@@ -151,14 +151,17 @@ class PpdbDiterimaExportTest extends TestCase
         $tahunB = $this->makeTahunAjaran('2027/2028', 'draft');
         $acceptedA = $this->makePendaftar($tahunA, 'diterima');
         $this->makePendaftar($tahunB, 'diterima');
+        foreach (range(1, 20) as $_) {
+            $this->makePendaftar($tahunA, 'diterima');
+        }
 
         $this->actingAs($this->makeTu())
-            ->get(route('operator.ppdb.diterima.index', [
+            ->get(route('ppdb.diterima.index', [
                 'tahun_ajaran_id' => $tahunA->id,
             ]))
             ->assertOk()
             ->assertViewHas('data', function ($data) use ($acceptedA) {
-                return $data->total() === 1 && $data->getCollection()->first()->is($acceptedA);
+                return $data->total() === 21 && $data->getCollection()->contains($acceptedA);
             })
             ->assertSee('tahun_ajaran_id=' . $tahunA->id, false);
     }

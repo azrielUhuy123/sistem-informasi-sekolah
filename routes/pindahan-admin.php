@@ -8,11 +8,11 @@ use App\Http\Controllers\PPDB\PindahanPendaftarController;
 Route::middleware([
         'auth',
         'approved',
-        'role:guru',
+        'penugasan:ppdb',
         'menu.route'
     ])
-    ->prefix('operator/pindahan')
-    ->name('operator.pindahan.')
+    ->prefix('ppdb/pindahan')
+    ->name('ppdb.pindahan.')
     ->group(function () {
         Route::get('/dashboard', [PindahanDashboardController::class, 'index'])->name('dashboard');
 
@@ -38,7 +38,7 @@ Route::middleware([
 
         Route::get('/ditolak', [PindahanPendaftarController::class, 'ditolak'])->name('ditolak.index');
         Route::get('/verifikasi', [PindahanPendaftarController::class, 'verifikasi'])->name('verifikasi.index');
-        Route::get('/daftar-ulang', [PindahanPendaftarController::class, 'daftarUlang'])->name('daftar-ulang.index');
+        Route::get('/daftar-ulang/pendaftar', [PindahanPendaftarController::class, 'daftarUlang'])->name('daftar-ulang.index');
         Route::post('/daftar-ulang/{pendaftar}/konfirmasi', [PindahanPendaftarController::class, 'konfirmasiDaftarUlang'])->name('daftar-ulang.konfirmasi');
 
         Route::get('/penempatan-kelas', [PindahanPendaftarController::class, 'penempatanKelas'])->name('penempatan-kelas.index');

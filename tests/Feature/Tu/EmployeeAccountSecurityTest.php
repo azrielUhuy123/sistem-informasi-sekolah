@@ -47,13 +47,9 @@ class EmployeeAccountSecurityTest extends TestCase
         ])->assertSessionHasErrors('username');
         $this->assertGuest();
 
-        $kepsek = User::factory()->create([
-            'role' => 'superadmin',
-            'approval_status' => 'approved',
-            'is_active' => true,
-        ]);
+        $kepsek = $this->createKepsekUser();
         $this->actingAs($kepsek)
-            ->patch(route('superadmin.users.approve', $user))
+            ->patch(route('kepsek.users.approve', $user))
             ->assertRedirect();
 
         $user->refresh();
@@ -62,7 +58,7 @@ class EmployeeAccountSecurityTest extends TestCase
         $this->assertTrue($user->must_change_password);
 
         $this->actingAs($user)
-            ->get(route('guru.pegawai-changes.index'))
+            ->get(route('profile.pegawai-changes.index'))
             ->assertRedirect(route('login'));
         $this->assertGuest();
 
@@ -102,7 +98,7 @@ class EmployeeAccountSecurityTest extends TestCase
         $this->post(route('login'), [
             'username' => $employee->nip,
             'password' => 'Secure-new-password-123!',
-        ])->assertRedirect(route('guru.pegawai-changes.index'));
+        ])->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($user);
     }
 
@@ -140,11 +136,7 @@ class EmployeeAccountSecurityTest extends TestCase
     public function test_operator_cannot_reset_or_reactivate_superadmin_account(): void
     {
         $operator = $this->createAssignedTeacher('operator', ['operator.accounts']);
-        $kepsek = User::factory()->create([
-            'role' => 'superadmin',
-            'approval_status' => 'approved',
-            'is_active' => false,
-        ]);
+        $kepsek = $this->createKepsekUser(['is_active' => false]);
 
         $this->actingAs($operator)
             ->post(route('operator.akun.reset-password', $kepsek))
@@ -171,11 +163,7 @@ class EmployeeAccountSecurityTest extends TestCase
             'approval_status' => 'approved',
             'is_active' => true,
         ]);
-        $kepsek = User::factory()->create([
-            'role' => 'superadmin',
-            'approval_status' => 'approved',
-            'is_active' => true,
-        ]);
+        $kepsek = $this->createKepsekUser();
 
         $this->actingAs($operator)
             ->post(route('operator.akun.toggle-status', $user))
@@ -186,7 +174,7 @@ class EmployeeAccountSecurityTest extends TestCase
             ->assertStatus(409);
 
         $this->actingAs($kepsek)
-            ->post(route('superadmin.users.unblock', $user))
+            ->post(route('kepsek.users.unblock', $user))
             ->assertStatus(409);
 
         $this->assertFalse($user->fresh()->is_active);
@@ -194,12 +182,7 @@ class EmployeeAccountSecurityTest extends TestCase
 
     public function test_blocked_superadmin_cannot_self_reactivate_during_existing_session(): void
     {
-        $kepsek = User::factory()->create([
-            'role' => 'superadmin',
-            'approval_status' => 'approved',
-            'is_active' => true,
-            'must_change_password' => false,
-        ]);
+        $kepsek = $this->createKepsekUser(['must_change_password' => false]);
         $target = User::factory()->create([
             'role' => 'guru',
             'approval_status' => 'approved',
@@ -210,13 +193,13 @@ class EmployeeAccountSecurityTest extends TestCase
         $this->actingAs($kepsek);
         DB::table('users')->where('id', $kepsek->id)->update(['is_active' => false]);
 
-        $this->post(route('superadmin.users.unblock', $target))
+        $this->post(route('kepsek.users.unblock', $target))
             ->assertRedirect(route('login'));
         $this->assertGuest();
         $this->assertFalse($target->fresh()->is_active);
 
         $this->actingAs($kepsek->fresh())
-            ->post(route('superadmin.users.block', $kepsek))
+            ->post(route('kepsek.users.block', $kepsek))
             ->assertRedirect(route('login'));
         $this->assertGuest();
     }

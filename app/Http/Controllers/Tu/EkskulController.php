@@ -30,8 +30,7 @@ class EkskulController extends Controller
             ->paginate(20)
             ->appends($request->query());
 
-        return view(
-            'tu.ekskul.index',
+        return view('tu.ekskul.index',
             compact('ekskuls')
         );
     }
@@ -43,8 +42,7 @@ class EkskulController extends Controller
             ->sortBy('pegawai.nama');
             
 
-        return view(
-            'tu.ekskul.create',
+        return view('tu.ekskul.create',
             compact('guru')
         );
     }
@@ -68,8 +66,7 @@ class EkskulController extends Controller
             ->sortBy('pegawai.nama');
            
 
-        return view(
-            'tu.ekskul.edit',
+        return view('tu.ekskul.edit',
             compact(
                 'ekskul',
                 'guru'

@@ -92,19 +92,12 @@
 
             {{-- SIDEBAR --}}
             @auth
-
-                @if(auth()->user()->role === 'guru')
-
-                    @include('layouts.sidebar.guru')
-
-                @elseif(auth()->user()->role === 'superadmin')
-
+                @if(auth()->user()->hasJabatan('Kepala Sekolah'))
                     @include('layouts.sidebar.superadmin')
-
+                @elseif(auth()->user()->getAssignmentModes())
+                    @include('layouts.sidebar.guru')
                 @elseif(auth()->user()->role === 'siswa')
-
                     @include('layouts.sidebar.siswa')
-
                 @endif
 
             @endauth
