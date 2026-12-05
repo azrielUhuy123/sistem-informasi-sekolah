@@ -446,6 +446,7 @@
 </div>
 
 <script>
+window.assignmentBaseUrl = @json(route('kepsek.manajemen-penugasan.index'));
 window.assignmentInitialRecords = @json($records);
 </script>
 

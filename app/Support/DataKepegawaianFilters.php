@@ -33,11 +33,17 @@ class DataKepegawaianFilters
                 'distinct',
                 Rule::in(collect($jabatanOptions)->pluck('value')->all()),
             ],
+            'status' => ['nullable', 'array'],
+            'status.*' => ['required', 'string', 'distinct', Rule::in(['approved', 'rejected', 'pending'])],
+            'status_akun' => ['nullable', 'array'],
+            'status_akun.*' => ['required', 'string', 'distinct', Rule::in(['terdaftar', 'belum_terdaftar'])],
         ]);
 
         return [
             'jabatanOptions' => $jabatanOptions,
             'selectedJabatan' => $validated['jabatan'] ?? [],
+            'selectedStatuses' => $validated['status'] ?? [],
+            'selectedAccountStatuses' => $validated['status_akun'] ?? [],
             'search' => trim($validated['search'] ?? ''),
         ];
     }
@@ -46,9 +52,19 @@ class DataKepegawaianFilters
     {
         return $query
             ->when(
-                ! empty($filters['selectedJabatan']),
-                fn (Builder $query) => $query->whereIn('jabatan', $filters['selectedJabatan'])
+                ! empty($filters['selectedStatuses']),
+                fn (Builder $query) => $query->whereIn('approval_status', $filters['selectedStatuses'])
             )
+            ->when(! empty($filters['selectedAccountStatuses']), function (Builder $query) use ($filters) {
+                $accountStatuses = $filters['selectedAccountStatuses'];
+                if (count($accountStatuses) === 1) {
+                    if ($accountStatuses[0] === 'terdaftar') {
+                        $query->whereHas('user');
+                    } else {
+                        $query->whereDoesntHave('user');
+                    }
+                }
+            })
             ->when($filters['search'] !== '', function (Builder $query) use ($filters) {
                 $query->where(function (Builder $subQuery) use ($filters) {
                     $subQuery

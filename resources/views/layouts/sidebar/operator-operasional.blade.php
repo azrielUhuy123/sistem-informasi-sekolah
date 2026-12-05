@@ -117,7 +117,7 @@
     @if($canEmployees)
         <a class="menu-item {{ request()->routeIs('operator.datakepegawaian.*', 'operator.pegawai-changes.*') ? 'active' : '' }}"
             href="{{ route('operator.datakepegawaian.index') }}">
-            <div class="menu-left"><i class="bi bi-people-fill"></i><span>Manajemen Kepegawaian</span></div>
+            <div class="menu-left"><i class="bi bi-people-fill"></i><span>Data Kepegawaian</span></div>
         </a>
     @endif
 
@@ -127,11 +127,6 @@
         </a>
     @endif
 
-    @if($canSearch)
-        <a class="menu-item" href="{{ route('operator.search') }}">
-            <div class="menu-left"><i class="bi bi-search"></i><span>Pencarian Data</span></div>
-        </a>
-    @endif
 @endif
 
 @if(empty($sidebarEmbedded))

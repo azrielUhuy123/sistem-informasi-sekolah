@@ -8,7 +8,7 @@
     $canPlacement = $user->hasFeature('operator.ppdb.class_placement');
     $canVerification = $user->hasFeature('operator.ppdb.verification');
     $canSettings = $user->hasFeature('operator.ppdb.settings');
-    $showPpdbMenu = $canDashboard || $canApplicants || $canAccepted || $canRejected || $canReenrollment || $canPlacement || $canVerification || $canSettings;
+    $showPpdbMenu = $canDashboard || $canApplicants || $canAccepted || $canRejected || $canReenrollment || $canVerification || $canSettings;
 
     $canPindahanDashboard = $user->hasFeature('operator.ppdb.pindahan_dashboard');
     $canPindahanApplicants = $user->hasFeature('operator.ppdb.pindahan_applicants');
@@ -18,7 +18,7 @@
     $canPindahanPlacement = $user->hasFeature('operator.ppdb.pindahan_class_placement');
     $canPindahanVerification = $user->hasFeature('operator.ppdb.pindahan_verification');
     $canPindahanSettings = $user->hasFeature('operator.ppdb.pindahan_settings');
-    $showPindahanMenu = $canPindahanDashboard || $canPindahanApplicants || $canPindahanAccepted || $canPindahanRejected || $canPindahanReenrollment || $canPindahanPlacement || $canPindahanVerification || $canPindahanSettings;
+    $showPindahanMenu = $canPindahanDashboard || $canPindahanApplicants || $canPindahanAccepted || $canPindahanRejected || $canPindahanReenrollment || $canPindahanVerification || $canPindahanSettings;
     $ppdbMenuActive = request()->routeIs(
         'ppdb.dashboard',
         'ppdb.pendaftar.*',
@@ -26,7 +26,6 @@
         'ppdb.ditolak.*',
         'ppdb.verifikasi.*',
         'ppdb.daftar-ulang.*',
-        'ppdb.penempatan-kelas.*',
         'ppdb.pengaturan.*'
     );
     $pindahanMenuActive = request()->routeIs('ppdb.pindahan.*');
@@ -42,6 +41,15 @@
 
 @if($hasPpdbAccess)
     <div class="sidebar-title">PPDB & Pindahan</div>
+
+    @if($canPlacement || $canPindahanPlacement)
+        <a
+            class="menu-item {{ request()->routeIs('ppdb.penempatan-kelas.*') ? 'active' : '' }}"
+            href="{{ route('ppdb.penempatan-kelas.index') }}"
+        >
+            <div class="menu-left"><i class="bi bi-building"></i><span>Penempatan Kelas</span></div>
+        </a>
+    @endif
 
     @if($showPpdbMenu)
         <button class="menu-item border-0 bg-transparent text-start" onclick="toggleMenu('menuPpdb','arrowPpdb')">
@@ -60,29 +68,10 @@
                     <div class="menu-left"><i class="bi bi-people"></i><span>Data Pendaftar</span></div>
                 </a>
             @endif
-            @if($canAccepted)
-                <a class="menu-item {{ request()->routeIs('ppdb.diterima.*') ? 'active' : '' }}" href="{{ route('ppdb.diterima.index') }}">
-                    <div class="menu-left"><i class="bi bi-check-circle"></i><span>Data Diterima</span></div>
-                </a>
-            @endif
-            @if($canRejected)
-                <a class="menu-item {{ request()->routeIs('ppdb.ditolak.*') ? 'active' : '' }}" href="{{ route('ppdb.ditolak.index') }}">
-                    <div class="menu-left"><i class="bi bi-x-circle"></i><span>Data Ditolak</span></div>
-                </a>
-            @endif
-            @if($canVerification)
-                <a class="menu-item {{ request()->routeIs('ppdb.verifikasi.*') ? 'active' : '' }}" href="{{ route('ppdb.verifikasi.index') }}">
-                    <div class="menu-left"><i class="bi bi-clipboard-check"></i><span>Verifikasi Pendaftar</span></div>
-                </a>
-            @endif
+            
             @if($canReenrollment)
                 <a class="menu-item {{ request()->routeIs('ppdb.daftar-ulang.*') ? 'active' : '' }}" href="{{ route('ppdb.daftar-ulang.index') }}">
                     <div class="menu-left"><i class="bi bi-arrow-repeat"></i><span>Daftar Ulang</span></div>
-                </a>
-            @endif
-            @if($canPlacement)
-                <a class="menu-item {{ request()->routeIs('ppdb.penempatan-kelas.*') ? 'active' : '' }}" href="{{ route('ppdb.penempatan-kelas.index') }}">
-                    <div class="menu-left"><i class="bi bi-building"></i><span>Penempatan Kelas</span></div>
                 </a>
             @endif
             @if($canSettings)
@@ -110,29 +99,10 @@
                     <div class="menu-left"><i class="bi bi-people"></i><span>Data Pendaftar</span></div>
                 </a>
             @endif
-            @if($canPindahanAccepted)
-                <a class="menu-item {{ request()->routeIs('ppdb.pindahan.diterima.*') ? 'active' : '' }}" href="{{ route('ppdb.pindahan.diterima.index') }}">
-                    <div class="menu-left"><i class="bi bi-check-circle"></i><span>Data Diterima</span></div>
-                </a>
-            @endif
-            @if($canPindahanRejected)
-                <a class="menu-item {{ request()->routeIs('ppdb.pindahan.ditolak.*') ? 'active' : '' }}" href="{{ route('ppdb.pindahan.ditolak.index') }}">
-                    <div class="menu-left"><i class="bi bi-x-circle"></i><span>Data Ditolak</span></div>
-                </a>
-            @endif
-            @if($canPindahanVerification)
-                <a class="menu-item {{ request()->routeIs('ppdb.pindahan.verifikasi.*') ? 'active' : '' }}" href="{{ route('ppdb.pindahan.verifikasi.index') }}">
-                    <div class="menu-left"><i class="bi bi-clipboard-check"></i><span>Verifikasi Pendaftar</span></div>
-                </a>
-            @endif
+            
             @if($canPindahanReenrollment)
                 <a class="menu-item {{ request()->routeIs('ppdb.pindahan.daftar-ulang.*') ? 'active' : '' }}" href="{{ route('ppdb.pindahan.daftar-ulang.index') }}">
                     <div class="menu-left"><i class="bi bi-arrow-repeat"></i><span>Daftar Ulang</span></div>
-                </a>
-            @endif
-            @if($canPindahanPlacement)
-                <a class="menu-item {{ request()->routeIs('ppdb.pindahan.penempatan-kelas.*') ? 'active' : '' }}" href="{{ route('ppdb.pindahan.penempatan-kelas.index') }}">
-                    <div class="menu-left"><i class="bi bi-building"></i><span>Penempatan Kelas</span></div>
                 </a>
             @endif
             @if($canPindahanSettings)

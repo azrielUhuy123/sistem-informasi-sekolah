@@ -1,195 +1,136 @@
 @extends('layouts.app')
 
-@section('title', 'Arsip Dokumen')
+@section('title', 'Arsip Dokumen Sekolah')
+
+@php
+    $assignmentRoutePrefix = request()->routeIs('walikelas.*') ? 'walikelas' : 'guru-bidang';
+@endphp
 
 @section('content')
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'Guru'],
+            ['label' => 'Arsip & Dokumen'],
+            ['label' => 'Arsip Dokumen Sekolah'],
+        ]"
+    />
 
-<div class="container-fluid">
-    
-    {{-- HEADER --}}
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <div class="card-body p-4 p-lg-5 text-white" style="background: linear-gradient(135deg, #0f4c81 0%, #2563eb 100%);">
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-                <div>
-                    <h3 class="fw-bold mb-2">Arsip Dokumen</h3>
-                    <p class="mb-0 opacity-75">Unduh dan akses seluruh dokumen resmi sekolah sesuai kategori yang tersedia.</p>
-                </div>
-                <div class="badge bg-white text-primary px-3 py-2 fs-6">
-                    <i class="bi bi-shield-check me-2"></i> Sinergi-MJ
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-table.page-header
+        title="Arsip Dokumen Sekolah"
+        description="Lihat dan unduh dokumen resmi sekolah yang tersedia."
+    />
 
-    {{-- ALERT --}}
     <x-alert.flash key="success" type="success"/>
-
     <x-alert.flash key="error" type="danger"/>
 
-    {{-- TABLE --}}
     <x-table.card
         title="Daftar Dokumen Sekolah"
-        subtitle="Seluruh Dokumen Sekolah pada SDN Mekar Jaya"
+        subtitle="Dokumen sekolah yang tersedia untuk akun Anda."
+        :count="$dokumen->total()"
+        count-label="dokumen"
     >
-        <x-slot:badge> 
-            <span class="badge bg-primary rounded-pill px-2 py-1">
-                {{ $dokumen->count() }} <span class="text-badge">Dokumen</span>
-            </span>
-        </x-slot:badge>
- 
-        <x-slot:actions>
-            <input
-                type="text"
-                id="searchInput"
-                class="form-control table-search"
-                placeholder="Cari Dokumen..."
-            >            
-        </x-slot:actions>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+        <x-slot:toolbar>
+            <x-table.toolbar
+                table-id="dt-guru-dokumen-sekolah"
+                :action="route($assignmentRoutePrefix . '.dokumen.surat')"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
+                search-label="Cari dokumen sekolah"
+                search-placeholder="Cari nama atau kategori dokumen..."
+                :filter-options="$kategoriOptions"
+                filter-name="kategori"
+                :filter-value="$selectedKategori"
+                filter-label="Filter"
+                filter-menu-title="Kategori dokumen"
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
+            >
+                <x-slot:columnMenu>
+                    @foreach ([
+                        'name' => 'Nama dokumen',
+                        'category' => 'Kategori',
+                        'preview' => 'Preview',
+                        'action' => 'Aksi',
+                    ] as $column => $label)
+                        <label class="dt-column-menu__option">
+                            <input type="checkbox" data-dt-column="{{ $column }}" checked>
+                            <span>{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </x-slot:columnMenu>
+            </x-table.toolbar>
+        </x-slot:toolbar>
+
+        <x-table.chips
+            :criteria="[
+                ['name' => 'search', 'label' => 'Search', 'value' => $search],
+                ['name' => 'kategori', 'label' => 'Kategori', 'value' => $selectedKategori],
+            ]"
+        />
+
+        <div class="table-responsive dt-siswa-table-wrap">
+            <table id="dt-guru-dokumen-sekolah" class="table table-hover align-middle dt-table">
+                <caption class="visually-hidden">Dokumen sekolah, kategori, preview, dan aksi unduh</caption>
+                <colgroup>
+                    <col data-dt-column="name">
+                    <col data-dt-column="category">
+                    <col data-dt-column="preview">
+                    <col data-dt-column="action">
+                </colgroup>
                 <thead>
                     <tr>
-                        <th width="70">
-                            No
-                        </th>
-                        <th>
-                            Nama Dokumen
-                        </th>
-                        <th width="150">
-                            Kategori
-                        </th>                        
-                        <th width="90">
-                            Aksi
-                        </th>
+                        <x-table.heading column="name">Nama Dokumen</x-table.heading>
+                        <x-table.heading width="180px" column="category">Kategori</x-table.heading>
+                        <x-table.heading width="150px" column="preview">Preview</x-table.heading>
+                        <x-table.heading width="90px" column="action">Aksi</x-table.heading>
                     </tr>
                 </thead>
-                <tbody id="tableDokumen">
-                    @forelse($dokumen as $row)
+                <tbody>
+                    @forelse ($dokumen as $row)
                         <tr>
-                            {{-- NOMOR --}}
-                            <td>
-                                <span class="badge bg-light text-dark rounded-circle">
-                                    {{ $loop->iteration }}
-                                </span>
+                            <td data-dt-column="name" class="fw-semibold">{{ $row->nama_surat }}</td>
+                            <td data-dt-column="category">{{ $row->kategori_surat }}</td>
+                            <td data-dt-column="preview">
+                                @if (strtolower(pathinfo($row->file, PATHINFO_EXTENSION)) === 'pdf')
+                                    <a
+                                        href="{{ asset('uploads/dokumen/'.$row->file) }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="btn btn-outline-secondary dt-btn-detail"
+                                        aria-label="Preview {{ $row->nama_surat }}"
+                                    >
+                                        Lihat File <i class="bi bi-file-earmark-text-fill" aria-hidden="true"></i>
+                                    </a>
+                                @else
+                                    <span class="text-muted small">Preview hanya untuk PDF</span>
+                                @endif
                             </td>
-                            {{-- NAMA SURAT --}}            
-                            <td>
-                                <div class="d-flex align-items-center">                                    
-                                    <div>
-                                        <div class="fw-semibold">{{ $row->nama_surat }}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            {{-- KATEGORI --}}
-                            <td>
-                                <span class="badge bg-teal rounded-pill px-3 py-2">
-                                    {{ $row->kategori_surat }}
-                                </span>
-                            </td>                            
-                            {{-- AKSI --}}
-                            <td>
-                                <a
-                                    href="{{ asset('uploads/dokumen/' . $row->file) }}"
-                                    download
-                                    class="btn btn-primary btn-sm rounded-pill px-3 py-0">                                    
-                                    Download <i class="bi bi-cloud-arrow-down-fill ms-1"></i>
-
-                                </a>
+                            <td data-dt-column="action">
+                                <x-table.actions label="Aksi dokumen {{ $row->nama_surat }}">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ asset('uploads/dokumen/'.$row->file) }}" download>
+                                            <i class="bi bi-download me-2" aria-hidden="true"></i> Download
+                                        </a>
+                                    </li>
+                                </x-table.actions>
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="5"
-                                class="text-center py-5">
-                                <div class="d-flex flex-column align-items-center">
-                                    <i class="bi bi-folder-x text-muted"
-                                        style="font-size: 50px;"></i>
-                                    <h6 class="mt-3 text-muted">
-                                        Belum ada dokumen
-                                    </h6>
-                                    <p class="text-muted small mb-0">
-                                        Dokumen sekolah yang diupload akan muncul di sini
-                                    </p>
-                                </div>
-                            </td>
-                        </tr>
+                        <x-table.empty
+                            :colspan="4"
+                            :filtered="$search !== '' || $selectedKategori !== []"
+                            title="Belum ada dokumen sekolah."
+                            no-results-title="Tidak ada dokumen yang sesuai dengan pencarian atau filter."
+                        />
                     @endforelse
                 </tbody>
             </table>
         </div>
+
+        <x-table.pagination :paginator="$dokumen" :show-summary="true"/>
     </x-table.card>
- 
-</div>
-<style>
-
-.surat-icon{
-
-    width:50px;
-
-    height:50px;
-
-    border-radius:16px;
-
-    background:linear-gradient(135deg,#2563eb,#0f4c81);
-
-    color:#fff;
-
-    display:flex;
-
-    align-items:center;
-
-    justify-content:center;
-
-    font-size:1.2rem;
-
-    flex-shrink:0;
-
-}
-
-@media(max-width:768px){
-
-    .surat-icon{
-
-        width:42px;
-
-        height:42px;
-
-        font-size:1rem;
-
-    }
-
-}
-
-</style>
-{{-- SEARCH --}}
-<script>
-
-    const searchInput =
-        document.getElementById('searchInput');
-
-    searchInput.addEventListener('keyup', function () {
-
-        const keyword =
-            this.value.toLowerCase();
-
-        const rows =
-            document.querySelectorAll(
-                '#tableDokumen tr'
-            );
-
-        rows.forEach(row => {
-
-            const text =
-                row.innerText.toLowerCase();
-
-            row.style.display =
-                text.includes(keyword)
-                ? ''
-                : 'none';
-
-        });
-    });
-
-</script>
-
+</x-table.page>
 @endsection

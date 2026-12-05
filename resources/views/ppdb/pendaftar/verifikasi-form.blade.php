@@ -4,7 +4,31 @@
 
 @section('content')
 
+    @php
+        $berkasWajibKurang = collect([
+            'Kartu Keluarga' => $pendaftar->kartu_keluarga,
+            'KTP Orang Tua' => $pendaftar->ktp,
+            'Pas Foto' => $pendaftar->foto,
+        ])->filter(fn ($berkas) => blank($berkas))->keys();
+    @endphp
+
     <div class="container-fluid">
+        <x-alert.flash key="success" type="success"/>
+        <x-alert.flash key="error" type="danger"/>
+        <x-alert.flash key="warning" type="warning"/>
+
+        @if($berkasWajibKurang->isNotEmpty())
+            <div class="alert alert-warning d-flex align-items-start gap-2" role="alert">
+                <i class="bi bi-exclamation-triangle-fill mt-1" aria-hidden="true"></i>
+                <div>
+                    <strong>Berkas wajib belum lengkap.</strong>
+                    Pendaftar belum dapat diterima karena berkas berikut belum tersedia:
+                    <strong>{{ $berkasWajibKurang->join(', ') }}</strong>.
+                    Pastikan berkas tersebut sudah diunggah atau terhubung pada data pendaftar sebelum mencoba lagi.
+                </div>
+            </div>
+        @endif
+
         <div class="card shadow-sm border-0 overflow-hidden">
             <div class="card-body p-4 p-lg-5">
                 <div class="row g-4 align-items-start">

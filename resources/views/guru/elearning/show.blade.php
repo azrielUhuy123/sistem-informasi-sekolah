@@ -1,13 +1,16 @@
 @extends('layouts.app')
 
 @section('title', $elearning->judul)
+@php
+    $assignmentRoutePrefix = request()->routeIs('walikelas.*') ? 'walikelas' : 'guru-bidang';
+@endphp
 
 @section('content')
 
 <div class="container-fluid py-4">
 
     <a
-        href="{{ route('guru-bidang.e-learning.index') }}"
+        href="{{ route($assignmentRoutePrefix . '.e-learning.index') }}"
         class="btn btn-light mb-4">
 
         <i class="bi bi-arrow-left me-1"></i>
@@ -164,7 +167,7 @@
                     <form
                         method="POST"
                         enctype="multipart/form-data"
-                        action="{{ route('guru-bidang.e-learning.komentar.store', $elearning->id) }}">
+                        action="{{ route($assignmentRoutePrefix . '.e-learning.komentar.store', $elearning->id) }}">
 
                         @csrf
 
@@ -289,7 +292,7 @@
                                 <form
                                     method="POST"
                                     enctype="multipart/form-data"
-                                    action="{{ route('guru-bidang.e-learning.reply.store',$komentar->id) }}">
+                                    action="{{ route($assignmentRoutePrefix . '.e-learning.reply.store', $komentar->id) }}">
 
                                     @csrf
 

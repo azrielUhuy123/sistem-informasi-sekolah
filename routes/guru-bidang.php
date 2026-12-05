@@ -7,6 +7,7 @@ use App\Http\Controllers\Guru\DashboardGuruBidangController;
 use App\Http\Controllers\Guru\DokumenGuruController;
 use App\Http\Controllers\Guru\ElearningController;
 use App\Http\Controllers\Guru\JadwalSayaController;
+use App\Http\Controllers\Guru\WaliKelasController;
 use App\Http\Controllers\Guru\NilaiController;
 use App\Http\Controllers\Guru\NomorSuratGuruController;
 use App\Http\Controllers\Guru\PerkembanganSiswaController;
@@ -28,6 +29,7 @@ Route::middleware(['auth', 'approved', 'penugasan:guru', 'menu.route'])
         Route::resource('pengajuan-jadwal', PengajuanJadwalController::class)->only(['index', 'create', 'store']);
 
         Route::get('/status-validasi', [StatusValidasiController::class, 'index'])->name('status-validasi.index');
+        Route::get('/kelas-saya', [WaliKelasController::class, 'kelasDiampu'])->name('kelas-saya.index');
 
         Route::get('/absensi', [AbsensiController::class, 'index'])->name('absensi.index');
         Route::post('/absensi', [AbsensiController::class, 'store'])->name('absensi.store');
@@ -36,6 +38,11 @@ Route::middleware(['auth', 'approved', 'penugasan:guru', 'menu.route'])
         Route::get('/rekap-absensi', [AbsensiController::class, 'rekap'])->name('absensi.rekap');
         Route::get('/rekap-absensi/export', [AbsensiController::class, 'exportPdf'])->name('absensi.export');
         Route::get('/rekap-bulanan', [AbsensiController::class, 'rekapBulanan'])->name('absensi.rekap-bulanan');
+        Route::patch('/rekap-bulanan/absensi', [AbsensiController::class, 'updateMonthlyAttendance'])->name('absensi.rekap-bulanan.update');
+        Route::get('/rekap-bulanan/export/pdf', [AbsensiController::class, 'exportMonthlyPdf'])->name('absensi.rekap-bulanan.export.pdf');
+        Route::get('/rekap-bulanan/export/excel', [AbsensiController::class, 'exportMonthlyExcel'])->name('absensi.rekap-bulanan.export.excel');
+        Route::get('/rekap-semester/export/pdf', [AbsensiController::class, 'exportSemesterPdf'])->name('absensi.rekap-semester.export.pdf');
+        Route::get('/rekap-semester/export/excel', [AbsensiController::class, 'exportSemesterExcel'])->name('absensi.rekap-semester.export.excel');
         Route::get('/rekap-semester', [AbsensiController::class, 'rekapSemester'])->name('absensi.rekap-semester');
 
         Route::get('/nilai', [NilaiController::class, 'index'])->name('nilai.index');

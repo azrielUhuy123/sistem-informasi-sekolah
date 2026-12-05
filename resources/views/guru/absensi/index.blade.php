@@ -2,554 +2,350 @@
 
 @section('title', 'Absensi')
 
-@section('content')
-
 @php
-
-    $totalSiswa = $penempatan->count();
-    $assignmentRoutePrefix = session('active_penugasan') === 'wali' ? 'walikelas' : 'guru-bidang';
-
-    $hadir = $penempatan->filter(function($p) use ($jadwal){
-
-        return optional(
-            \App\Models\AbsensiSiswa::where('jadwal_id',$jadwal?->id)
-                ->where('siswa_id',$p->siswa->id)
-                ->where('tanggal',date('Y-m-d'))
-                ->first()
-        )->status == 'hadir';
-
-    })->count();
-
+    $isWali = session('active_penugasan') === 'wali';
+    $assignmentRoutePrefix = $isWali ? 'walikelas' : 'guru-bidang';
+    $totalSiswa = $jadwal ? $penempatan->total() : 0;
+    $columns = [
+        'select' => ['label' => '', 'width' => '3.25rem', 'locked' => true],
+        'number' => ['label' => 'No', 'width' => '4.5rem'],
+        'student' => ['label' => 'Nama & NIS', 'locked' => true],
+        'time' => ['label' => 'Waktu', 'width' => '7rem'],
+        'updated' => ['label' => 'Terakhir diperbarui', 'width' => '12rem'],
+        'status' => ['label' => 'Status', 'width' => '9rem'],
+    ];
 @endphp
 
-<div class="container-fluid">
+@section('content')
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => $isWali ? 'Wali Kelas' : 'Guru Bidang'],
+            ['label' => 'Kelas'],
+            ['label' => 'Absensi'],
+        ]"
+    />
 
-    {{-- HERO --}}
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <x-table.page-header
+        title="Absensi Kelas"
+        description="Kelola kehadiran siswa berdasarkan jadwal mengajar hari ini."
+    />
 
-        <div
-            class="card-body p-4 p-lg-5 text-white"
-            style="background:linear-gradient(135deg,#0f4c81 0%,#2563eb 100%);"
-        >
+    <x-alert.flash key="success" type="success" />
+    <x-alert.flash key="error" type="danger" />
 
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-
-                <div>
-
-                    <h3 class="fw-bold mb-2">
-                        Absensi Kelas
-                    </h3>
-
-                    <p class="mb-0 opacity-75">
-                        Kelola absensi harian siswa kelas
-                    </p>
-
-                </div>
-
-                <div class="badge bg-white text-primary px-3 py-2 fs-6">
-                    <i class="bi bi-shield-check me-2"></i>
-                    Sinergi-MJ
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    {{-- ALERT --}}
-
-    <x-alert.flash key="success" type="success"/>
-    <x-alert.flash key="error" type="danger"/>
-
-    {{-- FILTER --}}
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-
-        <div class="card-header bg-white border-0 py-3">
-
-            <h5 class="fw-bold mb-0">
-
-                Jadwal Mengajar Hari Ini
-
-            </h5>
-
-        </div>
-
-        <div class="card-body">
-            <form method="GET">
-                <div class="row g-3 align-items-end">
-                    <div class="col-lg-7">
-                        <label class="form-label fw-semibold">
-                            Jadwal
-                        </label>
-
+    <x-table.card
+        title="Daftar Kehadiran Siswa"
+        :subtitle="$jadwal
+            ? $jadwal->kelas->nama_kelas_label . ' · ' . $jadwal->mapel->nama_mapel . ' · Jam ke-' . $jadwal->jamPelajaran->jam_ke
+            : 'Pilih jadwal mengajar hari ini untuk melihat daftar siswa.'"
+        :count="$totalSiswa"
+        count-label="siswa"
+    >
+        <x-slot:toolbar>
+            <x-table.toolbar
+                table-id="dt-guru-absensi"
+                :action="request()->url()"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
+                search-label="Cari nama atau NIS siswa"
+                search-placeholder="Cari nama atau NIS siswa..."
+                :filters="false"
+                :column-toggle="false"
+                :refreshable="false"
+            >
+                <x-slot:controls>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <label class="visually-hidden" for="absensi-jadwal">Filter jadwal</label>
                         <select
+                            id="absensi-jadwal"
                             name="jadwal_id"
-                            class="form-control"
-                            onchange="this.form.submit()">
-                            @forelse($jadwals as $j)
-                                <option
-                                    value="{{ $j->id }}"
-                                    {{ $jadwalId==$j->id?'selected':'' }}>
-                                    {{ $j->kelas->nama_kelas_label }}
-                                    •
-                                    {{ $j->mapel->nama_mapel }}
-                                    •
-                                    Jam ke-{{ $j->jamPelajaran->jam_ke }}
+                            class="form-select dt-toolbar__control"
+                            style="width: 18rem"
+                            aria-label="Filter jadwal mengajar"
+                            onchange="this.form.submit()"
+                            {{ $jadwals->isEmpty() ? 'disabled' : '' }}
+                        >
+                            @forelse ($jadwals as $item)
+                                <option value="{{ $item->id }}" @selected((int) $jadwalId === (int) $item->id)>
+                                    {{ $item->kelas->nama_kelas_label }}
+                                    · {{ $item->mapel->nama_mapel }}
+                                    · Jam ke-{{ $item->jamPelajaran->jam_ke }}
                                 </option>
                             @empty
-                                <option>
-                                    Tidak ada jadwal hari ini
-                                </option>
+                                <option value="">Tidak ada jadwal hari ini</option>
                             @endforelse
                         </select>
+
+                        <label class="visually-hidden" for="absensi-tanggal">Tanggal absensi</label>
+                        
                     </div>
-
-                    <div class="col-lg-3">
-                        <label class="form-label fw-semibold">
-                            Tanggal
-                        </label>
-                        <input
-                            type="date"
-                            class="form-control"
-                            value="{{ request('tanggal') ?? date('Y-m-d') }}"
-                            disabled>
-                    </div>
-                    <div class="col-lg-2">
-                        <div class="text-center text-label">
-                            <h3 class="mb-1">
-                                {{ $jadwals->count() }}
-                            </h3>
-                            <small>
-                                Jadwal
-                            </small>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    @if($jadwal)
-
-        <div class="row g-3 mb-4">
-
-            <div class="col-md-3">
-                <div class="card bg-white shadow-sm border-0 rounded-4 p-3 h-100">
-                    <small>Kelas</small>
-                    <h6>{{ $jadwal->kelas->nama_kelas_label }}</h6>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card bg-white shadow-sm border-0 rounded-4 p-3 h-100">
-                    <small>Mata Pelajaran</small>
-                    <h6>{{ $jadwal->mapel->nama_mapel }}</h6>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card bg-white shadow-sm border-0 rounded-4 p-3 h-100">
-                    <small>Hari</small>
-                    <h6>{{ $jadwal->hari->nama }}</h6>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card bg-white shadow-sm border-0 rounded-4 p-3 h-100">
-                    <small>Jam</small>
-                    <h6>
-                        {{ substr($jadwal->jamPelajaran->mulai,0,5) }}
-                        -
-                        {{ substr($jadwal->jamPelajaran->selesai,0,5) }}
-                    </h6>
-                </div>
-            </div>
-        </div>
-
-        <form
-            action="{{ route($assignmentRoutePrefix . '.absensi.store') }}"
-            method="POST">
-
-            @csrf
-
-            <input type="hidden" name="jadwal_id" value="{{ $jadwal->id }}">
-
-            <input type="hidden" name="kelas_id" value="{{ $jadwal->kelas_id }}">
-
-            <input type="hidden" name="tanggal" value="{{ date('Y-m-d') }}">
-
-            <x-table.card
-                title="Daftar Kehadiran Siswa"
-                subtitle="{{ $penempatan->count() }} Siswa"
-            >
-
-                <x-slot:badge>
-                    <span class="badge bg-primary rounded-pill px-2 py-1">
-                        {{ $totalSiswa }}
-                        <span class="text-badge">Siswa</span>
-                    </span>
-                </x-slot:badge>
-
-                <x-slot:actions>
-                    <div class="d-flex gap-2 align-items-end">
-                        <select
-                            class="form-control"
-                            id="bulkAction"
-                            style="width:220px">
-                            <option value="">Aksi Massal</option>
-                            <option value="hadir">Hadir</option>
-                            <option value="izin">Izin</option>
-                            <option value="sakit">Sakit</option>
-                            <option value="alpha">Alpha</option>
-                        </select>
-
-                        <button class="btn btn-success rounded-3 px-3" type="submit">
-                            <span class="desc-add">Simpan</span><i class="bi bi-save px-1"></i>
+                    @if ($penempatan->isNotEmpty())
+                        
+                        <button type="submit" class="btn btn-primary dt-toolbar__button">
+                            <i class="bi bi-save me-1" aria-hidden="true"></i>
+                            Simpan Absensi
                         </button>
-                    </div>
-                </x-slot:actions>
+                        
+                    @endif
+                </x-slot:controls>
+            </x-table.toolbar>
+        </x-slot:toolbar>
 
-                <div class="table-responsive">
+        <x-table.chips
+            :criteria="$filterCriteria"
+            :clearable="filled($search) || request()->filled('jadwal_id')"
+            :clear-all-values="['tanggal' => $today]"
+        />
 
-                        <table class="table table-hover align-middle mb-0">
+        @if ($jadwal)
+            <form
+                id="attendanceForm"
+                action="{{ route($assignmentRoutePrefix . '.absensi.store') }}"
+                method="POST"
+            >
+                @csrf
+                <input type="hidden" name="jadwal_id" value="{{ $jadwal->id }}">
+                <input type="hidden" name="kelas_id" value="{{ $jadwal->kelas_id }}">
+                <input type="hidden" name="tanggal" value="{{ $today }}">
 
-                            <thead>
-
-                                <tr>
-
-                                    <th width="55">
-
-                                        <input
-                                            type="checkbox"
-                                            class="form-check-input"
-                                            id="tableCheckAll">
-
-                                    </th>
-
-                                    <th width="70">
-
-                                        No
-
-                                    </th>
-
-                                    <th>
-
-                                        Nama Siswa
-
-                                    </th>
-
-                                    <th width="120">
-
-                                        Waktu
-
-                                    </th>
-
-                                    <th width="220">
-
-                                        Update
-
-                                    </th>
-
-                                    <th width="180">
-
-                                        Status
-
-                                    </th>
-
-                                </tr>
-
-                            </thead>
-
-                            <tbody>
-
-    @forelse($penempatan as $i => $p)
-
-        @php
-
-            $absen = \App\Models\AbsensiSiswa::where('jadwal_id',$jadwal->id)
-                ->where('siswa_id',$p->siswa->id)
-                ->where('tanggal',date('Y-m-d'))
-                ->first();
-
-            $status = $absen->status ?? 'hadir';
-
-            $badge = match($status){
-
-                'hadir' => 'success',
-
-                'izin' => 'warning',
-
-                'sakit' => 'info',
-
-                default => 'danger'
-
-            };
-
-        @endphp
-
-        <tr>
-
-            <td>
-
-                <input
-                    type="checkbox"
-                    class="form-check-input student-checkbox">
-
-            </td>
-
-            <td>
-
-                <span class="badge bg-light text-dark rounded-circle">
-
-                    {{ $i+1 }}
-
-                </span>
-
-            </td>
-
-            <td>
-
-                <div class="d-flex align-items-center">
-                    <div
-                        class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3"
-                            style="width: 48px; height: 48px;"
-                        >
-                        <i class="bi bi-person-fill fs-4"></i>
-                    </div>
-                    <div>
-
-                        <div class="fw-semibold">
-
-                            {{ $p->siswa->nama }}
-
+                @if ($penempatan->isNotEmpty())
+                    <div class="dt-bulk-bar mb-3">
+                        <div id="attendanceSelectedBar" class="dt-bulk-bar__selection d-none">
+                            <div class="dt-bulk-bar__actions">
+                                <label class="visually-hidden" for="attendanceBulkStatus">Status untuk siswa terpilih</label>
+                                <select
+                                    id="attendanceBulkStatus"
+                                    class="form-select dt-toolbar__control"
+                                    style="width: 11rem"
+                                >
+                                    <option value="">Pilih status</option>
+                                    <option value="hadir">Hadir</option>
+                                    <option value="sakit">Sakit</option>
+                                    <option value="izin">Izin</option>
+                                    <option value="alpha">Alpha</option>
+                                </select>
+                                <button
+                                    id="applyAttendanceStatus"
+                                    type="button"
+                                    class="btn btn-primary dt-toolbar__button"
+                                    disabled
+                                >
+                                    Terapkan
+                                </button>
+                            </div>                            
+                            <span id="attendanceSelectedCount">0</span>                            
+                            <div id="attendanceSelectedChips" class="dt-selection-chips" aria-live="polite"></div>
+                            <button
+                                id="clearAttendanceSelection"
+                                type="button"
+                                class="dt-selection-chips__clear"
+                            >
+                                Kosongkan pilihan
+                            </button>
                         </div>
-
-                        <small class="text-muted">
-
-                            NIS {{ $p->siswa->nis }}
-
-                        </small>
-
                     </div>
+                @endif
 
-                </div>
+                <x-table.container
+                    id="dt-guru-absensi"
+                    label="Daftar kehadiran siswa"
+                    caption="Status absensi siswa pada jadwal yang dipilih"
+                    :columns="$columns"
+                    :fixed="true"
+                    min-width="54rem"
+                >
+                    <x-slot:head>
+                        <tr>
+                            <x-table.heading column="select" align="center">
+                                <input
+                                    id="attendanceSelectAll"
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    aria-label="Pilih semua siswa pada halaman ini"
+                                    @disabled($penempatan->isEmpty())
+                                >
+                            </x-table.heading>
+                            <x-table.heading column="number">No</x-table.heading>
+                            <x-table.heading column="student">Nama &amp; NIS</x-table.heading>
+                            <x-table.heading column="time">Waktu</x-table.heading>
+                            <x-table.heading column="updated">Terakhir diperbarui</x-table.heading>
+                            <x-table.heading column="status">Status</x-table.heading>
+                        </tr>
+                    </x-slot:head>
 
-            </td>
+                    <tbody>
+                        @forelse ($penempatan as $index => $item)
+                            @php
+                                $student = $item->siswa;
+                                $absen = $absensiBySiswa->get($item->siswa_id);
+                                $status = $absen?->status ?? 'hadir';
+                                $statusClass = match ($status) {
+                                    'hadir' => 'bg-success-subtle text-success',
+                                    'izin' => 'bg-warning-subtle text-warning-emphasis',
+                                    'sakit' => 'bg-info-subtle text-info-emphasis',
+                                    default => 'bg-danger-subtle text-danger',
+                                };
+                            @endphp
+                            <tr>
+                                <td class="text-center" data-dt-column="select">
+                                    <input
+                                        type="checkbox"
+                                        class="form-check-input attendance-student-checkbox"
+                                        value="{{ $item->siswa_id }}"
+                                        aria-label="Pilih {{ $student?->nama ?? 'siswa' }}"
+                                        data-student-name="{{ $student?->nama ?? '-' }}"
+                                    >
+                                </td>
+                                <td class="dt-cell-tabular" data-dt-column="number">
+                                    {{ $penempatan->firstItem() + $index }}
+                                </td>
+                                <th scope="row" data-dt-column="student">
+                                    <x-table.identity
+                                        :name="$student?->nama ?? '-'"
+                                        :meta="'NIS: ' . ($student?->nis ?? '-')"
+                                    />
+                                </th>
+                                <td class="dt-cell-tabular" data-dt-column="time">
+                                    {{ $absen?->created_at?->format('H:i') ?? '—' }}
+                                </td>
+                                <td class="dt-cell-tabular" data-dt-column="updated">
+                                    {{ $absen?->updated_at?->translatedFormat('d M Y H:i') ?? '—' }}
+                                </td>
+                                <td data-dt-column="status">
+                                    <input
+                                        type="hidden"
+                                        name="absensi[{{ $item->siswa_id }}][status]"
+                                        value="{{ $status }}"
+                                        class="attendance-status-input"
+                                    >
+                                    <span class="badge rounded-pill px-3 py-2 attendance-status-badge {{ $statusClass }}">
+                                        {{ ucfirst($status) }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <x-table.empty
+                                :colspan="count($columns)"
+                                :filtered="filled($search)"
+                                title="Belum ada siswa pada jadwal ini"
+                                description="Tidak ditemukan siswa aktif pada kelas untuk jadwal yang dipilih."
+                                no-results-title="Siswa tidak ditemukan"
+                                no-results-description="Coba kata kunci nama atau NIS yang berbeda."
+                            />
+                        @endforelse
+                    </tbody>
+                </x-table.container>
 
-            <td>
+                <div class="dt-pagination-wrap mt-3">
+                    <x-table.pagination :paginator="$penempatan" :show-summary="true" />
+                </div>                
+            </form>
 
-                <span class="text-muted">
+            @if ($penempatan->isNotEmpty())
+                <script>
+                    (() => {
+                        const form = document.getElementById('attendanceForm');
+                        const selectAll = document.getElementById('attendanceSelectAll');
+                        const checkboxes = [...form.querySelectorAll('.attendance-student-checkbox')];
+                        const selectedBar = document.getElementById('attendanceSelectedBar');
+                        const selectedCount = document.getElementById('attendanceSelectedCount');
+                        const selectedChips = document.getElementById('attendanceSelectedChips');
+                        const statusSelect = document.getElementById('attendanceBulkStatus');
+                        const applyButton = document.getElementById('applyAttendanceStatus');
+                        const clearButton = document.getElementById('clearAttendanceSelection');
+                        const statusClasses = {
+                            hadir: 'bg-success-subtle text-success',
+                            sakit: 'bg-info-subtle text-info-emphasis',
+                            izin: 'bg-warning-subtle text-warning-emphasis',
+                            alpha: 'bg-danger-subtle text-danger',
+                        };
 
-                    {{
+                        const selectedCheckboxes = () => checkboxes.filter((checkbox) => checkbox.checked);
 
-                        optional($absen?->created_at)->format('H:i')
+                        const renderSelection = () => {
+                            const selected = selectedCheckboxes();
+                            selectedCount.textContent = String(selected.length);
+                            selectedBar.classList.toggle('d-none', selected.length === 0);
+                            applyButton.disabled = selected.length === 0 || !statusSelect.value;
+                            selectAll.checked = checkboxes.length > 0 && selected.length === checkboxes.length;
+                            selectAll.indeterminate = selected.length > 0 && selected.length < checkboxes.length;
 
-                        ?? '--'
+                            selectedChips.replaceChildren();
+                            selected.slice(0, 5).forEach((checkbox) => {
+                                const chip = document.createElement('span');
+                                chip.className = 'dt-selection-chip';
+                                chip.textContent = checkbox.dataset.studentName || 'Siswa';
+                                selectedChips.appendChild(chip);
+                            });
 
-                    }}
+                            if (selected.length > 5) {
+                                const remaining = document.createElement('span');
+                                remaining.className = 'small text-muted align-self-center';
+                                remaining.textContent = `+${selected.length - 5} lainnya`;
+                                selectedChips.appendChild(remaining);
+                            }
+                        };
 
-                </span>
-
-            </td>
-
-            <td>
-
-                <small class="text-muted">
-
-                    {{
-
-                        optional($absen?->updated_at)->format('d M Y H:i')
-
-                        ?? '--'
-
-                    }}
-
-                </small>
-
-            </td>
-
-            <td>
-
-                <input
-                    type="hidden"
-                    name="absensi[{{ $p->siswa->id }}][status]"
-                    value="{{ $status }}"
-                    class="statusInput">
-
-                <span
-                    class="badge rounded-pill px-3 py-2 statusBadge bg-{{ $badge }}">
-
-                    {{ ucfirst($status) }}
-
-                </span>
-
-            </td>
-
-        </tr>
-
-    @empty
-
-        <tr>
-
-            <td colspan="6" class="text-center py-5">
-
-                <div class="d-flex flex-column align-items-center">
-
-                    <i class="bi bi-person-x display-4 text-secondary"></i>
-
-                    <h5 class="fw-bold mt-3">
-
-                        Belum Ada Data Siswa
-
-                    </h5>
-
-                    <p class="text-muted mb-0">
-
-                        Tidak ada siswa pada jadwal yang dipilih.
-
-                    </p>
-
-                </div>
-
-            </td>
-
-        </tr>
-
-    @endforelse
-
-</tbody>
-
-</table>
-
-</div>
-
-</x-table.card>
-
-</form>
-
-        <script>
-
-            /*
-            |--------------------------------------------------------------------------
-            | CHECKBOX ALL
-            |--------------------------------------------------------------------------
-            */
-
-            document
-                .getElementById('tableCheckAll')
-                .addEventListener('change', function () {
-
-                    document
-                        .querySelectorAll('.student-checkbox')
-                        .forEach(cb => {
-
-                            cb.checked = this.checked;
-
+                        selectAll.addEventListener('change', () => {
+                            checkboxes.forEach((checkbox) => {
+                                checkbox.checked = selectAll.checked;
+                            });
+                            renderSelection();
                         });
 
-                });
+                        checkboxes.forEach((checkbox) => {
+                            checkbox.addEventListener('change', renderSelection);
+                        });
 
-            /*
-            |--------------------------------------------------------------------------
-            | BULK ACTION AUTO
-            |--------------------------------------------------------------------------
-            */
+                        statusSelect.addEventListener('change', renderSelection);
 
-            document
-                .getElementById('bulkAction')
-                .addEventListener('change', function () {
+                        applyButton.addEventListener('click', () => {
+                            const status = statusSelect.value;
+                            if (!status || !statusClasses[status]) return;
 
-                    let action = this.value;
+                            selectedCheckboxes().forEach((checkbox) => {
+                                const row = checkbox.closest('tr');
+                                const input = row.querySelector('.attendance-status-input');
+                                const badge = row.querySelector('.attendance-status-badge');
 
-                    if (!action) return;
+                                input.value = status;
+                                badge.className = `badge rounded-pill px-3 py-2 attendance-status-badge ${statusClasses[status]}`;
+                                badge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                            });
+                        });
 
-                    let rows =
-                        document.querySelectorAll('.table tbody tr');
+                        clearButton.addEventListener('click', () => {
+                            checkboxes.forEach((checkbox) => {
+                                checkbox.checked = false;
+                            });
+                            statusSelect.value = '';
+                            renderSelection();
+                        });
 
-                    rows.forEach(row => {
-
-                        let checked =
-                            row.querySelector('.student-checkbox');
-
-                        if (
-                            checked &&
-                            checked.checked
-                        ) {
-
-                            let badge =
-                                row.querySelector('.statusBadge');
-
-                            let input =
-                                row.querySelector('.statusInput');
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | UPDATE INPUT
-                            |--------------------------------------------------------------------------
-                            */
-
-                            input.value = action;
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | RESET BADGE
-                            |--------------------------------------------------------------------------
-                            */
-
-                            badge.className =
-                                'badge statusBadge';
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | COLOR
-                            |--------------------------------------------------------------------------
-                            */
-
-                            if (action === 'hadir') {
-
-                                badge.classList.add('bg-success');
-
-                            }
-
-                            else if (action === 'izin') {
-
-                                badge.classList.add('bg-warning');
-
-                            }
-
-                            else if (action === 'sakit') {
-
-                                badge.classList.add('bg-info');
-
-                            }
-
-                            else {
-
-                                badge.classList.add('bg-danger');
-
-                            }
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | TEXT
-                            |--------------------------------------------------------------------------
-                            */
-
-                            badge.innerText =
-                                action.charAt(0).toUpperCase()
-                                + action.slice(1);
-
-                        }
-
-                    });
-
-                });
-
-        </script>
-    @endif
-
-</div>
-
+                        renderSelection();
+                    })();
+                </script>
+            @endif
+        @else
+            <div class="card border-0 bg-light rounded-4">
+                <div class="card-body text-center py-5 px-4">
+                    <i class="bi bi-calendar-x display-5 text-secondary" aria-hidden="true"></i>
+                    <h5 class="fw-bold mt-3 mb-2">Tidak Ada Jadwal Mengajar Hari Ini</h5>
+                    <p class="text-muted mb-4">
+                        Absensi harian hanya tersedia jika ada jadwal mengajar yang disetujui untuk hari ini.
+                    </p>
+                    <a
+                        href="{{ route($assignmentRoutePrefix . '.absensi.rekap-bulanan') }}"
+                        class="btn btn-outline-primary rounded-3"
+                    >
+                        <i class="bi bi-calendar-week me-1" aria-hidden="true"></i>
+                        Buka Rekap Bulanan
+                    </a>
+                </div>
+            </div>
+        @endif
+    </x-table.card>
+</x-table.page>
 @endsection

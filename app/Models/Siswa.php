@@ -80,4 +80,9 @@ class Siswa extends Model
             'siswa_id'
         );
     }
+
+    public function perkembangan()
+    {
+        return $this->hasMany(PerkembanganSiswa::class);
+    }
 }

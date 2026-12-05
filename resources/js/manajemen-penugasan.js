@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {    const appliedStat
     let pendingAction = null;
     let nextRecordNumber = 1;
     let appliedSearch = '';
-    const baseUrl = '/superadmin/manajemen-penugasan';
+    const baseUrl = window.assignmentBaseUrl;
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
     async function assignmentRequest(url, method, body) {

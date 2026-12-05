@@ -80,6 +80,22 @@ class PpdbQuotaEnforcementTest extends TestCase
         $this->assertSame('pending', $pendaftar->fresh()->status);
     }
 
+    public function test_verification_page_explains_missing_required_documents_and_shows_server_alerts(): void
+    {
+        $tahunAjaran = $this->makeTahunAjaran('2026/2027', 'aktif');
+        $pendaftar = $this->makePendaftar($tahunAjaran, 'verifikasi', false);
+
+        $this->actingAs($this->makeTu())
+            ->withSession(['error' => 'Kuota PPDB untuk tahun ajaran ini telah penuh.'])
+            ->get(route('ppdb.pendaftar.form-verifikasi', $pendaftar))
+            ->assertOk()
+            ->assertSee('Berkas wajib belum lengkap.')
+            ->assertSee('Kartu Keluarga')
+            ->assertSee('KTP Orang Tua')
+            ->assertSee('Pas Foto')
+            ->assertSee('Kuota PPDB untuk tahun ajaran ini telah penuh.');
+    }
+
     public function test_acceptance_is_blocked_when_the_year_has_no_ppdb_setting(): void
     {
         $tahunAjaran = $this->makeTahunAjaran('2026/2027', 'aktif');

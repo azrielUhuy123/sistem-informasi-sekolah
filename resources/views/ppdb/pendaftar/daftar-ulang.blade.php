@@ -3,208 +3,133 @@
 @section('title', 'Daftar Ulang Peserta Didik Baru')
 
 @section('content')
+@php
+    $statusLabels = collect($statusOptions)->pluck('label', 'value')->all();
+    $filterCriteria = [
+        ['name' => 'search', 'label' => 'Search', 'value' => $search],
+    ];
 
-<div class="container-fluid">
-{{-- HEADER --}}
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-            <div class="card-body p-4 p-lg-5 text-white" style="background: linear-gradient(135deg, #0f4c81 0%, #2563eb 100%);">
-                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-                    <div>
-                        <h3 class="fw-bold mb-2">Daftar Ulang Peserta Didik Baru</h3>
-                        <p class="mb-0 opacity-75">Kelola daftar ulang peserta didik baru</p>
-                    </div> 
-                    <div class="badge bg-white text-primary px-3 py-2 fs-6">
-                        <i class="bi bi-shield-check me-2"></i> Sinergi-MJ
-                    </div>
-                </div>
-            </div>
-        </div>
+    foreach ($selectedStatuses as $status) {
+        $filterCriteria[] = [
+            'name' => 'status',
+            'label' => 'Status',
+            'value' => $status,
+            'display' => $statusLabels[$status],
+        ];
+    }
+@endphp
 
-    {{-- ALERT --}}
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'PPDB'],
+            ['label' => 'Daftar Ulang Peserta Didik Baru'],
+        ]"
+    />
+
+    <x-table.page-header
+        title="Daftar Ulang Peserta Didik Baru"
+        description="Pantau status daftar ulang dan konfirmasikan pendaftar yang telah menyelesaikan prosesnya."
+    />
+
     <x-alert.flash key="success" type="success"/>
-
     <x-alert.flash key="error" type="danger"/>
+    <x-alert.flash key="warning" type="warning"/>
 
-    {{-- CARD --}}
     <x-table.card
         title="Daftar Ulang Peserta Didik Baru"
-        subtitle="Seluruh pendaftar ulang peserta didik baru pada SDN Mekar Jaya."
+        subtitle="Pendaftar yang telah diterima, termasuk status daftar ulang dan konfirmasi operator."
+        :count="$data->total()"
+        count-label="pendaftar"
     >
-        <x-slot:badge>
-            <span class="badge bg-primary rounded-pill px-2 py-1">
-                {{ $data->count() }} <span class="text-badge">Daftar Ulang</span>
-            </span>
-        </x-slot:badge>
+        <x-slot:toolbar>
+            <x-table.toolbar
+                table-id="dt-ppdb-daftar-ulang"
+                :action="route('ppdb.daftar-ulang.index')"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
+                search-label="Cari pendaftar daftar ulang"
+                search-placeholder="Cari nama, nomor pendaftaran, atau tanggal lahir..."
+                :columns="$columns"
+                :filter-options="$statusOptions"
+                filter-name="status"
+                :filter-value="$selectedStatuses"
+                filter-label="Filter"
+                filter-menu-title="Status Daftar Ulang"
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
+            />
+        </x-slot:toolbar>
 
-        <x-slot:actions>            
-            <input
-                type="text"
-                id="searchInput"
-                class="form-control table-search"
-                placeholder="Cari Pendaftar...."                
-            >       
-        </x-slot:actions>
+        <x-table.chips
+            :criteria="$filterCriteria"
+        />
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
+        <x-table.container
+            id="dt-ppdb-daftar-ulang"
+            label="Daftar ulang pendaftar PPDB"
+            caption="Status daftar ulang pendaftar yang diterima"
+            :columns="$columns"
+            :fixed="true"
+            min-width="62rem"
+        >
+            <tbody>
+                @forelse ($data as $item)
                     <tr>
-                        <th width="180">No Pendaftaran</th>
-                        <th>Nama</th>
-                        <th width="150">NIS</th>
-                        <th width="150">Akun</th>
-                        <th width="150">Tanggal Lahir</th>
-                        <th width="150">Status</th>                        
-                        <th width="200">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="tablePPDB">
-                    @foreach($data as $item)
-                    <tr>
-                        <td>
-                            <span>
-                                {{ $item->no_pendaftaran }}
-                            </span>
+                        <td data-dt-column="registration">
+                            {{ $item->no_pendaftaran }}
                         </td>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
-                                    <i class="bi bi-person-fill fs-4"></i>
-                                </div>
-                                <div>
-                                    <div class="fw-semibold">
-                                        {{ $item->nama }}
-                                    </div>                                    
-                                </div>
-                            </div>
-                            
-                        </td>
-                        
-                        <td>
-                            @if($item->siswa?->nis)
-                                <span class="fw-semibold font-monospace">
-                                    {{ $item->siswa->nis }}
-                                </span>
-                            @elseif($item->siswa)
-                                <span class="badge bg-warning text-dark">
-                                    <i class="bi bi-clock me-1"></i> Menunggu Generate
-                                </span>
+                        <th scope="row" data-dt-column="name">
+                            <span class="fw-semibold">{{ $item->nama }}</span>
+                        </th>
+                        <td data-dt-column="birth_date">{{ $item->tanggal_lahir }}</td>
+                        <td data-dt-column="status">
+                            @if ($item->status_daftar_ulang !== 'sudah')
+                                <i class="bi bi-clock"></i> Belum Daftar Ulang                                                                   
+                            @elseif ($item->siswa_id)
+                                <i class="bi bi-check-lg"></i> Disetujui
                             @else
-                                -
+                                Sudah Daftar Ulang
                             @endif
                         </td>
-                        <td>
-                            @if($item->siswa?->user)
-                                <span class="badge-status aktif">
-                                    <i class="bi bi-person-check me-2"></i>
-                                    Akun Terdaftar
-                                </span>
-                            @else
-                                <span class="badge-status nonaktif">
-                                    <i class="bi bi-person-x me-2"></i>
-                                    Akun Belum Terdaftar
-                                </span>
-                            @endif
-                        </td>
-                        <td>
-                            <span class="text-muted">
-                                <i class="bi bi-calendar me-1"></i>
-                                {{ $item->tanggal_lahir  }}
-                            </span>
-                        </td>
-                        <td>
-                           @if($item->status_daftar_ulang !== 'sudah')
-                                <span class="badge-status pending">
-                                    <i class="bi bi-clock-history me-2"></i>
-                                    Menunggu Daftar Ulang
-                                </span>
-                            @elseif($item->siswa_id)
-                                <span class="badge-status selesai">
-                                    <i class="bi bi-check-circle me-2"></i>
-                                    Sudah Dikonfirmasi
-                                </span>
-                            @else
-                                <span class="badge-status selesai">
-                                    <i class="bi bi-check-circle me-2"></i>
-                                    Sudah Daftar Ulang
-                                </span>
-                            @endif
-                        </td>
-                        <td>
-                            @if($item->status_daftar_ulang === 'sudah' && !$item->siswa_id)
-
-                            <form
-                                action="{{ route('ppdb.daftar-ulang.konfirmasi',$item) }}"
-                                method="POST"
-                            >
-
-                            @csrf
-
-                            <button
-                                class="btn btn-outline-success btn-sm px-2 py-1 btn-confirm"
-                                data-title="KONFIRMASI DAFTAR ULANG?"
-                                data-message="Daftar Ulang Peserta didik baru akan Terkonfirmasi"
-                                data-button="btn-primary"
-                            >
-
-                            <i class="bi bi-check-circle me-1"></i>
-
-                            Konfirmasi
-
-                            </button>
-
-                            </form>
-
-                            @else
-
-                            <span class="text-success">
-
-                            <i class="bi bi-check-circle-fill me-1"></i>
-
-                            Selesai
-
-                            </span>
-
+                        <td data-dt-column="action">
+                            @if ($item->status_daftar_ulang === 'sudah' && !$item->siswa_id)
+                                <form
+                                    action="{{ route('ppdb.daftar-ulang.konfirmasi', $item) }}"
+                                    method="POST"
+                                >
+                                    @csrf
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-primary dt-btn-detail btn-confirm"
+                                        data-title="KONFIRMASI DAFTAR ULANG?"
+                                        data-message="Daftar ulang peserta didik baru akan dikonfirmasi."
+                                        data-button="btn-primary"
+                                    >
+                                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                        Konfirmasi
+                                    </button>
+                                </form>
+                            @else                                                                    
+                                {{ $item->siswa_id ? 'Sudah' : 'Belum Daftar Ulang' }}                                                                    
                             @endif
                         </td>
                     </tr>
-                    @endforeach
-                </tbody>
-            </table>   
-            <div class="mt-4 d-flex justify-content-end">
-                {{ $data->links() }} 
-            </div>
-        </div>
+                @empty
+                    <x-table.empty
+                        :colspan="count($columns)"
+                        :filtered="$search !== '' || $selectedStatuses !== []"
+                        :title="$search !== '' || $selectedStatuses !== []
+                            ? 'Tidak ada pendaftar yang sesuai dengan pencarian atau filter status.'
+                            : 'Belum ada pendaftar yang perlu diproses untuk daftar ulang.'"
+                    />
+                @endforelse
+            </tbody>
+        </x-table.container>
+
+        <x-table.pagination :paginator="$data" :show-summary="true"/>
     </x-table.card>
-</div>
-{{-- SEARCH --}}
-<script>
-
-    const searchInput =
-        document.getElementById('searchInput');
-
-    searchInput.addEventListener('keyup', function () {
-
-        const keyword =
-            this.value.toLowerCase();
-
-        const rows =
-            document.querySelectorAll(
-                '#tablePPDB tr'
-            );
-
-        rows.forEach(row => {
-
-            const text =
-                row.innerText.toLowerCase();
-
-            row.style.display =
-                text.includes(keyword)
-                ? ''
-                : 'none';
-
-        });
-    });
-
-</script>
+</x-table.page>
 @endsection

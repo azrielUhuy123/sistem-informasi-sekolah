@@ -193,6 +193,7 @@ class PegawaiChangeWorkflowTest extends TestCase
                 'nama' => sprintf('Page Data %02d', $number),
                 'nip' => sprintf('PAGE-%03d', $number),
                 'jabatan' => 'Guru',
+                'approval_status' => 'pending',
                 'created_at' => $timestamp,
                 'updated_at' => $timestamp,
             ]);
@@ -202,11 +203,12 @@ class PegawaiChangeWorkflowTest extends TestCase
             'nama' => 'Page Data Excluded Staff',
             'nip' => 'PAGE-STAFF',
             'jabatan' => 'Staf',
+            'approval_status' => 'approved',
         ]);
 
         $filters = [
             'search' => 'Page Data',
-            'jabatan' => ['Guru'],
+            'status' => ['pending'],
         ];
 
         $this->actingAs($operator)
@@ -232,6 +234,37 @@ class PegawaiChangeWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Page Data 26')
             ->assertDontSee('Page Data Excluded Staff');
+    }
+
+    public function test_employee_data_filters_by_status_and_account_status(): void
+    {
+        $operator = $this->createAssignedTeacher('operator', ['operator.employees']);
+        $registeredEmployee = $this->createAssignedTeacher('guru', ['guru.schedule']);
+        $registeredEmployee->pegawai()->update([
+            'nama' => 'Pegawai Dengan Akun',
+            'approval_status' => 'approved',
+        ]);
+        DataKepegawaian::create([
+            'nama' => 'Pegawai Tanpa Akun',
+            'approval_status' => 'approved',
+        ]);
+        DataKepegawaian::create([
+            'nama' => 'Pegawai Ditolak',
+            'approval_status' => 'rejected',
+        ]);
+
+        $this->actingAs($operator)
+            ->get(route('operator.datakepegawaian.index', [
+                'status' => ['approved'],
+                'status_akun' => ['terdaftar'],
+            ]))
+            ->assertOk()
+            ->assertSee('Pegawai Dengan Akun')
+            ->assertDontSee('Pegawai Tanpa Akun')
+            ->assertDontSee('Pegawai Ditolak')
+            ->assertSee('data-dt-filter-name="status"', false)
+            ->assertSee('data-dt-filter-name="status_akun"', false)
+            ->assertDontSee('data-dt-filter-name="jabatan"', false);
     }
 
     public function test_inactive_or_unapproved_operator_cannot_verify_changes(): void

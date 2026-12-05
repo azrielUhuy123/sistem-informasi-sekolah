@@ -15,6 +15,10 @@ class NilaiController extends Controller
     public function index(Request $request)
     {
         $guru = auth()->user()->guru;
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim($validated['search'] ?? '');
 
         /*
         |--------------------------------------------------------------------------
@@ -89,6 +93,12 @@ class NilaiController extends Controller
             $penempatan = $kelas
                 ->siswaAktif()
                 ->with('siswa')
+                ->when($search !== '', function ($query) use ($search) {
+                    $query->whereHas('siswa', function ($query) use ($search) {
+                        $query->where('nama', 'like', '%' . $search . '%')
+                            ->orWhere('nis', 'like', '%' . $search . '%');
+                    });
+                })
                 ->get();
 
             /*
@@ -167,15 +177,36 @@ class NilaiController extends Controller
                 $p->persentase_kehadiran = $persen;
             }
 
-            return view('guru.nilai.index',
-                compact(
-                    'kelas',
-                    'mapels',
-                    'mapelId',
-                    'penempatan',
-                    'waliKelas'
-                )
-            );
+            $filterCriteria = [];
+            if ($search !== '') {
+                $filterCriteria[] = [
+                    'name' => 'search',
+                    'label' => 'Pencarian',
+                    'value' => $search,
+                ];
+            }
+            if ($request->filled('mapel_id')) {
+                $selectedMapel = $mapels->firstWhere('id', $mapelId);
+                if ($selectedMapel) {
+                    $filterCriteria[] = [
+                        'name' => 'mapel_id',
+                        'label' => 'Mata Pelajaran',
+                        'value' => (string) $mapelId,
+                        'display' => $selectedMapel->nama_mapel,
+                    ];
+                }
+            }
+
+            return view('guru.nilai.index', [
+                'kelas' => $kelas,
+                'mapels' => $mapels,
+                'mapelId' => $mapelId,
+                'penempatan' => $penempatan,
+                'waliKelas' => $waliKelas,
+                'search' => $search,
+                'filterCriteria' => $filterCriteria,
+                'hasActiveFilter' => $filterCriteria !== [],
+            ]);
         }
 
         /*
@@ -226,6 +257,7 @@ class NilaiController extends Controller
         }
 
         $penempatan = collect();
+        $kelas = null;
 
         $jadwalValid = PengajuanJadwal::where(
                 'guru_id',
@@ -262,6 +294,12 @@ class NilaiController extends Controller
             $penempatan = $kelas
                 ->siswaAktif()
                 ->with('siswa')
+                ->when($search !== '', function ($query) use ($search) {
+                    $query->whereHas('siswa', function ($query) use ($search) {
+                        $query->where('nama', 'like', '%' . $search . '%')
+                            ->orWhere('nis', 'like', '%' . $search . '%');
+                    });
+                })
                 ->get();
 
             /*
@@ -340,15 +378,46 @@ class NilaiController extends Controller
                 $p->persentase_kehadiran = $persen;
             }
         }
-        return view('guru.nilai.index',
-            compact(
-                'kelasList',
-                'mapels',
-                'kelasId',
-                'mapelId',
-                'penempatan'
-            )
-        );
+        $filterCriteria = [];
+        if ($search !== '') {
+            $filterCriteria[] = [
+                'name' => 'search',
+                'label' => 'Pencarian',
+                'value' => $search,
+            ];
+        }
+        if ($request->filled('kelas_id')) {
+            $selectedKelas = $kelas
+                ?? $jadwalGuru->first(fn ($jadwal) => (int) $jadwal->kelas_id === (int) $kelasId)?->kelas;
+            $filterCriteria[] = [
+                'name' => 'kelas_id',
+                'label' => 'Kelas',
+                'value' => (string) $kelasId,
+                'display' => $selectedKelas?->nama_kelas_label ?? (string) $kelasId,
+            ];
+        }
+        if ($request->filled('mapel_id')) {
+            $selectedMapel = $mapels->firstWhere('id', $mapelId);
+            if ($selectedMapel) {
+                $filterCriteria[] = [
+                    'name' => 'mapel_id',
+                    'label' => 'Mata Pelajaran',
+                    'value' => (string) $mapelId,
+                    'display' => $selectedMapel->nama_mapel,
+                ];
+            }
+        }
+
+        return view('guru.nilai.index', [
+            'kelasList' => $kelasList,
+            'mapels' => $mapels,
+            'kelasId' => $kelasId,
+            'mapelId' => $mapelId,
+            'penempatan' => $penempatan,
+            'search' => $search,
+            'filterCriteria' => $filterCriteria,
+            'hasActiveFilter' => $filterCriteria !== [],
+        ]);
     }
 
     public function store(Request $request)

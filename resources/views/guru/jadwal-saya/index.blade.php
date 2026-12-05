@@ -1,216 +1,149 @@
 @extends('layouts.app')
 
 @section('title', 'Jadwal Saya')
+@php
+    $isWali = request()->routeIs('walikelas.*');
+    $assignmentRoutePrefix = $isWali ? 'walikelas' : 'guru-bidang';
+    $selectedClass = $pengampu->firstWhere('kelas_id', $selectedKelas);
+    $selectedSubject = $pengampu
+        ->where('kelas_id', $selectedKelas)
+        ->firstWhere('mata_pelajaran_id', $selectedMapel);
+@endphp
 
 @section('content')
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => $isWali ? 'Wali Kelas' : 'Guru Bidang'],
+            ['label' => 'Jadwal'],
+            ['label' => 'Jadwal Saya'],
+        ]"
+    />
 
-<div class="container-fluid py-3">
+    <x-table.page-header
+        title="Jadwal Saya"
+        description="Atur jadwal pelajaran kelas yang Anda ampu dan kirimkan untuk ditinjau."
+    />
 
-    {{-- HEADER --}}
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <div class="card-body p-4 p-lg-5 text-white" style="background: linear-gradient(135deg, #0f4c81 0%, #2563eb 100%);">
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-                <div>
-                    <h3 class="fw-bold mb-2">Manajemen Jadwal Kelas Saya</h3>
-                    <p class="mb-0 opacity-75">Kelola jadwal kelas yang diajar</p>
-                </div>
-                <div class="badge bg-white text-primary px-3 py-2 fs-6">
-                    <i class="bi bi-shield-check me-2"></i> Sinergi-MJ
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-alert.flash key="success" type="success" />
+    <x-alert.flash key="error" type="danger" />
 
+    <x-table.card
+        title="Jadwal Mingguan"
+        subtitle="{{ $selectedClass?->kelas?->nama_kelas_label ?? 'Kelas belum dipilih' }} · {{ $selectedSubject?->mapel?->nama_mapel ?? 'Mata pelajaran belum dipilih' }}"
+    >
+        <x-slot:toolbar>
+            <x-table.toolbar
+                table-id="dt-jadwal-saya"
+                :action="request()->url()"
+                :filters="true"
+                :column-toggle="false"
+                :refreshable="false"
+            >
+                <x-slot:searchControl>
+                    <div class="d-flex align-items-center gap-2 text-nowrap">
+                        <span class="small text-muted">Total Jam Pelajaran</span>
+                        {{ $totalJP }} / {{ $maxJP }}
+                    </div>
+                </x-slot:searchControl>
 
-    {{-- ALERT SUCCESS --}}
-    @if(session('success'))
-
-        <div class="alert alert-success border-0 shadow-sm">
-
-            <i class="bi bi-check-circle-fill me-2"></i>
-            {{ session('success') }}
-
-        </div>
-
-    @endif
-
-    {{-- ALERT ERROR --}}
-    @if(session('error'))
-
-        <div class="alert alert-danger border-0 shadow-sm">
-
-            <i class="bi bi-exclamation-circle-fill me-2"></i>
-            {{ session('error') }}
-
-        </div>
-
-    @endif
-
-    {{-- FILTER --}}
-    <div class="card shadow-sm border-0 mb-3">
-
-        <div class="card-body">
-
-            <form method="GET" class="row g-3">
-
-                {{-- KELAS --}}
-                <div class="col-md-6">
-
-                    <label class="form-label fw-semibold">
-                        Pilih Kelas
-                    </label>
-
+                <div class="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2">
+                    <label class="visually-hidden" for="jadwal-kelas">Pilih kelas</label>
                     <select
+                        id="jadwal-kelas"
                         name="kelas_id"
-                        class="form-select"
-                        onchange="this.form.submit()"
+                        class="form-select dt-toolbar__control"
+                        style="width: 12rem"
+                        aria-label="Pilih kelas"
+                        onchange="this.form.elements.mapel_id.value = ''; this.form.submit()"
                     >
-
-                        <option value="">
-                            -- Pilih Kelas --
-                        </option>
-
-                        @foreach(
-                            $pengampu->unique('kelas_id')
-                            as $item
-                        )
-
-                            @if($item->kelas)
-
-                                <option
-                                    value="{{ $item->kelas_id }}"
-                                    {{ $selectedKelas == $item->kelas_id ? 'selected' : '' }}
-                                >
-
-                                    {{ $item->kelas->nama_kelas_label }}
-
-                                    @if(isset($item->sumber) && $item->sumber === 'wali_kelas')
-                                        (Wali Kelas)
-                                    @endif
-
+                        <option value="">Pilih Kelas</option>
+                        @foreach ($pengampu->unique('kelas_id') as $item)
+                            @if ($item->kelas)
+                                <option value="{{ $item->kelas_id }}" @selected((string) $selectedKelas === (string) $item->kelas_id)>
+                                    {{ $item->kelas->nama_kelas_label }}{{ isset($item->sumber) && $item->sumber === 'wali_kelas' ? ' (Wali Kelas)' : '' }}
                                 </option>
-
                             @endif
-
                         @endforeach
-
+                        @if ($pengampu->isEmpty())
+                            <option value="" disabled>Tidak ada kelas</option>
+                        @endif
                     </select>
 
-                </div>
-
-                {{-- MAPEL --}}
-                <div class="col-md-6">
-
-                    <label class="form-label fw-semibold">
-                        Pilih Mata Pelajaran
-                    </label>
+                    <label class="visually-hidden" for="jadwal-mapel">Pilih mata pelajaran</label>
                     <select
+                        id="jadwal-mapel"
                         name="mapel_id"
-                        class="form-select"
+                        class="form-select dt-toolbar__control"
+                        style="width: 13rem"
+                        aria-label="Pilih mata pelajaran"
                         onchange="this.form.submit()"
+                        {{ $pengampu->where('kelas_id', $selectedKelas)->isEmpty() ? 'disabled' : '' }}
                     >
-                        <option value="">
-                            -- Pilih Mata Pelajaran --
-                        </option>
-                        @foreach(
-                            $pengampu
-                                ->where('kelas_id', $selectedKelas)
-                                ->unique('mata_pelajaran_id')
-                            as $item
-                        )
-                            @if($item->mapel)
+                        <option value="">Pilih Mata Pelajaran</option>
+                        @foreach ($pengampu->where('kelas_id', $selectedKelas)->unique('mata_pelajaran_id') as $item)
+                            @if ($item->mapel)
                                 @php
-                                    $jp = $jpTracker[
-                                        $item->mata_pelajaran_id
-                                    ] ?? null;
-                                    $badge = '🟢';
-                                    if (
-                                        $jp &&
-                                        $jp['status'] === 'hampir'
-                                    ) {
-                                        $badge = '🟡';
-                                    }
-                                    if (
-                                        $jp &&
-                                        $jp['status'] === 'penuh'
-                                    ) {
-                                        $badge = '🔴';
-                                    }
+                                    $jp = $jpTracker[$item->mata_pelajaran_id] ?? null;
                                 @endphp
-                                <option
-                                    value="{{ $item->mata_pelajaran_id }}"
-                                    {{ $selectedMapel == $item->mata_pelajaran_id ? 'selected' : '' }}
-                                >                                    
-                                    {{ $item->mapel->nama_mapel }}
-                                    @if($jp)
-                                        ({{ $jp['current'] }}/{{ $jp['target'] }})
-                                    @endif
+                                <option value="{{ $item->mata_pelajaran_id }}" @selected((string) $selectedMapel === (string) $item->mata_pelajaran_id)>
+                                    {{ $item->mapel->nama_mapel }}@if ($jp) ({{ $jp['current'] }}/{{ $jp['target'] }})@endif
                                 </option>
                             @endif
                         @endforeach
+                        @if ($pengampu->where('kelas_id', $selectedKelas)->isEmpty())
+                            <option value="" disabled>Tidak ada mata pelajaran</option>
+                        @endif
                     </select>
+
+                    <button
+                        type="submit"
+                        form="jadwal-saya-submit-form"
+                        class="btn btn-primary dt-toolbar__button text-nowrap"
+                        @disabled(!($selectedKelas && $selectedMapel))
+                        onclick="return confirm('Submit seluruh draft jadwal?')"
+                    >
+                        <i class="bi bi-send me-1" aria-hidden="true"></i>
+                        Kirim Jadwal
+                    </button>
                 </div>
+            </x-table.toolbar>
+        </x-slot:toolbar>
+
+        @if ($selectedKelas && $selectedMapel)
+            <form
+                id="jadwal-saya-submit-form"
+                method="POST"
+                action="{{ route($assignmentRoutePrefix . '.jadwal-saya.submit') }}"
+                class="d-none"
+            >
+                @csrf
+                <input type="hidden" name="kelas_id" value="{{ $selectedKelas }}">
             </form>
-        </div>
-    </div>
-    {{-- INFO JP --}}
-    @if($selectedKelas)
-        <div class="card border-0 shadow-sm rounded-4 mb-4">
-            <div class="card-body">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <strong>Total Jam Pelajaran: {{ $totalJP }} / {{ $maxJP }}</strong>                    
-                    {{-- SUBMIT --}}
-                    @if($selectedKelas && $selectedMapel)                        
-                        <form
-                            method="POST"
-                            action="{{ route('guru-bidang.jadwal-saya.submit') }}"
-                        >
-                            @csrf
-                            <input
-                                type="hidden"
-                                name="kelas_id"
-                                value="{{ $selectedKelas }}"
-                            >
-                            <button
-                                class="btn btn-primary"
-                                onclick="return confirm(
-                                    'Submit seluruh draft jadwal?'
-                                )"
-                            >
-                                Kirim Jadwal
-                            </button>
-                        </form>                        
-                    @endif
-                </div>
-            </div>
-        </div>
-    @endif
-    
-    {{-- TABLE --}}
-    <div class="card shadow-sm border-0">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered align-middle text-center mb-0">
-                    <thead>
-                        <tr class="table-header">
-                            <th>
-                                Jam
-                            </th>
-                            @foreach ($haris as $hari)
-                                <th>
-                                    {{ $hari->nama }}
-                                </th>
-                            @endforeach
-                        </tr>
-                    </thead>
-                    <tbody>
+        @endif
+
+        <x-table.container
+            id="dt-jadwal-saya"
+            label="Jadwal pelajaran mingguan"
+            caption="Jadwal pelajaran berdasarkan hari dan jam"
+            class="text-center mb-0"
+            min-width="59rem"
+        >
+            <x-slot:head>
+                <tr class="table-header">
+                    <th>Jam</th>
+                    @foreach ($haris as $hari)
+                        <th>{{ $hari->nama }}</th>
+                    @endforeach
+                </tr>
+            </x-slot:head>
+            <tbody>
                         @foreach ($jams as $jam)
                             <tr>
                                 {{-- JAM --}}
-                                <td class="bg-light fw-semibold">
-                                    <strong>
-                                        Jam {{ $jam->jam_ke }}
-                                    </strong>
+                                <td class="bg-light fw-semibold">                                    
+                                    Jam {{ $jam->jam_ke }}
+                                    
                                     <br>
                                     <small>
                                         {{ substr($jam->mulai, 0, 5) }}
@@ -270,7 +203,7 @@
                                                 )
                                                     <form
                                                         method="POST"
-                                                        action="{{ route('guru-bidang.jadwal-saya.hapus-slot',
+                                                        action="{{ route($assignmentRoutePrefix . '.jadwal-saya.hapus-slot',
                                                             $item->id
                                                         ) }}"
                                                         class="position-absolute top-0 end-0"
@@ -285,9 +218,13 @@
                                                         </button>
                                                     </form>
                                                 @endif
-                                                <div class="fw-bold">
-                                                    {{ $item->mapel->nama_mapel }}
+                                                <div class="small fw-bold text-uppercase">
+                                                    {{ $item->mapel->kode_mapel ?? '-' }}
                                                 </div>
+                                                <small>
+                                                    {{ $item->mapel->nama_mapel }}
+                                                </small>
+                                                <br>
                                                 <small>
                                                     {{ ucfirst($item->status) }}
                                                 </small>
@@ -313,7 +250,7 @@
                                         @else
                                             <form
                                                 method="POST"
-                                                action="{{ route('guru-bidang.jadwal-saya.pilih-slot'
+                                                action="{{ route($assignmentRoutePrefix . '.jadwal-saya.pilih-slot'
                                                 ) }}"
                                             >
                                                 @csrf
@@ -349,11 +286,9 @@
                                 @endforeach
                             </tr>
                         @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
+            </tbody>
+        </x-table.container>
+    </x-table.card>
+</x-table.page>
 
 @endsection

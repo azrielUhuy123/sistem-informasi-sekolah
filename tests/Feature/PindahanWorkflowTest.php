@@ -367,6 +367,7 @@ class PindahanWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($admin)
+            ->followingRedirects()
             ->get(route('ppdb.pindahan.penempatan-kelas.index'))
             ->assertOk()
             ->assertSee($pendaftar->no_pendaftaran)
@@ -387,6 +388,7 @@ class PindahanWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($admin)
+            ->followingRedirects()
             ->get(route('ppdb.pindahan.penempatan-kelas.index'))
             ->assertOk()
             ->assertDontSee($pendaftar->no_pendaftaran);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PengajuanSurat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\Rule;
 
 class PengajuanSuratController extends Controller
 {
@@ -14,16 +15,70 @@ class PengajuanSuratController extends Controller
     | INDEX
     |--------------------------------------------------------------------------
     */
-    public function index()
+    public function index(Request $request)
     {
-        $pengajuan = PengajuanSurat::where(
-            'user_id',
-            auth()->id()
-        )->latest()->get();
+        $kategoriOptions = PengajuanSurat::query()
+            ->where('user_id', auth()->id())
+            ->whereNotNull('kategori_surat')
+            ->distinct()
+            ->orderBy('kategori_surat')
+            ->pluck('kategori_surat')
+            ->values()
+            ->all();
+        $statusOptions = [
+            ['value' => 'draft', 'label' => 'Draft'],
+            ['value' => 'pending', 'label' => 'Menunggu Validasi'],
+            ['value' => 'disetujui', 'label' => 'Valid'],
+            ['value' => 'ditolak', 'label' => 'Ditolak'],
+        ];
 
-        return view('guru.pengajuan-surat.index',
-            compact('pengajuan')
-        );
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'kategori' => ['sometimes', 'array'],
+            'kategori.*' => [
+                'string',
+                'max:100',
+                Rule::in($kategoriOptions),
+            ],
+            'status' => ['sometimes', 'array'],
+            'status.*' => [
+                'string',
+                Rule::in(array_column($statusOptions, 'value')),
+            ],
+        ]);
+
+        $search = trim($validated['search'] ?? '');
+        $selectedKategori = array_values($validated['kategori'] ?? []);
+        $selectedStatus = array_values($validated['status'] ?? []);
+        $pengajuan = PengajuanSurat::query()
+            ->where('user_id', auth()->id())
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery
+                        ->where('nama_surat', 'like', '%'.$search.'%')
+                        ->orWhere('kategori_surat', 'like', '%'.$search.'%');
+                });
+            })
+            ->when(
+                $selectedKategori !== [],
+                fn ($query) => $query->whereIn('kategori_surat', $selectedKategori)
+            )
+            ->when(
+                $selectedStatus !== [],
+                fn ($query) => $query->whereIn('status', $selectedStatus)
+            )
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('guru.pengajuan-surat.index', compact(
+            'pengajuan',
+            'search',
+            'kategoriOptions',
+            'selectedKategori',
+            'selectedStatus',
+            'statusOptions'
+        ));
     }
 
     /*
@@ -86,7 +141,7 @@ class PengajuanSuratController extends Controller
         ]);
 
         return redirect()
-            ->route('guru-bidang.pengajuan-surat.index')
+            ->route($this->assignmentRoutePrefix() . '.pengajuan-surat.index')
             ->with(
                 'success',
                 'Pengajuan surat berhasil dibuat'
@@ -196,7 +251,7 @@ class PengajuanSuratController extends Controller
         $pengajuan->update($data);
 
         return redirect()
-            ->route('guru-bidang.pengajuan-surat.index')
+            ->route($this->assignmentRoutePrefix() . '.pengajuan-surat.index')
             ->with(
                 'success',
                 'Pengajuan surat berhasil diupdate'
@@ -230,10 +285,17 @@ class PengajuanSuratController extends Controller
         $pengajuan->delete();
 
         return redirect()
-            ->route('guru-bidang.pengajuan-surat.index')
+            ->route($this->assignmentRoutePrefix() . '.pengajuan-surat.index')
             ->with(
                 'success',
                 'Pengajuan surat berhasil dihapus'
             );
+    }
+
+    private function assignmentRoutePrefix(): string
+    {
+        return session('active_penugasan') === 'wali'
+            ? 'walikelas'
+            : 'guru-bidang';
     }
 }

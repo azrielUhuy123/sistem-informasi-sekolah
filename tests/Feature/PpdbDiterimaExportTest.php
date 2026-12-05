@@ -70,27 +70,35 @@ class PpdbDiterimaExportTest extends TestCase
         );
     }
 
-    public function test_export_endpoint_downloads_for_a_selected_year(): void
+    public function test_export_endpoint_downloads_for_the_active_year_without_a_year_parameter(): void
     {
         $tahunAjaran = $this->makeTahunAjaran('2026/2027', 'aktif');
+        $tahunLain = $this->makeTahunAjaran('2027/2028', 'draft');
+        $acceptedMatch = $this->makePendaftar($tahunAjaran, 'diterima');
+        $acceptedMatch->update(['nama' => 'Target Applicant']);
         $this->makePendaftar($tahunAjaran, 'diterima');
+        $this->makePendaftar($tahunLain, 'diterima');
         Excel::fake();
 
         $response = $this->actingAs($this->makeTu())
-            ->get(route('ppdb.diterima.export', [
-                'tahun_ajaran_id' => $tahunAjaran->id,
-            ]));
+            ->get(route('ppdb.diterima.export', ['search' => 'Target']));
 
         $response->assertOk();
-        Excel::assertDownloaded('data-diterima-2026-2027.xlsx');
+        Excel::assertDownloaded(
+            'data-diterima-2026-2027.xlsx',
+            fn (PpdbDiterimaExport $export) => $export->collection()->modelKeys() === [$acceptedMatch->id]
+        );
     }
 
-    public function test_export_requires_a_valid_selected_academic_year(): void
+    public function test_export_reports_an_error_when_no_academic_year_is_active(): void
     {
-        $this->actingAs($this->makeTu())
+        $this->makeTahunAjaran('2025/2026', 'selesai');
+
+        $this->withoutMiddleware()
+            ->actingAs($this->createKepsekUser())
             ->get(route('ppdb.diterima.export'))
             ->assertRedirect()
-            ->assertSessionHasErrors('tahun_ajaran_id');
+            ->assertSessionHas('error', 'Tahun ajaran aktif belum ditetapkan.');
     }
 
     public function test_legacy_excel_report_route_downloads_a_filtered_report(): void
@@ -145,7 +153,7 @@ class PpdbDiterimaExportTest extends TestCase
             ->assertSessionHasErrors('status');
     }
 
-    public function test_accepted_page_filters_by_year_and_keeps_the_filter_in_pagination_links(): void
+    public function test_accepted_page_only_shows_active_year_without_a_year_dropdown(): void
     {
         $tahunA = $this->makeTahunAjaran('2026/2027', 'aktif');
         $tahunB = $this->makeTahunAjaran('2027/2028', 'draft');
@@ -156,14 +164,18 @@ class PpdbDiterimaExportTest extends TestCase
         }
 
         $this->actingAs($this->makeTu())
-            ->get(route('ppdb.diterima.index', [
-                'tahun_ajaran_id' => $tahunA->id,
-            ]))
+            ->get(route('ppdb.diterima.index'))
             ->assertOk()
             ->assertViewHas('data', function ($data) use ($acceptedA) {
-                return $data->total() === 21 && $data->getCollection()->contains($acceptedA);
+                return $data->total() === 21
+                    && $data->getCollection()->contains($acceptedA)
+                    && $data->getCollection()->every(
+                        fn (PpdbPendaftar $pendaftar) => $pendaftar->tahun_ajaran_id === $acceptedA->tahun_ajaran_id
+                    );
             })
-            ->assertSee('tahun_ajaran_id=' . $tahunA->id, false);
+            ->assertSee('Tahun Ajaran 2026/2027')
+            ->assertDontSee('ppdb-year-filter')
+            ->assertSee('page=2', false);
     }
 
     private function makeTahunAjaran(string $tahun, string $status): TahunAjaran

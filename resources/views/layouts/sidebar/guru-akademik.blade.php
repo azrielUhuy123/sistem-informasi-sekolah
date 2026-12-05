@@ -9,14 +9,20 @@
     $modeMenus = array_keys(config("assignment_menus.types.{$assignmentMode}.menus", []));
     $canMenu = fn (string $menu) => in_array($menu, $modeMenus, true) && $user->hasFeature($menu);
     $canAnyMenu = fn (array $menus) => collect($menus)->contains($canMenu);
-    $canSchedule = $canAnyMenu(['guru.schedule', 'guru.schedule_status']);
+    $canSchedule = $canAnyMenu($assignmentMode === 'wali'
+        ? ['wali.schedule', 'wali.schedule_status']
+        : ['guru.schedule', 'guru.schedule_status']);
     $canClass = $canAnyMenu([
-        'wali.classes', 'guru.attendance', 'wali.attendance',
+        'wali.classes', 'guru.classes', 'guru.attendance', 'wali.attendance',
         'guru.grades', 'wali.grades', 'guru.development', 'wali.development',
         'wali.promotion',
     ]);
-    $canReports = $canAnyMenu(['guru.monthly_report', 'guru.semester_report']);
-    $canDocuments = $canAnyMenu(['guru.documents', 'guru.letters', 'guru.letter_numbers']);
+    $canReports = $canAnyMenu($assignmentMode === 'wali'
+        ? ['wali.monthly_report', 'wali.semester_report']
+        : ['guru.monthly_report', 'guru.semester_report']);
+    $canDocuments = $canAnyMenu($assignmentMode === 'wali'
+        ? ['wali.documents', 'wali.letters', 'wali.letter_numbers']
+        : ['guru.documents', 'guru.letters', 'guru.letter_numbers']);
 
 @endphp
 
@@ -57,11 +63,10 @@
     </a>
     @endif
 
-    @if($canMenu('guru.elearning'))
+    @if($canMenu($assignmentMode === 'wali' ? 'wali.elearning' : 'guru.elearning'))
     <a
-        class="menu-item
-        {{ request()->routeIs('guru-bidang.e-learning.*') ? 'active' : '' }}"
-        href="{{ route('guru-bidang.e-learning.index') }}">
+        class="menu-item {{ request()->routeIs($assignmentPrefix . '.e-learning.*') ? 'active' : '' }}"
+        href="{{ route($assignmentPrefix . '.e-learning.index') }}">
 
         <div class="menu-left">
             <i class="bi bi-mortarboard"></i>
@@ -84,9 +89,9 @@
 
     <div class="submenu" id="menuJadwal">
 
-        @if($canMenu('guru.schedule'))
-        <a class="menu-item {{ request()->routeIs('guru-bidang.jadwal-saya.*') ? 'active' : '' }}"
-           href="{{ route('guru-bidang.jadwal-saya.index') }}">
+        @if($canMenu($assignmentMode === 'wali' ? 'wali.schedule' : 'guru.schedule'))
+        <a class="menu-item {{ request()->routeIs($assignmentPrefix . '.jadwal-saya.*') ? 'active' : '' }}"
+           href="{{ route($assignmentPrefix . '.jadwal-saya.index') }}">
             <div class="menu-left">
                 <i class="bi bi-calendar3"></i>
                 <span>Jadwal Saya</span>
@@ -94,12 +99,12 @@
         </a>
         @endif
 
-        @if($canMenu('guru.schedule_status'))
-        <a class="menu-item {{ request()->routeIs('guru-bidang.status-validasi.*') ? 'active' : '' }}"
-           href="{{ route('guru-bidang.status-validasi.index') }}">
+        @if($canMenu($assignmentMode === 'wali' ? 'wali.schedule_status' : 'guru.schedule_status'))
+        <a class="menu-item {{ request()->routeIs($assignmentPrefix . '.status-validasi.*') ? 'active' : '' }}"
+           href="{{ route($assignmentPrefix . '.status-validasi.index') }}">
             <div class="menu-left">
                 <i class="bi bi-patch-check"></i>
-                <span>Status Validasi</span>
+                <span>Status Validasi Jadwal</span>
             </div>
         </a>
         @endif
@@ -119,9 +124,9 @@
     </button>
 
     <div class="submenu" id="menuKelas">
-        @if($canMenu('wali.classes'))
-            <a class="menu-item {{ request()->routeIs('walikelas.kelas-saya*') ? 'active' : '' }}"
-            href="{{ route('walikelas.kelas-saya') }}">
+        @if($canMenu($assignmentMode === 'wali' ? 'wali.classes' : 'guru.classes'))
+            <a class="menu-item {{ request()->routeIs($assignmentPrefix . '.kelas-saya*') ? 'active' : '' }}"
+            href="{{ $assignmentMode === 'wali' ? route('walikelas.kelas-saya') : route('guru-bidang.kelas-saya.index') }}">
                 <div class="menu-left">
                     <i class="bi bi-person"></i>
                     <span>Kelas Saya</span>
@@ -134,6 +139,19 @@
             <div class="menu-left">
                 <i class="bi bi-send-check"></i>
                 <span>Absensi Kelas</span>
+            </div>
+        </a>
+        @endif
+
+        @if($canMenu($assignmentMode === 'wali' ? 'wali.monthly_report' : 'guru.monthly_report'))
+        <a
+            class="menu-item
+            {{ request()->routeIs($assignmentPrefix . '.absensi.rekap-bulanan') ? 'active' : '' }}"
+            href="{{ route($assignmentPrefix . '.absensi.rekap-bulanan') }}"
+        >
+            <div class="menu-left">
+                <i class="bi bi-calendar3"></i>
+                <span>Rekap Absensi</span>
             </div>
         </a>
         @endif
@@ -171,43 +189,7 @@
     </div>
     @endif
 
-    @if($canReports)
-    <button class="menu-item border-0 bg-transparent text-start"
-            onclick="toggleMenu('menuAbsen','arrowAbsen')">
-        <div class="menu-left">
-            <i class="bi bi-journal-text"></i>
-            <span>Rekapitulasi Absen</span>
-        </div>
-
-        <i class="bi bi-chevron-right dropdown-arrow" id="arrowAbsen"></i>
-    </button>
-    <div class="submenu" id="menuAbsen">
-        @if($canMenu('guru.monthly_report'))
-        <a
-            class="menu-item
-            {{ request()->routeIs('guru-bidang.absensi.rekap-bulanan') ? 'active' : '' }}"
-            href="{{ route('guru-bidang.absensi.rekap-bulanan') }}"
-        >
-            <div class="menu-left">
-                <i class="bi bi-calendar3"></i>
-                <span>Rekap Bulanan</span>
-            </div>
-        </a>
-        @endif
-        @if($canMenu('guru.semester_report'))
-        <a
-            class="menu-item
-            {{ request()->routeIs('guru-bidang.absensi.rekap-semester') ? 'active' : '' }}"
-            href="{{ route('guru-bidang.absensi.rekap-semester') }}"
-        >
-            <div class="menu-left">
-                <i class="bi bi-calendar-range"></i>
-                <span>Rekap Semester</span>
-            </div>
-        </a>
-        @endif
-    </div>
-    @endif
+    
 
     {{-- DOKUMEN --}}
     @if($canDocuments)
@@ -228,11 +210,11 @@
     <div class="submenu show"
         id="menuDokumen">
 
-        @if($canMenu('guru.documents'))
+        @if($canMenu($assignmentMode === 'wali' ? 'wali.documents' : 'guru.documents'))
         <a
             class="menu-item
-            {{ request()->routeIs('guru-bidang.dokumen.*') ? 'active' : '' }}"
-            href="{{ route('guru-bidang.dokumen.surat') }}"
+            {{ request()->routeIs($assignmentPrefix . '.dokumen.*') ? 'active' : '' }}"
+            href="{{ route($assignmentPrefix . '.dokumen.surat') }}"
         >
 
             <div class="menu-left">
@@ -243,11 +225,11 @@
         </a>
         @endif
 
-        @if($canMenu('guru.letters'))
+        @if($canMenu($assignmentMode === 'wali' ? 'wali.letters' : 'guru.letters'))
             <a
                 class="menu-item
-                {{ request()->routeIs('guru-bidang.pengajuan-surat.*') ? 'active' : '' }}"
-                href="{{ route('guru-bidang.pengajuan-surat.index') }}"
+                {{ request()->routeIs($assignmentPrefix . '.pengajuan-surat.*') ? 'active' : '' }}"
+                href="{{ route($assignmentPrefix . '.pengajuan-surat.index') }}"
             >
 
                 <div class="menu-left">
@@ -258,11 +240,11 @@
             </a>
         @endif
 
-        @if($canMenu('guru.letter_numbers'))
+        @if($canMenu($assignmentMode === 'wali' ? 'wali.letter_numbers' : 'guru.letter_numbers'))
             <a
                 class="menu-item
-                {{ request()->routeIs('guru-bidang.nomor-surat.*') ? 'active' : '' }}"
-                href="{{ route('guru-bidang.nomor-surat.index') }}">
+                {{ request()->routeIs($assignmentPrefix . '.nomor-surat.*') ? 'active' : '' }}"
+                href="{{ route($assignmentPrefix . '.nomor-surat.index') }}">
 
                 <div class="menu-left">
                     <i class="bi bi-hash"></i>

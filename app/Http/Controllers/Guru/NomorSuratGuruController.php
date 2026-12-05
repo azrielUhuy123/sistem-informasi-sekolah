@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\NomorSurat;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class NomorSuratGuruController extends Controller
@@ -13,18 +14,28 @@ class NomorSuratGuruController extends Controller
     | INDEX
     |--------------------------------------------------------------------------
     */
-    public function index()
+    public function index(Request $request)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+
         $nomorSurat = NomorSurat::where(
                 'user_id',
                 Auth::id()
             )
+            ->when($search !== '', fn ($query) => $query->where(
+                'nomor_surat',
+                'like',
+                '%'.$search.'%'
+            ))
             ->latest()
-            ->paginate(5)
+            ->paginate(25)
             ->withQueryString();
 
         return view('guru.nomor-surat.index',
-            compact('nomorSurat')
+            compact('nomorSurat', 'search')
         );
     }
 

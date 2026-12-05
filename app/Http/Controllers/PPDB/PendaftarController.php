@@ -4,6 +4,7 @@ namespace App\Http\Controllers\PPDB;
 
 use App\Http\Controllers\Controller;
 use App\Models\PpdbPendaftar;
+use App\Models\PindahanPendaftar;
 use App\Models\User;
 use App\Models\Siswa;
 use App\Models\Angkatan;
@@ -13,6 +14,7 @@ use App\Models\PenempatanSiswa;
 use App\Models\PpdbSetting;
 use App\Exports\PpdbDiterimaExport;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -31,14 +33,9 @@ use Illuminate\Support\Str;
 
 class PendaftarController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data = PpdbPendaftar::latest()
-            ->paginate(20);
-
-        return view('ppdb.pendaftar.index',
-            compact('data')
-        );
+        return $this->directory($request, 'all');
     }
 
     public function show(
@@ -74,56 +71,31 @@ class PendaftarController extends Controller
         ]);
     }
 
-    public function verifikasi()
+    public function verifikasi(Request $request)
     {
-        $data = PpdbPendaftar::with([
-            'ayah',
-            'ibu'
-        ])
-        ->whereIn('status', ['pending', 'verifikasi'])
-        ->latest()
-        ->paginate(20);
-
-        return view('ppdb.pendaftar.verifikasi',
-            compact('data')
-        );
+        return $this->directory($request, 'verification');
     }
 
     public function diterima(Request $request)
     {
-        $validated = $request->validate([
-            'tahun_ajaran_id' => ['nullable', 'integer', 'exists:tahun_ajaran,id'],
-        ]);
-
-        $tahunAjaranId = $validated['tahun_ajaran_id'] ?? null;
-        $tahunAjaran = TahunAjaran::orderByDesc('id')->get();
-
-        $data = PpdbPendaftar::query()
-            ->with('siswa')
-            ->where('status', 'diterima')
-            ->when($tahunAjaranId, function ($query) use ($tahunAjaranId) {
-                $query->where('tahun_ajaran_id', $tahunAjaranId);
-            })
-            ->latest()
-            ->paginate(20)
-            ->withQueryString();
-
-        return view('ppdb.pendaftar.diterima',
-            compact('data', 'tahunAjaran', 'tahunAjaranId')
-        );
+        return $this->directory($request, 'accepted');
     }
 
     public function exportDiterima(Request $request)
     {
         $validated = $request->validate([
-            'tahun_ajaran_id' => ['required', 'integer', 'exists:tahun_ajaran,id'],
+            'search' => ['nullable', 'string', 'max:255'],
         ]);
+        $tahunAjaran = TahunAjaran::current();
+        if (! $tahunAjaran) {
+            return back()->with('error', 'Tahun ajaran aktif belum ditetapkan.');
+        }
 
-        $tahunAjaran = TahunAjaran::findOrFail($validated['tahun_ajaran_id']);
         $tahunFile = str_replace('/', '-', $tahunAjaran->tahun);
+        $search = trim($validated['search'] ?? '');
 
         return Excel::download(
-            new PpdbDiterimaExport($tahunAjaran->id),
+            new PpdbDiterimaExport($tahunAjaran->id, $search),
             "data-diterima-{$tahunFile}.xlsx"
         );
     }
@@ -178,15 +150,106 @@ class PendaftarController extends Controller
         ]);
     }
 
-    public function ditolak()
+    public function ditolak(Request $request)
     {
-        $data = PpdbPendaftar::latest()
-            ->where('status', 'ditolak')
-            ->paginate(20);
+        return $this->directory($request, 'rejected');
+    }
 
-        return view('ppdb.pendaftar.ditolak',
-            compact('data')
-        );
+    private function directory(Request $request, string $mode)
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => [
+                'nullable',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $statuses = is_array($value) ? $value : [$value];
+                    foreach ($statuses as $status) {
+                        if (!in_array($status, ['pending', 'verifikasi', 'diterima', 'ditolak'], true)) {
+                            $fail('Status pendaftar tidak valid.');
+                            return;
+                        }
+                    }
+                },
+            ],
+            'status.*' => ['string', 'in:pending,verifikasi,diterima,ditolak'],
+        ]);
+
+        $search = trim($validated['search'] ?? '');
+        $statusInput = $validated['status'] ?? [];
+        $selectedStatuses = is_array($statusInput) ? $statusInput : [$statusInput];
+        $selectedStatuses = array_values(array_unique(array_filter(
+            $selectedStatuses,
+            static fn ($status): bool => is_string($status) && $status !== ''
+        )));
+        if ($mode !== 'all') {
+            $selectedStatuses = [];
+        }
+        $tahunAjaran = $mode === 'accepted' ? TahunAjaran::current() : null;
+        $tahunAjaranId = $tahunAjaran?->id;
+
+        $query = PpdbPendaftar::query()
+            ->when($mode === 'verification', function ($query) {
+                $query->whereIn('status', ['pending', 'verifikasi']);
+            })
+            ->when($mode === 'accepted', function ($query) use ($tahunAjaranId) {
+                $query->with('siswa')
+                    ->where('status', 'diterima')
+                    ->where('tahun_ajaran_id', $tahunAjaranId);
+            })
+            ->when($mode === 'rejected', function ($query) {
+                $query->where('status', 'ditolak');
+            })
+            ->when($mode === 'all' && $selectedStatuses !== [], function ($query) use ($selectedStatuses) {
+                $query->whereIn('status', $selectedStatuses);
+            })
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('no_pendaftaran', 'like', '%' . $search . '%')
+                        ->orWhere('nama', 'like', '%' . $search . '%')
+                        ->orWhere('nik', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%');
+                });
+            })
+            ->latest();
+
+        if ($mode === 'verification') {
+            $query->with(['ayah', 'ibu']);
+        }
+
+        $data = $query->paginate(20)->withQueryString();
+        $columns = $mode === 'accepted'
+            ? [
+                'registration' => ['label' => 'No Pendaftaran', 'width' => '12rem'],
+                'name' => ['label' => 'Nama'],
+                'gender' => ['label' => 'Jenis Kelamin', 'width' => '10rem'],
+                'email' => ['label' => 'Email Pendaftar', 'width' => '20rem'],
+                'action' => ['label' => 'Aksi', 'width' => '7rem'],
+            ]
+            : [
+                'registration' => ['label' => 'No Pendaftaran', 'width' => '12rem'],
+                'name' => ['label' => 'Nama'],
+                'gender' => ['label' => 'Jenis Kelamin', 'width' => '10rem'],
+                'date' => ['label' => 'Tanggal Pendaftaran', 'width' => '13rem'],
+                'status' => ['label' => 'Status', 'width' => '12rem'],
+                'action' => ['label' => 'Aksi', 'width' => '10rem'],
+            ];
+        $statusOptions = [
+            ['value' => 'pending', 'label' => 'Belum Diputuskan'],
+            ['value' => 'verifikasi', 'label' => 'Tahap Verifikasi (Data Lama)'],
+            ['value' => 'diterima', 'label' => 'Diterima'],
+            ['value' => 'ditolak', 'label' => 'Ditolak'],
+        ];
+
+        return view('ppdb.pendaftar.index', [
+            'data' => $data,
+            'mode' => $mode,
+            'search' => $search,
+            'selectedStatuses' => $selectedStatuses,
+            'statusOptions' => $statusOptions,
+            'tahunAjaran' => $tahunAjaran,
+            'tahunAjaranId' => $tahunAjaranId,
+            'columns' => $columns,
+        ]);
     }
 
     public function terima(PpdbPendaftar $pendaftar)
@@ -342,15 +405,66 @@ class PendaftarController extends Controller
             return false;
         }
     }
-    public function daftarUlang()
+    public function daftarUlang(Request $request)
     {
-        $data = PpdbPendaftar::with(['siswa.user'])
-            ->where('status', 'diterima')
-            ->paginate(20);
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'array'],
+            'status.*' => ['string', 'in:belum,menunggu_konfirmasi,dikonfirmasi'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+        $selectedStatuses = array_values(array_unique($validated['status'] ?? []));
 
-        return view('ppdb.pendaftar.daftar-ulang',
-            compact('data')
-        );
+        $data = PpdbPendaftar::query()
+            ->where('status', 'diterima')
+            ->when($selectedStatuses !== [], function ($query) use ($selectedStatuses) {
+                $query->where(function ($query) use ($selectedStatuses) {
+                    foreach ($selectedStatuses as $status) {
+                        $query->orWhere(function ($query) use ($status) {
+                            if ($status === 'belum') {
+                                $query->where(function ($query) {
+                                    $query->whereNull('status_daftar_ulang')
+                                        ->orWhere('status_daftar_ulang', '!=', 'sudah');
+                                });
+                            } elseif ($status === 'menunggu_konfirmasi') {
+                                $query->where('status_daftar_ulang', 'sudah')
+                                    ->whereNull('siswa_id');
+                            } else {
+                                $query->where('status_daftar_ulang', 'sudah')
+                                    ->whereNotNull('siswa_id');
+                            }
+                        });
+                    }
+                });
+            })
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('no_pendaftaran', 'like', '%' . $search . '%')
+                        ->orWhere('nama', 'like', '%' . $search . '%')
+                        ->orWhere('tanggal_lahir', 'like', '%' . $search . '%');
+                });
+            })
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('ppdb.pendaftar.daftar-ulang', [
+            'data' => $data,
+            'search' => $search,
+            'selectedStatuses' => $selectedStatuses,
+            'statusOptions' => [
+                ['value' => 'belum', 'label' => 'Belum Daftar Ulang'],
+                ['value' => 'menunggu_konfirmasi', 'label' => 'Sudah Daftar Ulang'],
+                ['value' => 'dikonfirmasi', 'label' => 'Disetujui'],
+            ],
+            'columns' => [
+                'registration' => ['label' => 'No Pendaftaran', 'width' => '12rem'],
+                'name' => ['label' => 'Nama'],
+                'birth_date' => ['label' => 'Tanggal Lahir', 'width' => '12rem'],
+                'status' => ['label' => 'Status', 'width' => '15rem'],
+                'action' => ['label' => 'Aksi', 'width' => '12rem'],
+            ],
+        ]);
     }
 
     public function konfirmasiDaftarUlang(
@@ -489,21 +603,105 @@ class PendaftarController extends Controller
         );
     }
 
-    public function penempatanKelas()
+    public function penempatanKelas(Request $request)
     {
-        $tahunAktif = TahunAjaran::aktif();
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'source' => ['nullable', 'array'],
+            'source.*' => ['string', 'in:ppdb,pindahan'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+        $selectedSources = array_values(array_unique($validated['source'] ?? []));
+        $user = $request->user();
+        $canPlacePpdb = $user->hasFeature('operator.ppdb.class_placement');
+        $canPlacePindahan = $user->hasFeature('operator.ppdb.pindahan_class_placement');
+        $allowedSources = array_values(array_filter([
+            $canPlacePpdb ? 'ppdb' : null,
+            $canPlacePindahan ? 'pindahan' : null,
+        ]));
 
-        $data = PpdbPendaftar::with([
-                'siswa',
-                'siswa.penempatanAktif.kelas',
-            ])
-            ->whereNotNull('siswa_id')
-            ->whereHas('siswa')
-            ->whereDoesntHave('siswa.penempatan', function ($q) use ($tahunAktif) {
-                $q->where('tahun_ajaran_id', $tahunAktif->id)
-                ->whereNull('tanggal_keluar');
-            })
-            ->paginate(20);
+        abort_if(
+            array_diff($selectedSources, $allowedSources) !== [],
+            403,
+            'Filter asal pendaftar tidak diizinkan.'
+        );
+
+        $includePpdb = $canPlacePpdb
+            && ($selectedSources === [] || in_array('ppdb', $selectedSources, true));
+        $includePindahan = $canPlacePindahan
+            && ($selectedSources === [] || in_array('pindahan', $selectedSources, true));
+        $tahunAktif = TahunAjaran::aktif();
+        $data = collect();
+
+        if ($includePpdb) {
+            $ppdbPendaftar = PpdbPendaftar::with('siswa')
+                ->whereNotNull('siswa_id')
+                ->whereHas('siswa')
+                ->whereDoesntHave('siswa.penempatan', function ($q) use ($tahunAktif) {
+                    $q->where('tahun_ajaran_id', $tahunAktif->id)
+                        ->whereNull('tanggal_keluar');
+                })
+                ->when($search !== '', function ($query) use ($search) {
+                    $query->where(function ($query) use ($search) {
+                        $query->where('no_pendaftaran', 'like', '%' . $search . '%')
+                            ->orWhere('nama', 'like', '%' . $search . '%');
+                    });
+                })
+                ->get()
+                ->map(fn (PpdbPendaftar $pendaftar) => (object) [
+                    'source' => 'ppdb',
+                    'source_label' => 'PPDB',
+                    'no_pendaftaran' => $pendaftar->no_pendaftaran,
+                    'nama' => $pendaftar->nama,
+                    'tingkat_tujuan' => 'I',
+                    'siswa' => $pendaftar->siswa,
+                    'store_url' => route('ppdb.penempatan-kelas.simpan', $pendaftar),
+                ]);
+
+            $data = $data->concat($ppdbPendaftar);
+        }
+
+        if ($includePindahan) {
+            $pindahanPendaftar = PindahanPendaftar::with('siswa')
+                ->whereNotNull('siswa_id')
+                ->whereHas('siswa')
+                ->whereDoesntHave('siswa.penempatan', function ($q) use ($tahunAktif) {
+                    $q->where('tahun_ajaran_id', $tahunAktif->id)
+                        ->whereNull('tanggal_keluar');
+                })
+                ->when($search !== '', function ($query) use ($search) {
+                    $query->where(function ($query) use ($search) {
+                        $query->where('no_pendaftaran', 'like', '%' . $search . '%')
+                            ->orWhere('nama', 'like', '%' . $search . '%');
+                    });
+                })
+                ->get()
+                ->map(fn (PindahanPendaftar $pendaftar) => (object) [
+                    'source' => 'pindahan',
+                    'source_label' => 'Pindahan',
+                    'no_pendaftaran' => $pendaftar->no_pendaftaran,
+                    'nama' => $pendaftar->nama,
+                    'tingkat_tujuan' => $pendaftar->tingkat_tujuan,
+                    'siswa' => $pendaftar->siswa,
+                    'store_url' => route('ppdb.pindahan.penempatan-kelas.simpan', $pendaftar),
+                ]);
+
+            $data = $data->concat($pindahanPendaftar);
+        }
+
+        $data = $data->sortBy(fn ($item) => mb_strtolower($item->nama))->values();
+        $perPage = 20;
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $data = new LengthAwarePaginator(
+            $data->slice(($page - 1) * $perPage, $perPage)->values(),
+            $data->count(),
+            $perPage,
+            $page,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => $request->query(),
+            ]
+        );
 
         $kelas = Kelas::with([
                 'kelasGrup.angkatan',
@@ -518,16 +716,28 @@ class PendaftarController extends Controller
             ->whereHas('kelasGrup', function ($q) {
                 $q->whereNotNull('angkatan_id');
             })
-            ->tingkat('I')
             ->orderBy('nama_kelas')
             ->get();
 
-        return view('ppdb.pendaftar.penempatan-kelas',
-            compact(
-                'data',
-                'kelas'
-            )
-        );
+        return view('ppdb.pendaftar.penempatan-kelas', [
+            'data' => $data,
+            'kelas' => $kelas,
+            'search' => $search,
+            'selectedSources' => $selectedSources,
+            'sourceOptions' => collect([
+                ['value' => 'ppdb', 'label' => 'PPDB'],
+                ['value' => 'pindahan', 'label' => 'Pindahan'],
+            ])->filter(fn ($option) => in_array($option['value'], $allowedSources, true))
+                ->values()
+                ->all(),
+            'columns' => [
+                'source' => ['label' => 'Asal', 'width' => '8rem'],
+                'registration' => ['label' => 'No. Pendaftaran', 'width' => '14rem'],
+                'name' => ['label' => 'Nama'],
+                'target_grade' => ['label' => 'Tingkat', 'width' => '8rem'],
+                'placement' => ['label' => 'Penempatan', 'width' => '18rem'],
+            ],
+        ]);
     }
 
     public function simpanPenempatanKelas(Request $request, PpdbPendaftar $pendaftar)

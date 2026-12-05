@@ -31,8 +31,71 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $this->actingAs($this->makeTu())
             ->get(route('ppdb.daftar-ulang.index'))
             ->assertOk()
+            ->assertViewIs('ppdb.pendaftar.daftar-ulang')
+            ->assertSee('dt-ppdb-daftar-ulang', false)
+            ->assertSee('No Pendaftaran')
+            ->assertSee('Tanggal Lahir')
+            ->assertDontSee('NIS')
+            ->assertDontSee('Akun')
             ->assertSee('Menunggu Daftar Ulang')
             ->assertDontSee('/ppdb/daftar-ulang/' . $pendaftar->id . '/konfirmasi', false);
+    }
+
+    public function test_daftar_ulang_search_and_pagination_are_server_side(): void
+    {
+        foreach (range(1, 22) as $number) {
+            $item = $this->makePendaftar('belum');
+            $item->update(['nama' => sprintf('Peserta Daftar Ulang %02d', $number)]);
+        }
+
+        $operator = $this->makeTu();
+        $this->actingAs($operator)
+            ->get(route('ppdb.daftar-ulang.index'))
+            ->assertOk()
+            ->assertViewHas('data', fn ($data) => $data->total() === 22 && $data->count() === 20)
+            ->assertSee('page=2', false);
+
+        $this->get(route('ppdb.daftar-ulang.index', [
+            'search' => 'Peserta Daftar Ulang 22',
+        ]))
+            ->assertOk()
+            ->assertSee('Peserta Daftar Ulang 22')
+            ->assertDontSee('Peserta Daftar Ulang 01')
+            ->assertViewHas('data', fn ($data) => $data->total() === 1)
+            ->assertSee('Search: Peserta Daftar Ulang 22');
+    }
+
+    public function test_daftar_ulang_status_filter_separates_waiting_registration_and_confirmation_states(): void
+    {
+        $waitingRegistration = $this->makePendaftar('belum');
+        $waitingConfirmation = $this->makePendaftar('sudah');
+        $confirmed = $this->makePendaftar('sudah');
+        $siswa = Siswa::create([
+            'nama' => $confirmed->nama,
+            'nis' => '2617.1.099',
+            'jenis_kelamin' => 'L',
+        ]);
+        $confirmed->update(['siswa_id' => $siswa->id]);
+
+        $operator = $this->makeTu();
+        $this->actingAs($operator)
+            ->get(route('ppdb.daftar-ulang.index', [
+                'status' => ['menunggu_konfirmasi'],
+            ]))
+            ->assertOk()
+            ->assertViewHas('data', fn ($data) => $data->total() === 1
+                && $data->first()->is($waitingConfirmation))
+            ->assertSee('Status: Menunggu Konfirmasi');
+
+        $this->get(route('ppdb.daftar-ulang.index', [
+            'status' => ['belum', 'dikonfirmasi'],
+        ]))
+            ->assertOk()
+            ->assertViewHas('data', fn ($data) => $data->total() === 2
+                && $data->contains(fn ($item) => $item->is($waitingRegistration))
+                && $data->contains(fn ($item) => $item->is($confirmed)))
+            ->assertSee('Status: Menunggu Daftar Ulang')
+            ->assertSee('Status: Sudah Dikonfirmasi');
     }
 
     public function test_publicly_registered_pendaftar_without_siswa_shows_tu_confirmation_button(): void
@@ -344,7 +407,8 @@ class PpdbDaftarUlangWorkflowTest extends TestCase
         $this->actingAs($tu)
             ->get(route('ppdb.daftar-ulang.index'))
             ->assertOk()
-            ->assertSee('Menunggu Generate');
+            ->assertSee('Sudah Dikonfirmasi')
+            ->assertDontSee('Menunggu Generate');
     }
 
     public function test_repeated_confirmation_is_idempotent_and_keeps_the_original_user_and_siswa_links(): void

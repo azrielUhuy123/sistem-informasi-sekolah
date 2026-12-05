@@ -8,6 +8,13 @@ class PerkembanganSiswa extends Model
 {
     protected $table = 'perkembangan_siswa';
 
+    public const LABEL_PERKEMBANGAN = [
+        'baik' => 'Baik',
+        'cukup' => 'Cukup',
+        'perlu_perhatian' => 'Perlu Perhatian',
+        'perlu_ditindak' => 'Perlu Ditindak',
+    ];
+
     protected $fillable = [
 
         'siswa_id',
@@ -20,6 +27,7 @@ class PerkembanganSiswa extends Model
         'disiplin',
         'kebersihan',
         'catatan',
+        'label_perkembangan',
 
     ];
 

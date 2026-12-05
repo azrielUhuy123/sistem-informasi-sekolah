@@ -3,64 +3,129 @@
 @section('title', 'Berkas & Verifikasi Siswa Pindahan')
 
 @section('content')
-<div class="container-fluid">
+@php
+    $documents = [
+        'surat_pindah' => 'Surat Pindah dari Sekolah',
+        'surat_keluar_dapodik' => 'Print Out Surat Keluar dari Dapodik',
+        'raport' => 'Raport',
+        'akta_lahir' => 'Akta Kelahiran',
+        'kartu_keluarga' => 'Kartu Keluarga',
+    ];
+@endphp
+
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'PPDB'],
+            ['label' => 'Siswa Pindahan'],
+            ['label' => 'Data Pendaftar', 'url' => route('ppdb.pindahan.pendaftar.index')],
+            ['label' => 'Verifikasi Berkas'],
+        ]"
+    />
+
+    <x-table.page-header
+        title="Verifikasi Berkas"
+        description="Periksa kelengkapan dokumen pendaftaran {{ $pendaftar->nama }} ({{ $pendaftar->no_pendaftaran }})."
+    >
+        <x-slot:actions>
+            <a href="{{ route('ppdb.pindahan.pendaftar.show', $pendaftar) }}" class="btn btn-outline-secondary dt-toolbar__button">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                Kembali ke Detail
+            </a>
+        </x-slot:actions>
+    </x-table.page-header>
+
     <x-alert.flash key="success" type="success"/>
     <x-alert.flash key="error" type="danger"/>
+    <x-alert.flash key="warning" type="warning"/>
 
-    <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4">
-            <h4 class="fw-bold mb-3">Berkas Persyaratan: {{ $pendaftar->nama }}</h4>
-
-            @php
-                $docs = [
-                    'surat_pindah' => '1. Surat Pindah dari Sekolah',
-                    'surat_keluar_dapodik' => '2. Print Out Surat Keluar dari Dapodik',
-                    'raport' => '4. Raport',
-                    'akta_lahir' => '5. FC Akte Kelahiran',
-                    'kartu_keluarga' => '6. FC Kartu Keluarga',
-                ];
-            @endphp
-
-            <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                <span class="fw-semibold">3. NISN (10 Digit)</span>
-                <span>{{ $pendaftar->nisn_sekolah_asal ?: 'Belum ada' }}</span>
-            </div>
-
-            @foreach($docs as $field => $label)
-                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                    <span class="fw-semibold">{{ $label }}</span>
-                    @if($pendaftar->{$field})
-                        <a href="{{ route('ppdb.pindahan.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => $field]) }}" target="_blank" class="btn btn-primary btn-sm">
-                            Lihat Berkas
-                        </a>
-                    @else
-                        <span class="badge bg-secondary">Belum ada</span>
+    <x-table.card
+        title="Berkas Persyaratan"
+        subtitle="Pastikan seluruh berkas wajib tersedia sebelum menerima pendaftar."
+    >
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Persyaratan</th>
+                        <th scope="col">Status / Berkas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($documents as $field => $label)
+                        <tr>
+                            <th scope="row" class="fw-semibold">{{ $label }}</th>
+                            <td>
+                                @if ($pendaftar->{$field})
+                                    <a
+                                        href="{{ route('ppdb.pindahan.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => $field]) }}"
+                                        target="_blank"
+                                        rel="noopener"
+                                        class="btn btn-sm btn-outline-secondary dt-btn-detail"
+                                    >
+                                        <i class="bi bi-file-earmark-arrow-down me-1" aria-hidden="true"></i>
+                                        Lihat Berkas
+                                    </a>
+                                @else
+                                    <span class="badge-status nonaktif">Belum ada</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                    <tr>
+                        <th scope="row" class="fw-semibold">NISN (10 Digit)</th>
+                        <td>{{ $pendaftar->nisn_sekolah_asal ?: 'Belum ada' }}</td>
+                    </tr>
+                    @if ($pendaftar->printout_nisn)
+                        <tr>
+                            <th scope="row" class="fw-semibold">Lampiran Print Out NISN Lama</th>
+                            <td>
+                                <a
+                                    href="{{ route('ppdb.pindahan.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'printout_nisn']) }}"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="btn btn-sm btn-outline-secondary dt-btn-detail"
+                                >
+                                    <i class="bi bi-file-earmark-arrow-down me-1" aria-hidden="true"></i>
+                                    Lihat Berkas
+                                </a>
+                            </td>
+                        </tr>
                     @endif
-                </div>
-            @endforeach
-
-            @if($pendaftar->printout_nisn)
-                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                    <span class="fw-semibold">Lampiran Print Out NISN lama</span>
-                    <a href="{{ route('ppdb.pindahan.pendaftar.document', ['pendaftar' => $pendaftar, 'field' => 'printout_nisn']) }}" target="_blank" class="btn btn-outline-secondary btn-sm">
-                        Lihat Berkas
-                    </a>
-                </div>
-            @endif
-
-            @if(in_array($pendaftar->status, ['pending', 'verifikasi']))
-                <div class="d-flex gap-2 mt-4">
-                    <form method="POST" action="{{ route('ppdb.pindahan.pendaftar.terima', $pendaftar) }}">
-                        @csrf
-                        <button type="submit" class="btn btn-success">Terima</button>
-                    </form>
-                    <form method="POST" action="{{ route('ppdb.pindahan.pendaftar.tolak', $pendaftar) }}">
-                        @csrf
-                        <button type="submit" class="btn btn-danger">Tolak</button>
-                    </form>
-                </div>
-            @endif
+                </tbody>
+            </table>
         </div>
-    </div>
-</div>
+
+        @if (in_array($pendaftar->status, ['pending', 'verifikasi'], true))
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <form method="POST" action="{{ route('ppdb.pindahan.pendaftar.terima', $pendaftar) }}">
+                    @csrf
+                    <button
+                        type="submit"
+                        class="btn btn-primary dt-toolbar__button btn-confirm"
+                        data-title="TERIMA PENDAFTAR?"
+                        data-message="Pendaftar akan diterima jika seluruh dokumen, kuota, dan kapasitas kelas memenuhi ketentuan."
+                        data-button="btn-primary"
+                    >
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                        Terima
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('ppdb.pindahan.pendaftar.tolak', $pendaftar) }}">
+                    @csrf
+                    <button
+                        type="submit"
+                        class="btn btn-outline-danger dt-toolbar__button btn-confirm"
+                        data-title="TOLAK PENDAFTAR?"
+                        data-message="Pendaftaran siswa pindahan ini akan ditolak."
+                        data-button="btn-danger"
+                    >
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                        Tolak
+                    </button>
+                </form>
+            </div>
+        @endif
+    </x-table.card>
+</x-table.page>
 @endsection

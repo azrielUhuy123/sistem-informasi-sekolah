@@ -61,11 +61,28 @@
                 search-label="Cari data pegawai"
                 search-placeholder="Cari pegawai, NIP, atau jabatan..."
                 :filters="false"
-                :filter-options="$jabatanOptions"
-                filter-name="jabatan"
-                :filter-value="$selectedJabatan"
+                :filter-groups="[
+                    [
+                        'name' => 'status',
+                        'title' => 'Status',
+                        'selected' => $selectedStatuses,
+                        'options' => [
+                            ['value' => 'approved', 'label' => 'Disetujui'],
+                            ['value' => 'rejected', 'label' => 'Ditolak'],
+                            ['value' => 'pending', 'label' => 'Menunggu'],
+                        ],
+                    ],
+                    [
+                        'name' => 'status_akun',
+                        'title' => 'Status Akun',
+                        'selected' => $selectedAccountStatuses,
+                        'options' => [
+                            ['value' => 'terdaftar', 'label' => 'Terdaftar'],
+                            ['value' => 'belum_terdaftar', 'label' => 'Belum Terdaftar'],
+                        ],
+                    ],
+                ]"
                 filter-label="Filter"
-                filter-menu-title="Jabatan"
                 :column-toggle="true"
                 :refreshable="true"
                 :refresh-url="request()->fullUrl()"
@@ -92,20 +109,39 @@
                 </x-slot:columnMenu>
             </x-table.toolbar>
         </x-slot:toolbar>
-        <x-table.chips
-            :criteria="[
-                [
-                    'name' => 'search',
-                    'label' => 'Search',
-                    'value' => $search,
-                ],
-                [
-                    'name' => 'jabatan',
-                    'label' => 'Jabatan',
-                    'value' => $selectedJabatan,
-                ],
-            ]"
-        />
+        @php
+            $filterChips = [
+                ['name' => 'search', 'label' => 'Search', 'value' => $search],
+            ];
+            $statusLabels = [
+                'approved' => 'Disetujui',
+                'rejected' => 'Ditolak',
+                'pending' => 'Menunggu',
+            ];
+            $accountStatusLabels = [
+                'terdaftar' => 'Terdaftar',
+                'belum_terdaftar' => 'Belum Terdaftar',
+            ];
+
+            foreach ($selectedStatuses as $status) {
+                $filterChips[] = [
+                    'name' => 'status',
+                    'label' => 'Status',
+                    'value' => $status,
+                    'display' => $statusLabels[$status],
+                ];
+            }
+
+            foreach ($selectedAccountStatuses as $status) {
+                $filterChips[] = [
+                    'name' => 'status_akun',
+                    'label' => 'Status Akun',
+                    'value' => $status,
+                    'display' => $accountStatusLabels[$status],
+                ];
+            }
+        @endphp
+        <x-table.chips :criteria="$filterChips" />
 
         <div class="table-responsive dt-siswa-table-wrap">
             <table id="dt-tu-employee-data" class="table table-hover align-middle dt-table">
@@ -118,9 +154,10 @@
                 </colgroup>
                 <thead>
                     <tr> 
+                        <x-table.heading column="nip">NIP</x-table.heading>
                         <x-table.heading column="employee">Nama Pegawai &amp; NIP</x-table.heading>
                         <x-table.heading width="150px" column="status">Status</x-table.heading>
-                        <x-table.heading width="150px" column="account">Akun</x-table.heading>
+                        <x-table.heading width="150px" column="account">Status Akun</x-table.heading>
                         <x-table.heading width="150px" column="message">Pesan</x-table.heading>
                         <x-table.heading width="90px" column="action">Aksi</x-table.heading>
                     </tr>
@@ -128,36 +165,21 @@
                 <tbody>
                     @forelse($data as $row)
                         <tr>
-                            <td data-dt-column="employee">
-                                <div class="d-flex align-items-center">
-                                    <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
-                                        <i class="bi bi-person-fill fs-4"></i>
-                                    </div>
-
-                                    <div>
-                                        <div class="fw-semibold">
-                                            {{ $row->nama }}
-                                        </div>
-
-                                        <small class="text-muted">
-                                            NIP : {{ $row->nip ?? '-' }}
-                                        </small>
-                                    </div>
+                            <td data-dt-column="nip">
+                                {{ $row->nip ?? '-' }}
+                            </td>
+                            <td data-dt-column="employee">                            
+                                <div class="fw-semibold">
+                                    {{ $row->nama }}
                                 </div>
                             </td>
                             <td data-dt-column="status">
                                 @if($row->approval_status == 'approved')
-                                    <span class="badge-status aktif">
-                                        <i class="bi bi-check-circle-fill me-2"></i> Valid
-                                    </span>
+                                    <i class="bi bi-check-lg"></i> Disetujui
                                 @elseif($row->approval_status == 'rejected')
-                                    <span class="badge-status nonaktif">
-                                        <i class="bi bi-x-circle-fill me-2"></i> Ditolak
-                                    </span> 
+                                    <i class="bi bi-x-lg"></i> Ditolak
                                 @else
-                                    <span class="badge-status pending">
-                                        <i class="bi bi-hourglass-split me-2"></i> Validasi
-                                    </span>
+                                    <i class="bi bi-clock"></i> Menunggu 
                                 @endif
                             </td>
                             {{-- AKUN --}}
@@ -170,13 +192,11 @@
                                             class="d-inline">
                                             @csrf
                                             <button class="btn btn-success rounded-pill btn-sm px-3 py-0">
-                                                <i class="bi bi-person-plus me-2"></i> Tambah Akun
+                                                <i class="bi bi-person-plus me-2"></i> Tambah
                                             </button>
                                         </form>
-                                    @else
-                                        <span class="badge-status selesai">
-                                            <i class="bi bi-person-check me-2"></i> Sudah Ada Akun
-                                        </span>
+                                    @else                                        
+                                        <i class="bi bi-person-check me-1"></i> Terdaftar                                        
                                     @endif
                                 @else
                                     <span class="text-muted small">-</span>

@@ -317,6 +317,27 @@
     font-size: .8125rem;
 }
 
+.dt-card .dt-toolbar__control.form-select {
+    height: 2.25rem;
+    min-height: 2.25rem;
+    border-color: var(--dt-color-border-strong);
+    border-radius: .4375rem;
+    color: var(--dt-color-text);
+    font-size: .8125rem;
+    padding-top: .35rem;
+    padding-bottom: .35rem;
+}
+.dt-card .dt-toolbar__control.form-control {
+    height: 2.25rem;
+    min-height: 2.25rem;
+    border-color: var(--dt-color-border-strong);
+    border-radius: .4375rem;
+    color: var(--dt-color-text);
+    font-size: .8125rem;
+    padding-top: .35rem;
+    padding-bottom: .35rem;
+}
+
 .dt-card select.dt-toolbar__control:focus-visible {
     border: 1px solid var(--dt-color-focus-ring);
     outline: none;
@@ -1453,7 +1474,8 @@
     min-width: 0;
 }
 
-.dt-employee-navigation {
+.dt-employee-navigation,
+.dt-ppdb-navigation {
     display: inline-flex;
     align-items: center;
     gap: .2rem;
@@ -1463,7 +1485,8 @@
     background: var(--dt-color-surface-subtle);
 }
 
-.dt-employee-navigation__link {
+.dt-employee-navigation__link,
+.dt-ppdb-navigation__link {
     display: inline-flex;
     min-height: 2.125rem;
     align-items: center;
@@ -1478,18 +1501,21 @@
     transition: background-color .15s ease, color .15s ease;
 }
 
-.dt-employee-navigation__link:hover {
+.dt-employee-navigation__link:hover,
+.dt-ppdb-navigation__link:hover {
     color: var(--dt-color-primary);
     background: var(--dt-color-primary-soft);
 }
 
-.dt-employee-navigation__link.is-active {
+.dt-employee-navigation__link.is-active,
+.dt-ppdb-navigation__link.is-active {
     color: var(--dt-color-primary);
     background: var(--dt-color-surface);
     box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
 }
 
-.dt-employee-navigation__link:focus-visible {
+.dt-employee-navigation__link:focus-visible,
+.dt-ppdb-navigation__link:focus-visible {
     outline: 2px solid var(--dt-color-focus);
     outline-offset: 2px;
 }
@@ -1500,7 +1526,8 @@
         justify-content: flex-start;
     }
 
-    .dt-employee-navigation {
+    .dt-employee-navigation,
+    .dt-ppdb-navigation {
         max-width: 100%;
         overflow-x: auto;
     }

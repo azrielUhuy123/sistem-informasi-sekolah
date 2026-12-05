@@ -2,107 +2,114 @@
 
 @section('title', 'Nomor Surat')
 
+@php
+    $assignmentRoutePrefix = request()->routeIs('walikelas.*') ? 'walikelas' : 'guru-bidang';
+@endphp
+
 @section('content')
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'Guru'],
+            ['label' => 'Arsip & Dokumen'],
+            ['label' => 'Nomor Surat'],
+        ]"
+    />
 
-<div class="container-fluid">
+    <x-table.page-header
+        title="Data Nomor Surat"
+        description="Lihat nomor surat yang tercatat untuk akun Anda."
+    />
 
-    {{-- HEADER --}}
-
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <div class="card-body p-4 p-lg-5 text-white" style="background: linear-gradient(135deg, #0f4c81 0%, #2563eb 100%);">
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-                <div>
-                    <h3 class="fw-bold mb-2">Data Nomor Surat</h3>
-                    <p class="mb-0 opacity-75">Kelola data nomor surat sekolah</p>
-                </div>
-                <div class="badge bg-white text-primary px-3 py-2 fs-6">
-                    <i class="bi bi-shield-check me-2"></i> Sinergi-MJ
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- ALERT --}}
     <x-alert.flash key="success" type="success"/>
-
     <x-alert.flash key="error" type="danger"/>
 
-    {{-- CARD --}}
-    {{-- ================= TABLE ================= --}}
     <x-table.card
         title="Riwayat Nomor Surat"
-        subtitle="Seluruh nomor surat yang pernah dibuat.">
+        subtitle="Nomor surat yang pernah tercatat pada akun Anda."
+        :count="$nomorSurat->total()"
+        count-label="data"
+    >
+        <x-slot:toolbar>
+            <x-table.toolbar
+                table-id="dt-guru-nomor-surat"
+                :action="route($assignmentRoutePrefix . '.nomor-surat.index')"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
+                search-label="Cari nomor surat"
+                search-placeholder="Cari nomor surat..."
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
+            >
+                <x-slot:columnMenu>
+                    @foreach ([
+                        'document' => 'Nomor surat',
+                        'created' => 'Tanggal dibuat',
+                        'status' => 'Status',
+                    ] as $column => $label)
+                        <label class="dt-column-menu__option">
+                            <input type="checkbox" data-dt-column="{{ $column }}" checked>
+                            <span>{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </x-slot:columnMenu>
+            </x-table.toolbar>
+        </x-slot:toolbar>
 
-        <x-slot:badge>
-            <span class="badge bg-primary rounded-pill px-2 py-1">{{ $nomorSurat->count() }}<span class="text-badge"> Nomor</span></span>
-        </x-slot:badge>
+        <x-table.chips
+            :criteria="[
+                ['name' => 'search', 'label' => 'Search', 'value' => $search],
+            ]"
+        />
 
-        <x-slot:actions>
-           <form action="{{ route('guru-bidang.nomor-surat.generate') }}" method="POST">
-                @csrf
-                <button class="btn btn-primary rounded-3">
-                    <i class="bi bi-plus-circle-fill me-2"></i>
-                    Generate Nomor
-                </button>
-            </form>
-        </x-slot:actions>
-
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+        <div class="table-responsive dt-siswa-table-wrap">
+            <table id="dt-guru-nomor-surat" class="table table-hover align-middle dt-table">
+                <caption class="visually-hidden">Riwayat nomor surat resmi, tanggal dibuat, dan status penggunaan</caption>
+                <colgroup>
+                    <col data-dt-column="document">
+                    <col data-dt-column="created">
+                    <col data-dt-column="status">
+                </colgroup>
                 <thead>
                     <tr>
-                        <th width="70" class="text-center">No</th>
-                        <th>Nomor Surat</th>
-                        <th width="220">Tanggal Dibuat</th>
-                        <th width="170">Status</th>
+                        <x-table.heading column="document">Nomor Surat</x-table.heading>
+                        <x-table.heading width="220px" column="created">Tanggal Dibuat</x-table.heading>
+                        <x-table.heading width="170px" column="status">Status</x-table.heading>
                     </tr>
                 </thead>
-
                 <tbody>
-                    @forelse($nomorSurat as $item)
-                    <tr>
-                        <td>
-                            <span class="badge bg-light text-dark rounded-circle">{{ $nomorSurat->firstItem() + $loop->index }}</span>
-                        </td>
-
-                        <td>
-                            <div class="d-flex align-items-center">                                
-                                <div>
-                                    <div class="fw-semibold">{{ $item->nomor_surat }}</div>
-                                    <small class="text-muted">Nomor Surat Resmi</small>
-                                </div>
-                            </div>
-                        </td>
-
-                        <td>
-                            <div class="fw-semibold">{{ $item->created_at->translatedFormat('d F Y') }}</div>
-                            <small class="text-muted">{{ $item->created_at->format('H:i') }} WIB</small>
-                        </td>
-
-                        <td>
-                            <span class="badge-status aktif">
-                                <i class="bi bi-check-circle-fill me-2"></i>
-                                Digunakan
-                            </span>
-                        </td>
-                    </tr>
- 
+                    @forelse ($nomorSurat as $item)
+                        <tr>
+                            <td data-dt-column="document">
+                                <div class="fw-semibold">{{ $item->nomor_surat }}</div>
+                                <small class="text-muted">Nomor Surat Resmi</small>
+                            </td>
+                            <td data-dt-column="created">
+                                <div>{{ $item->created_at->translatedFormat('d F Y') }}</div>
+                                <small class="text-muted">{{ $item->created_at->format('H:i') }} WIB</small>
+                            </td>
+                            <td data-dt-column="status">
+                                <span class="badge-status aktif">
+                                    <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+                                    Digunakan
+                                </span>
+                            </td>
+                        </tr>
                     @empty
-                    <tr>
-                        <td colspan="5">
-                            <div class="text-center py-5">
-                                <i class="bi bi-file-earmark-x display-3 text-secondary"></i>
-                                <h5 class="fw-bold mt-3">Belum Ada Nomor Surat</h5>
-                                <p class="text-muted mb-0">Silakan generate nomor surat baru untuk mulai melakukan administrasi surat.</p>
-                            </div>
-                        </td>
-                    </tr>
+                        <x-table.empty
+                            :colspan="3"
+                            :filtered="$search !== ''"
+                            title="Belum ada nomor surat."
+                            no-results-title="Tidak ada nomor surat yang sesuai dengan pencarian."
+                        />
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <x-table.pagination :paginator="$nomorSurat" />
-    </x-table.card>
-</div>
 
+        <x-table.pagination :paginator="$nomorSurat" :show-summary="true"/>
+    </x-table.card>
+</x-table.page>
 @endsection

@@ -3,151 +3,143 @@
 @section('title', 'Penempatan Kelas')
 
 @section('content')
+@php
+    $sourceLabels = collect($sourceOptions)->pluck('label', 'value')->all();
+    $filterCriteria = [
+        ['name' => 'search', 'label' => 'Search', 'value' => $search],
+    ];
 
-<div class="container-fluid">
-{{-- HEADER --}}
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-            <div class="card-body p-4 p-lg-5 text-white" style="background: linear-gradient(135deg, #0f4c81 0%, #2563eb 100%);">
-                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-                    <div>
-                        <h3 class="fw-bold mb-2">Kelola Penempatan Kelas Siswa baru</h3>
-                        <p class="mb-0 opacity-75">Kelola data penempatan kelas siswa baru</p>
-                    </div>
-                    <div class="badge bg-white text-primary px-3 py-2 fs-6">
-                        <i class="bi bi-shield-check me-2"></i> Sinergi-MJ
-                    </div>
-                </div>
-            </div>
-        </div>
+    foreach ($selectedSources as $source) {
+        $filterCriteria[] = [
+            'name' => 'source',
+            'label' => 'Asal',
+            'value' => $source,
+            'display' => $sourceLabels[$source],
+        ];
+    }
+@endphp
 
-    {{-- ALERT --}}
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'PPDB & Pindahan'],
+            ['label' => 'Penempatan Kelas'],
+        ]"
+    />
+
+    <x-table.page-header
+        title="Penempatan Kelas"
+        description="Tempatkan siswa baru PPDB dan siswa pindahan yang belum memiliki kelas pada tahun ajaran aktif."
+    />
+
     <x-alert.flash key="success" type="success"/>
-
     <x-alert.flash key="error" type="danger"/>
+    <x-alert.flash key="warning" type="warning"/>
 
-    {{-- CARD --}}
     <x-table.card
-        title="Penempatan Kelas Siswa Baru"
-        subtitle="Kelola data penempatan kelas siswa baru pada SDN Mekar Jaya."
+        title="Daftar Siswa Belum Ditempatkan"
+        subtitle="Pilihan kelas menyesuaikan asal pendaftar, tingkat tujuan, dan angkatan."
+        :count="$data->total()"
+        count-label="siswa"
     >
-        <x-slot:badge>
-            <span class="badge bg-primary rounded-pill px-2 py-1">
-                {{ $data->total() }} <span class="text-badge">Siswa belum ditempatkan</span>
-            </span>
-        </x-slot:badge>
+        <x-slot:toolbar>
+            <x-table.toolbar
+                table-id="dt-ppdb-penempatan-kelas"
+                :action="route('ppdb.penempatan-kelas.index')"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
+                search-label="Cari siswa"
+                search-placeholder="Cari nama atau nomor pendaftaran..."
+                :columns="$columns"
+                :filter-options="$sourceOptions"
+                filter-name="source"
+                :filter-value="$selectedSources"
+                filter-label="Asal"
+                filter-menu-title="Asal Pendaftar"
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
+            />
+        </x-slot:toolbar>
 
-        <x-slot:actions>
-            <input
-                type="text"
-                id="searchInput"
-                class="form-control table-search"
-                placeholder="Cari Siswa..."                
-            >  
-        </x-slot:actions>
+        <x-table.chips
+            :criteria="$filterCriteria"
+        />
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
+        <x-table.container
+            id="dt-ppdb-penempatan-kelas"
+            label="Penempatan kelas PPDB dan pindahan"
+            caption="Siswa PPDB dan pindahan yang belum ditempatkan"
+            :columns="$columns"
+            :fixed="true"
+            min-width="60rem"
+        >
+            <tbody>
+                @forelse ($data as $item)
+                    @php
+                        $kelasSesuai = $kelas->filter(function ($kelasItem) use ($item) {
+                            $tingkat = $kelasItem->kelasGrup?->kelasMaster?->tingkat;
+
+                            if ($tingkat !== $item->tingkat_tujuan) {
+                                return false;
+                            }
+
+                            return $item->source !== 'ppdb'
+                                || (int) $kelasItem->kelasGrup->angkatan_id === (int) $item->siswa->angkatan_id;
+                        });
+                    @endphp
                     <tr>
-                        <th width="180">No Pendaftaran</th>
-                        <th>Nama</th>
-                        <th width="500">Penempatan</th>                        
-                    </tr>
-                </thead>
-                <tbody id="tablePenempatanKelas">
-                    @forelse ($data as $item)
-                    <tr>
-                        <td>
-                            <span>
-                                {{ $item->no_pendaftaran }}
-                            </span>
+                        <td data-dt-column="source">                            
+                            {{ $item->source_label }}                            
                         </td>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
-                                    <i class="bi bi-person-fill fs-4"></i>
-                                </div>
-                                <div>
-                                    <div class="fw-semibold">
-                                        {{ $item->nama }}
-                                    </div>                                    
-                                </div>
-                            </div>                            
-                        </td>                        
-                        <td>
-                            @php
-                                $kelasSesuaiAngkatan = $kelas->filter(
-                                    fn ($kelasItem) => (int) $kelasItem->kelasGrup->angkatan_id === (int) $item->siswa->angkatan_id
-                                );
-                            @endphp
-
-                            <form method="POST" action="{{ route('ppdb.penempatan-kelas.simpan', $item) }}">
-                                @csrf
-                                <div class="d-flex gap-2">
-                                    @if($kelasSesuaiAngkatan->isNotEmpty())
-                                        <select name="kelas_id" class="form-control" required>
-                                            <option value="">Pilih Kelas I Angkatan {{ $item->siswa->angkatan_id }}</option>
-                                            @foreach ($kelasSesuaiAngkatan as $k)
-                                                <option value="{{ $k->id }}">
-                                                    {{ $k->nama_kelas_label }} ({{ $k->jumlah_siswa }} Siswa)
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <button class="btn btn-primary rounded-3 btn-sm">Tempatkan</button>
-                                    @else
-                                        <span class="text-muted small align-self-center">
-                                            Kelas I untuk Angkatan ID {{ $item->siswa->angkatan_id }} belum tersedia.
-                                        </span>
-                                        <button class="btn btn-primary rounded-3 btn-sm" disabled>Tempatkan</button>
-                                    @endif
-                                </div>
-                            </form>
-                        </td>                        
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="3" class="text-center py-5">
-                            <i class="bi bi-check-circle display-6 text-success"></i>
-                            <p class="mt-3 mb-0">Semua siswa sudah mendapatkan kelas.</p>
+                        <td data-dt-column="registration">{{ $item->no_pendaftaran }}</td>
+                        <th scope="row" data-dt-column="name">
+                            <span class="fw-semibold">{{ $item->nama }}</span>
+                        </th>
+                        <td data-dt-column="target_grade">Kelas {{ $item->tingkat_tujuan }}</td>
+                        <td data-dt-column="placement">
+                            @if ($kelasSesuai->isNotEmpty())
+                                <form method="POST" action="{{ $item->store_url }}" class="d-flex gap-2">
+                                    @csrf
+                                    <select name="kelas_id" class="dt-toolbar__control" required>
+                                        <option value="">Pilih kelas</option>
+                                        @foreach ($kelasSesuai as $kelasItem)
+                                            <option value="{{ $kelasItem->id }}">
+                                                {{ $kelasItem->nama_kelas_label }}
+                                                ({{ $kelasItem->jumlah_siswa }} siswa)
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-primary dt-btn-detail btn-confirm"
+                                        data-title="Tempatkan {{ $item->nama }} ke kelas yang dipilih?"
+                                        data-message="Pastikan kelas yang dipilih sesuai dengan tingkat tujuan dan angkatan siswa."
+                                        data-button="btn-primary"
+                                    >
+                                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                        Konfirmasi
+                                    </button>
+                                </form>
+                            @else
+                                <span class="text-muted small">
+                                    Kelas tingkat {{ $item->tingkat_tujuan }} yang sesuai belum tersedia.
+                                </span>
+                            @endif
                         </td>
                     </tr>
-                    @endforelse
-                </tbody>
-            </table>   
-            <div class="mt-4 d-flex justify-content-end">
-                {{ $data->links() }} 
-            </div>
-        </div>
+                @empty
+                    <x-table.empty
+                        :colspan="count($columns)"
+                        :filtered="$search !== '' || $selectedSources !== []"
+                        :title="$search !== '' || $selectedSources !== []
+                            ? 'Tidak ada siswa yang sesuai dengan pencarian atau filter asal.'
+                            : 'Semua siswa yang berhak sudah memiliki penempatan kelas.'"
+                    />
+                @endforelse
+            </tbody>
+        </x-table.container>
+
+        <x-table.pagination :paginator="$data" :show-summary="true"/>
     </x-table.card>
-</div>
-{{-- SEARCH --}}
-<script>
-
-    const searchInput =
-        document.getElementById('searchInput');
-
-    searchInput.addEventListener('keyup', function () {
-
-        const keyword =
-            this.value.toLowerCase();
-
-        const rows =
-            document.querySelectorAll(
-                '#tablePenempatanKelas tr'
-            );
-
-        rows.forEach(row => {
-
-            const text =
-                row.innerText.toLowerCase();
-
-            row.style.display =
-                text.includes(keyword)
-                ? ''
-                : 'none';
-
-        });
-    });
-
-</script>
+</x-table.page>
 @endsection

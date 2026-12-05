@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Buat Forum')
+@php
+    $assignmentRoutePrefix = request()->routeIs('walikelas.*') ? 'walikelas' : 'guru-bidang';
+@endphp
 @section('content')
 <div class="container-fluid py-4">
     <div class="card shadow-sm border-0">            
@@ -18,7 +21,7 @@
             <form
                 method="POST"
                 enctype="multipart/form-data"
-                action="{{ route('guru-bidang.e-learning.store') }}">
+                action="{{ route($assignmentRoutePrefix . '.e-learning.store') }}">
                 @csrf
                 <div class="row">
                     <div class="col-lg-8 mb-4">
@@ -114,7 +117,7 @@
                 </div>
                 <div class="d-flex justify-content-between align-items-center mt-4">
                     <a
-                        href="{{ route('guru-bidang.e-learning.index') }}"
+                        href="{{ route($assignmentRoutePrefix . '.e-learning.index') }}"
                         class="btn btn-outline-secondary rounded-3">
                         <i class="bi bi-chevron-left me-1"></i>
                         Kembali
@@ -146,7 +149,7 @@ class UploadAdapter {
                     file
                 );
                 fetch(
-                    "{{ route('guru-bidang.e-learning.upload-image') }}",
+                    "{{ route($assignmentRoutePrefix . '.e-learning.upload-image') }}",
                     {
                         method: "POST",
                         headers: {

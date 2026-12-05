@@ -15,8 +15,10 @@ class PpdbDiterimaExport implements FromCollection, WithHeadings, WithMapping
 
     private int $nomorUrut = 0;
 
-    public function __construct(int $tahunAjaranId)
-    {
+    public function __construct(
+        int $tahunAjaranId,
+        private string $search = ''
+    ) {
         $this->tahunAjaranId = $tahunAjaranId;
     }
 
@@ -25,6 +27,15 @@ class PpdbDiterimaExport implements FromCollection, WithHeadings, WithMapping
         return PpdbPendaftar::query()
             ->where('status', 'diterima')
             ->where('tahun_ajaran_id', $this->tahunAjaranId)
+            ->when($this->search !== '', function ($query) {
+                $search = '%' . $this->search . '%';
+                $query->where(function ($query) use ($search) {
+                    $query->where('no_pendaftaran', 'like', $search)
+                        ->orWhere('nama', 'like', $search)
+                        ->orWhere('nik', 'like', $search)
+                        ->orWhere('email', 'like', $search);
+                });
+            })
             ->orderBy('id')
             ->get();
     }

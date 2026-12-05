@@ -36,6 +36,92 @@ class KeputusanKenaikanUniqueTest extends TestCase
         ]);
     }
 
+    public function test_index_uses_shared_toolbar_server_side_search_and_fifty_row_pagination(): void
+    {
+        $fixture = $this->makeWriterFixture();
+
+        for ($number = 1; $number <= 50; $number++) {
+            $student = Siswa::create([
+                'nama' => 'Pagination student ' . $number,
+                'nis' => 'PAG-' . $number,
+                'angkatan_id' => $fixture['angkatan']->id,
+            ]);
+
+            PenempatanSiswa::create([
+                'siswa_id' => $student->id,
+                'kelas_id' => $fixture['kelas']->id,
+                'tahun_ajaran_id' => $fixture['tahun']->id,
+                'tanggal_masuk' => now()->toDateString(),
+            ]);
+        }
+
+        $searchStudent = Siswa::create([
+            'nama' => 'Server Side Search Student',
+            'nis' => 'NIS-SERVER-SIDE',
+            'angkatan_id' => $fixture['angkatan']->id,
+        ]);
+        PenempatanSiswa::create([
+            'siswa_id' => $searchStudent->id,
+            'kelas_id' => $fixture['kelas']->id,
+            'tahun_ajaran_id' => $fixture['tahun']->id,
+            'tanggal_masuk' => now()->toDateString(),
+        ]);
+
+        $this->actingAs($fixture['user'])
+            ->get(route('walikelas.kenaikan.index'))
+            ->assertOk()
+            ->assertSee('data-dt-global-search', false)
+            ->assertSee('form="kenaikan-keputusan-form"', false)
+            ->assertSee('Simpan')
+            ->assertSee('Kirim')
+            ->assertSee('form="kenaikan-submit-form"', false)
+            ->assertSee('btn-confirm', false)
+            ->assertDontSee('modalSubmitKenaikan', false)
+            ->assertDontSee('konfirmasiSubmit', false)
+            ->assertSee('modalCatatanKenaikan', false)
+            ->assertSee('data-note-modal-trigger', false)
+            ->assertSee('Tambahkan Catatan')
+            ->assertSee('name="keputusan[' . $fixture['siswa']->id . '][catatan]"', false)
+            ->assertDontSee('local-toolbar')
+            ->assertDontSee('dt-toolbar__filter', false)
+            ->assertDontSee('data-dt-column-toggle', false)
+            ->assertDontSee('Refresh')
+            ->assertViewHas('penempatan', fn ($penempatan) => $penempatan->total() === 52
+                && $penempatan->perPage() === 50
+                && $penempatan->count() === 50);
+
+        $this->get(route('walikelas.kenaikan.index', ['search' => 'NIS-SERVER-SIDE']))
+            ->assertOk()
+            ->assertSee('Pencarian: NIS-SERVER-SIDE')
+            ->assertSee('Server Side Search Student')
+            ->assertViewHas('penempatan', fn ($penempatan) => $penempatan->total() === 1
+                && $penempatan->count() === 1);
+    }
+
+    public function test_pending_decision_uses_shared_confirmation_and_read_only_note_view(): void
+    {
+        $fixture = $this->makeWriterFixture();
+        KeputusanKenaikan::create([
+            'siswa_id' => $fixture['siswa']->id,
+            'kelas_id' => $fixture['kelas']->id,
+            'guru_id' => $fixture['guru']->id,
+            'tahun_ajaran_id' => $fixture['tahun']->id,
+            'status' => 'naik',
+            'catatan' => 'Catatan yang sudah dikirim',
+            'approval_status' => 'pending',
+        ]);
+
+        $this->actingAs($fixture['user'])
+            ->get(route('walikelas.kenaikan.index'))
+            ->assertOk()
+            ->assertSee('form="kenaikan-cancel-form"', false)
+            ->assertSee('data-title="Batalkan pengajuan?"', false)
+            ->assertSee('data-note-readonly="true"', false)
+            ->assertSee('id="modalCatatanReadOnly"', false)
+            ->assertDontSee('modalCancelSubmission', false)
+            ->assertDontSee('konfirmasiCancel', false);
+    }
+
     public function test_one_student_can_save_one_decision_and_resave_updates_the_same_record(): void
     {
         $fixture = $this->makeWriterFixture();

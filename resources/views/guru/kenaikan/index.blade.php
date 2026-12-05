@@ -3,343 +3,298 @@
 @section('title', 'Kenaikan Kelas')
 
 @section('content')
-
 @php
-    $approvalStatus = $approvalStatus ?? $penempatan->first()?->keputusan?->approval_status ?? 'draft';
-
-    $readonly = in_array($approvalStatus, ['pending', 'approved']);
-    
-    $totalSiswa = $penempatan->count();
-
-    $naik = $penempatan->filter(fn ($p) => optional($p->keputusan)->status == 'naik')->count();
-
-    $tinggal = $penempatan->filter(fn ($p) => optional($p->keputusan)->status == 'tinggal')->count();
-
+    $readonly = in_array($approvalStatus, ['pending', 'approved'], true);
+    $statusConfig = [
+        'draft' => ['label' => '-'],
+        'pending' => ['label' => 'Menunggu Persetujuan', 'icon' => 'bi bi-clock'],
+        'rejected' => ['label' => 'Ditolak', 'icon' => 'bi bi-x-lg'],
+        'approved' => ['label' => 'Disetujui', 'icon' => 'bi bi-check-lg'],
+    ];
+    $columns = [
+        'number' => ['label' => 'Absen', 'width' => '5rem'],
+        'student' => ['label' => 'Nama'],
+        'status' => ['label' => 'Status', 'width' => '13rem'],
+        'decision' => ['label' => 'Keputusan', 'width' => '14rem'],
+        'note' => ['label' => 'Catatan', 'width' => '10rem'],
+    ];
 @endphp
 
-<div class="container-fluid py-4">
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => 'Wali Kelas'],
+            ['label' => 'Kelas'],
+            ['label' => 'Kenaikan Kelas', 'active' => true],
+        ]"
+    />
+    <x-table.page-header
+        title="Kenaikan Kelas"
+        :description="'Tentukan keputusan kenaikan kelas untuk siswa ' . $kelas->nama_kelas_label . '.'"
+    />
 
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <x-alert.flash key="success" type="success" />
+    <x-alert.flash key="error" type="danger" />
 
-        <div
-            class="card-body p-4 p-lg-5 text-white"
-            style="background:linear-gradient(135deg,#0f4c81 0%,#2563eb 100%);"
-        >
-
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-
-                <div>
-
-                    <h3 class="fw-bold mb-2">
-                        Kenaikan Kelas
-                    </h3>
-
-                    <p class="mb-0 opacity-75">
-                        Tentukan keputusan kenaikan kelas pada setiap siswa bedasarkan hasil pembelajaran selama satu tahun ajaran penuh.
-                    </p>
-
-                </div>
-
-                <div class="badge bg-white text-primary px-3 py-2 fs-6">
-                    <i class="bi bi-shield-check me-2"></i>
-                    Sinergi-MJ
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    {{-- ALERT --}}
-    @if(session('success'))
-
-        <div class="alert alert-success border-0 shadow-sm rounded-4">
-
-            <i class="bi bi-check-circle-fill me-2"></i>
-
-            {{ session('success') }}
-
-        </div>
-
-    @endif
-
-    @if(session('error'))
-
-        <div class="alert alert-danger border-0 shadow-sm rounded-4">
-
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>
-
-            {{ session('error') }}
-
-        </div>
-
-    @endif    
-
-    @php
-        $statusConfig = [
-            'draft' => [
-                'class' => 'secondary',
-                'icon' => 'bi-pencil-square',
-                'text' => 'Draft',
-            ],
-            'pending' => [
-                'class' => 'warning',
-                'icon' => 'bi-hourglass-split',
-                'text' => 'Menunggu Persetujuan',
-            ],
-            'rejected' => [
-                'class' => 'danger',
-                'icon' => 'bi-x-circle',
-                'text' => 'Ditolak',
-            ],
-            'approved' => [
-                'class' => 'success',
-                'icon' => 'bi-check-circle',
-                'text' => 'Disetujui',
-            ],
-        ];
-    @endphp
-
-    <div class="alert alert-{{ $statusConfig[$approvalStatus]['class'] }} border-0 rounded-4 shadow-sm mb-4">
-        <i class="bi {{ $statusConfig[$approvalStatus]['icon'] }} me-2"></i>
-        <strong>Status :</strong>
-        {{ $statusConfig[$approvalStatus]['text'] }}
-    </div>
-
-    {{-- TABLE --}}
     <x-table.card
-        title="Daftar Kenaikan Kelas Siswa"
-        subtitle="Pilih keputusan kenaikan kelas dan tambahkan catatan apabila diperlukan."
+        title="Daftar Kenaikan Kelas"
+        subtitle="Keputusan kenaikan siswa kelas {{ $kelas->nama_kelas_label }}"
+        :count="$penempatan->total()"
+        count-label="siswa"
     >
-        <x-slot:badge>
-            <span class="badge bg-primary rounded-pill px-2 py-1">
-                {{ $totalSiswa }}
-                <span class="text-badge">
-                    Siswa
-                </span>
-            </span>
-        </x-slot:badge>                                    
+        <x-slot:toolbar>
+            <x-table.toolbar
+                table-id="dt-kenaikan-kelas"
+                :action="request()->url()"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
+                search-label="Cari siswa"
+                search-placeholder="Cari nama, NIS, atau NISN..."
+                :column-toggle="false"
+                :refreshable="false"
+            >
+                <x-slot:actions>
+                    @if (in_array($approvalStatus, ['draft', 'rejected'], true))
+                        @if ($penempatan->count() > 0)
+                            <button
+                                type="submit"
+                                form="kenaikan-keputusan-form"
+                                class="btn btn-outline-secondary dt-toolbar__button"
+                            >
+                                <i class="bi bi-save me-1" aria-hidden="true"></i>
+                                Simpan Perubahan
+                            </button>
+                        @endif
+                    @elseif ($approvalStatus === 'pending')
+                        <button
+                            type="button"
+                            form="kenaikan-cancel-form"
+                            class="btn btn-outline-secondary dt-toolbar__button btn-confirm"
+                            data-title="Batalkan pengajuan?"
+                            data-message="Pengajuan akan dikembalikan menjadi Draft. Keputusan dapat diedit dan diajukan kembali."
+                            data-confirm-text="Ya, Batalkan Pengajuan"
+                            data-button="btn-warning"
+                        >
+                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
+                            Batalkan Perubahan
+                        </button>
+                    @elseif ($approvalStatus === 'approved')
+                        <span class="badge text-bg-success px-3 py-2">
+                            <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>
+                            Disetujui
+                        </span>
+                    @endif
 
-        <form action="{{ route('walikelas.kenaikan.store') }}" method="POST" class="w-100">
+                    @if (in_array($approvalStatus, ['draft', 'rejected'], true))
+                        <button
+                            type="button"
+                            form="kenaikan-submit-form"
+                            class="btn btn-primary dt-toolbar__button btn-confirm"
+                            data-title="Kirim pengajuan kenaikan kelas?"
+                            data-message="Pengajuan akan dikirim ke Kepala Sekolah. Keputusan tidak dapat diubah selama menunggu persetujuan."
+                            data-confirm-text="Kirim ke Kepala Sekolah"
+                            data-button="btn-primary"
+                        >
+                            <i class="bi bi-send me-1" aria-hidden="true"></i>
+                            Kirim ke Kepala Sekolah
+                        </button>
+                    @endif
+                </x-slot:actions>
+            </x-table.toolbar>
+        </x-slot:toolbar>
+
+        <x-table.chips :criteria="$filterCriteria" />
+
+        <form id="kenaikan-keputusan-form" action="{{ route('walikelas.kenaikan.store') }}" method="POST">
             @csrf
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
+            <x-table.container
+                id="dt-kenaikan-kelas"
+                label="Daftar keputusan kenaikan kelas"
+                caption="Status, keputusan, dan catatan kenaikan kelas siswa"
+                :columns="$columns"
+                :fixed="true"
+                min-width="59rem"
+            >
+                <tbody>
+                    @forelse ($penempatan as $index => $item)
+                        @php
+                            $student = $item->siswa;
+                            $decision = $item->keputusan;
+                            $rowStatus = $decision?->approval_status ?? 'draft';
+                            $rowStatusConfig = $statusConfig[$rowStatus] ?? $statusConfig['draft'];
+                            $selectedDecision = old("keputusan.{$item->siswa_id}.status", $decision?->status ?? 'naik');
+                            $noteId = 'keputusan-catatan-' . $item->siswa_id;
+                            $noteValue = old("keputusan.{$item->siswa_id}.catatan", $decision?->catatan);
+                            $noteButtonLabel = $readonly
+                                ? 'Lihat Catatan'
+                                : (filled($noteValue) ? 'Ubah Catatan' : 'Tambahkan Catatan');
+                        @endphp
                         <tr>
-                            <th width="70">No</th>
-                            <th>Nama Siswa</th>
-                            <th width="220">Keputusan</th>
-                            <th>Catatan</th>
+                            <td class="dt-cell-tabular" data-dt-column="number">
+                                {{ $penempatan->firstItem() + $index }}
+                            </td>
+                            <td data-dt-column="student">
+                                {{ $student?->nama ?? '-' }}                                
+                            </td>
+                            <td data-dt-column="status">                                
+                                @if (isset($rowStatusConfig['icon']))
+                                    <i class="{{ $rowStatusConfig['icon'] }} me-1" aria-hidden="true"></i>
+                                @endif
+                                {{ $rowStatusConfig['label'] }}                                
+                            </td>
+                            <td data-dt-column="decision">
+                                <select
+                                    name="keputusan[{{ $item->siswa_id }}][status]"
+                                    class="form-select dt-toolbar__control"
+                                    aria-label="Keputusan kenaikan {{ $student?->nama ?? 'siswa' }}"
+                                    {{ $readonly ? 'disabled' : '' }}
+                                >
+                                    <option value="naik" @selected($selectedDecision === 'naik')>Naik Kelas</option>
+                                    <option value="tinggal" @selected($selectedDecision === 'tinggal')>Tinggal Kelas</option>
+                                </select>
+                            </td>
+                            <td data-dt-column="note">
+                                <input
+                                    type="hidden"
+                                    id="{{ $noteId }}"
+                                    name="keputusan[{{ $item->siswa_id }}][catatan]"
+                                    value="{{ $noteValue }}"
+                                >
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-secondary dt-toolbar__button"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalCatatanKenaikan"
+                                    data-note-modal-trigger
+                                    data-note-input-id="{{ $noteId }}"
+                                    data-note-student="{{ $student?->nama ?? 'Siswa' }}"
+                                    data-note-readonly="{{ $readonly ? 'true' : 'false' }}"
+                                    aria-label="{{ $noteButtonLabel }} untuk {{ $student?->nama ?? 'siswa' }}"
+                                >                                    
+                                    <span data-note-button-label>{{ $noteButtonLabel }}</span>
+                                </button>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($penempatan as $i => $p)
-                            <tr>
-                                <td>
-                                    <span class="badge bg-light text-dark rounded-circle">
-                                        {{ $i + 1 }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div
-                                            class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3"
-                                                style="width: 48px; height: 48px;"
-                                            >
-                                            <i class="bi bi-person-fill fs-4"></i>
-                                        </div>
-                                        <div>
-                                            <div class="fw-bold">
-                                                    {{ $p->siswa->nama }}
-                                            </div>
-                                            <small class="text-muted">
-                                                {{ $p->siswa->nis }}
-                                            </small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <select
-                                        name="keputusan[{{ $p->siswa->id }}][status]"
-                                        class="form-control"
-                                        {{ $readonly ? 'disabled' : '' }}>
-                                        <option value="naik" {{ optional($p->keputusan)->status == 'naik' ? 'selected' : '' }}>
-                                            Naik Kelas
-                                        </option>
-                                        <option value="tinggal" {{ optional($p->keputusan)->status == 'tinggal' ? 'selected' : '' }}>
-                                            Tinggal Kelas
-                                        </option>
-                                    </select>
-                                </td>
-                                <td>
-                                    <input
-                                        type="text"
-                                        name="keputusan[{{ $p->siswa->id }}][catatan]"
-                                        class="form-control form-control-modern"
-                                        placeholder="Tambahkan catatan..."
-                                        value="{{ optional($p->keputusan)->catatan }}"
-                                        {{ $readonly ? 'readonly' : '' }}>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4">
-                                    <div class="text-center py-5">
-                                        <i class="bi bi-mortarboard display-3 text-secondary"></i>
-                                        <h5 class="fw-bold mt-3">Belum Ada Data</h5>
-                                        <p class="text-muted mb-0">
-                                            Belum ada data siswa untuk diproses kenaikan kelas.
-                                        </p>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>            
-            <div class="d-flex justify-content-end mt-4 gap-2">
-                @if($approvalStatus == 'draft' || $approvalStatus == 'rejected')
-                    <button type="submit" class="btn btn-success rounded-3">
-                        Simpan <i class="bi bi-save ms-1"></i>
-                    </button>
-                @elseif($approvalStatus == 'pending')
-                    <button
-                        type="button"
-                        class="btn btn-warning rounded-3"
-                        data-bs-toggle="modal"
-                        data-bs-target="#modalCancelSubmission">
-                        <i class="bi bi-arrow-counterclockwise me-2"></i>
-                        Batalkan Pengajuan
-                    </button>
-                @elseif($approvalStatus == 'approved')
-                    <span class="badge bg-success fs-6 px-4 py-3">
-                        <i class="bi bi-check-circle-fill me-2"></i>
-                        Disetujui
-                    </span>
-                @endif
-            </div>
+                    @empty
+                        <x-table.empty
+                            :colspan="count($columns)"
+                            :filtered="$hasActiveFilter"
+                            title="Belum ada siswa di kelas ini"
+                            description="Siswa dengan penempatan aktif akan tampil di sini."
+                            no-results-title="Tidak ada siswa yang cocok"
+                            no-results-description="Periksa kata kunci pencarian, lalu coba lagi."
+                        />
+                    @endforelse
+                </tbody>
+            </x-table.container>
         </form>
 
-        @if($approvalStatus == 'draft' || $approvalStatus == 'rejected')
-            <div class="px-4 pb-4 d-flex justify-content-end">
-                <button
-                    type="button"
-                    class="btn btn-primary rounded-pill px-4"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalSubmitKenaikan">
-                    <i class="bi bi-send me-2"></i>
-                    Kirim ke Kepala Sekolah
-                </button>
-            </div>
-        @endif
-        <div
-            class="modal fade"
-            id="modalSubmitKenaikan"
-            tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content border-0 rounded-4">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold">Kirim ke Kepala Sekolah</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="alert alert-warning rounded-3">
-                            <strong>Perhatian!</strong>
-                            <hr>
-                            Tahun ajaran yang sedang berjalan masih aktif.
-                            <br><br>
-                            Setelah pengajuan dikirim ke Kepala Sekolah:
-                            <ul class="mt-2 mb-0">
-                                <li>Data tidak dapat diubah.</li>
-                                <li>Anda hanya dapat melakukan <strong>Batalkan Pengajuan</strong> sebelum disetujui Kepala Sekolah.</li>
-                                <li>Jika sudah disetujui Kepala Sekolah, data tidak dapat diubah kembali.</li>
-                            </ul>
-                        </div>
-                        <label class="form-label fw-semibold">
-                            Ketik
-                            <span class="text-danger">NAIK KELAS</span>
-                            untuk melanjutkan.
-                        </label>
-                        <input type="text" id="konfirmasiSubmit" class="form-control">
-                    </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                        <form action="{{ route('walikelas.kenaikan.submit') }}" method="POST">
-                            @csrf
-                            @method('PATCH')
-                            <button id="btnSubmitKenaikan" class="btn btn-primary" disabled>
-                                Kirim ke Kepala Sekolah
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div
-            class="modal fade"
-            id="modalCancelSubmission"
-            tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content border-0 rounded-4">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold">Batalkan Pengajuan</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="alert alert-warning">
-                            Pengajuan akan dikembalikan menjadi <strong>Draft</strong>.
-                            <hr>
-                            Setelah dibatalkan:
-                            <ul class="mb-0">
-                                <li>Data dapat diedit kembali.</li>
-                                <li>Guru dapat mengirim ulang ke Kepala Sekolah.</li>
-                            </ul>
-                        </div>
-                        <label class="form-label fw-semibold">
-                            Ketik
-                            <span class="text-danger">KONFIRMASI</span>
-                            untuk melanjutkan.
-                        </label>
-                        <input id="konfirmasiCancel" type="text" class="form-control">
-                    </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
-                        <form action="{{ route('walikelas.kenaikan.cancel') }}" method="POST">
-                            @csrf
-                            @method('PATCH')
-                            <button id="btnCancelSubmission" class="btn btn-warning" disabled>
-                                Ya, Batalkan
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+        <div class="dt-pagination-wrap">
+            <x-table.pagination :paginator="$penempatan" :show-summary="true" />
         </div>
     </x-table.card>
-</div>
+</x-table.page>
 
+@if (in_array($approvalStatus, ['draft', 'rejected'], true))
+    <form id="kenaikan-submit-form" action="{{ route('walikelas.kenaikan.submit') }}" method="POST" class="d-none">
+        @csrf
+        @method('PATCH')
+    </form>
+@endif
+
+@if ($approvalStatus === 'pending')
+    <form id="kenaikan-cancel-form" action="{{ route('walikelas.kenaikan.cancel') }}" method="POST" class="d-none">
+        @csrf
+        @method('PATCH')
+    </form>
+@endif
+
+<div class="modal fade" id="modalCatatanKenaikan" tabindex="-1" aria-labelledby="modalCatatanKenaikanTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5 fw-bold" id="modalCatatanKenaikanTitle">Catatan Kenaikan</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalCatatanEditor">
+                    <label class="form-label fw-semibold" for="modalCatatanKenaikanText">Catatan</label>
+                    <textarea id="modalCatatanKenaikanText" class="form-control" rows="5"></textarea>
+                    <small class="form-text text-muted">
+                        Catatan akan tersimpan setelah Anda menekan Simpan Perubahan.
+                    </small>
+                </div>
+                <div
+                    id="modalCatatanReadOnly"
+                    class="border rounded-3 bg-light p-3"
+                    style="white-space: pre-line;"
+                    hidden
+                ></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" id="simpanCatatanKenaikan" class="btn btn-primary" data-bs-dismiss="modal">
+                    Simpan Catatan
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const input = document.getElementById('konfirmasiSubmit');
-    const button = document.getElementById('btnSubmitKenaikan');
+    const noteModal = document.getElementById('modalCatatanKenaikan');
+    const noteTitle = document.getElementById('modalCatatanKenaikanTitle');
+    const noteEditor = document.getElementById('modalCatatanEditor');
+    const noteTextarea = document.getElementById('modalCatatanKenaikanText');
+    const noteReadOnly = document.getElementById('modalCatatanReadOnly');
+    const saveNoteButton = document.getElementById('simpanCatatanKenaikan');
+    let activeNoteInput = null;
+    let activeNoteTrigger = null;
 
-    if (!input || !button) {
-        return;
-    }
+    if (noteModal && noteTitle && noteEditor && noteTextarea && noteReadOnly && saveNoteButton) {
+        noteModal.addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger || !trigger.matches('[data-note-modal-trigger]')) {
+                return;
+            }
 
-    input.addEventListener('input', function () {
-        button.disabled = this.value.trim() !== 'NAIK KELAS';
-    });
+            const noteInput = document.getElementById(trigger.dataset.noteInputId);
+            if (!noteInput) {
+                return;
+            }
 
-    const inputCancel = document.getElementById('konfirmasiCancel');
-    const btnCancel = document.getElementById('btnCancelSubmission');
+            activeNoteInput = noteInput;
+            activeNoteTrigger = trigger;
+            noteTitle.textContent = 'Catatan - ' + trigger.dataset.noteStudent;
+            noteTextarea.value = noteInput.value;
+            const readOnly = trigger.dataset.noteReadonly === 'true';
+            noteEditor.hidden = readOnly;
+            noteReadOnly.hidden = !readOnly;
+            noteReadOnly.textContent = noteInput.value.trim()
+                ? noteInput.value
+                : 'Belum ada catatan.';
+            saveNoteButton.hidden = readOnly;
+        });
 
-    if (inputCancel && btnCancel) {
-        inputCancel.addEventListener('input', function () {
-            btnCancel.disabled = this.value.trim() !== 'KONFIRMASI';
+        saveNoteButton.addEventListener('click', function () {
+            if (!activeNoteInput || !activeNoteTrigger) {
+                return;
+            }
+
+            activeNoteInput.value = noteTextarea.value;
+            const buttonLabel = activeNoteTrigger.querySelector('[data-note-button-label]');
+            if (buttonLabel) {
+                buttonLabel.textContent = noteTextarea.value.trim()
+                    ? 'Ubah Catatan'
+                    : 'Tambahkan Catatan';
+            }
+        });
+
+        noteModal.addEventListener('hidden.bs.modal', function () {
+            activeNoteInput = null;
+            activeNoteTrigger = null;
         });
     }
 });

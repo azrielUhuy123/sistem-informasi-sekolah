@@ -15,9 +15,10 @@ use Illuminate\Validation\ValidationException;
 
 class KenaikanKelasGuruController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $guru = Auth::user()->guru;
+        $tahunAjaranId = current_tahun_id();
 
         $waliKelas = WaliKelas::with('kelas')
             ->where(
@@ -26,38 +27,51 @@ class KenaikanKelasGuruController extends Controller
             )
             ->where(
                 'tahun_ajaran_id',
-                current_tahun_id()
+                $tahunAjaranId
             )
             ->firstOrFail();
 
         $kelas = $waliKelas->kelas;
+        $search = trim((string) $request->query('search', ''));
 
         $penempatan = $kelas
-            ->siswaAktif()
+            ->siswaAktif($tahunAjaranId)
             ->with('siswa')
-            ->get();
+            ->when($search !== '', function ($query) use ($search) {
+                $query->whereHas('siswa', function ($query) use ($search) {
+                    $query->where('nama', 'like', '%' . $search . '%')
+                        ->orWhere('nis', 'like', '%' . $search . '%')
+                        ->orWhere('nisn', 'like', '%' . $search . '%');
+                });
+            })
+            ->orderBy('id')
+            ->paginate(50)
+            ->withQueryString();
 
-        foreach ($penempatan as $p) {
+        $keputusanBySiswa = KeputusanKenaikan::where('kelas_id', $kelas->id)
+            ->where('tahun_ajaran_id', $tahunAjaranId)
+            ->get()
+            ->keyBy('siswa_id');
 
-            $keputusan = KeputusanKenaikan::where(
-                    'siswa_id',
-                    $p->siswa->id
-                )
-                ->where(
-                    'tahun_ajaran_id',
-                    current_tahun_id()
-                )
-                ->first();
-
-            $p->keputusan = $keputusan;
+        foreach ($penempatan as $item) {
+            $item->keputusan = $keputusanBySiswa->get($item->siswa_id);
         }
 
-        return view('guru.kenaikan.index',
-            compact(
-                'kelas',
-                'penempatan'
-            )
-        );
+        $approvalStatus = $keputusanBySiswa->first()?->approval_status ?? 'draft';
+        $filterCriteria = $search !== '' ? [[
+            'name' => 'search',
+            'label' => 'Pencarian',
+            'value' => $search,
+        ]] : [];
+
+        return view('guru.kenaikan.index', [
+            'kelas' => $kelas,
+            'penempatan' => $penempatan,
+            'approvalStatus' => $approvalStatus,
+            'search' => $search,
+            'filterCriteria' => $filterCriteria,
+            'hasActiveFilter' => $search !== '',
+        ]);
     }
 
     public function store(Request $request)

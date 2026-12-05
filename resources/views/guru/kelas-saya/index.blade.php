@@ -2,277 +2,229 @@
 
 @section('title', 'Kelas Saya')
 
-@section('content')
-
 @php
-    $totalSiswa = $penempatan->count();
-    $laki = $penempatan->filter(fn($p) => $p->siswa->jenis_kelamin == 'L')->count();
-    $perempuan = $penempatan->filter(fn($p) => $p->siswa->jenis_kelamin == 'P')->count();
+    $isWali = $viewMode === 'wali';
+    $ratingLabels = \App\Models\PerkembanganSiswa::LABEL_PERKEMBANGAN;
 @endphp
 
-<div class="container-fluid">
+@section('content')
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => $isWali ? 'Wali Kelas' : 'Guru Bidang'],
+            ['label' => 'Kelas'],
+            ['label' => 'Kelas Saya'],
+        ]"
+    />
 
-    {{-- HEADER --}}
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <div class="card-body p-4 p-lg-5 text-white"
-            style="background: linear-gradient(135deg, #0f4c81 0%, #2563eb 100%);">
+    <x-table.page-header
+        title="Kelas Saya"
+        :description="$isWali
+            ? 'Pantau kehadiran, nilai, dan perkembangan siswa di kelas wali Anda.'
+            : 'Pantau kehadiran, nilai pada mata pelajaran yang diampu, dan perkembangan siswa.'"
+    />
 
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+    <x-alert.flash key="success" type="success" />
+    <x-alert.flash key="error" type="danger" />
 
-                <div>
-                    <h3 class="fw-bold mb-2">
-                        Kelas Saya
-                    </h3>
-
-                    <p class="mb-0 opacity-75">
-                        Kelola data siswa yang berada pada kelas Anda,
-                        serta akses informasi akademik dan raport siswa.
-                    </p>
-                </div>
-
-                <div class="badge bg-white text-primary px-3 py-2 fs-6">
-                    <i class="bi bi-shield-check me-2"></i>
-                    Sinergi-MJ
-                </div>
-
-            </div>
-
-        </div>
-    </div>
-
-    {{-- ALERT --}}
-    <x-alert.flash key="success" type="success"/>
-    <x-alert.flash key="error" type="danger"/>
-
-    {{-- TABLE --}}
     <x-table.card
-        title="Daftar Siswa"
-        subtitle="{{ $laki }} Pria - {{ $perempuan }} Perempuan"
+        title="Daftar Siswa Kelas {{ $kelas?->nama_kelas_label ?? 'Ajar' }}"
+        subtitle="Kehadiran dan nilai dihitung dari data tahun ajaran aktif."
+        :count="$penempatan->total()"
+        count-label="siswa"
     >
+        <x-slot:toolbar>
+            <x-table.toolbar
+                table-id="dt-kelas-saya"
+                :action="request()->url()"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
+                search-label="Cari siswa atau wali murid"
+                search-placeholder="Cari nama, NIS, NISN, atau kontak wali..."
+                :filter-groups="$filterGroups"
+                filter-label="Filter"
+                :columns="$columns"
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
+            />
+        </x-slot:toolbar>
 
-        <x-slot:badge>
-            <span class="badge bg-primary rounded-pill px-2 py-1">
-                {{ $totalSiswa }}
-                <span class="text-badge">Siswa</span>
-            </span>
-        </x-slot:badge>
+        <x-table.chips :criteria="$filterCriteria" />
 
-        <x-slot:actions>
-            <input
-                type="text"
-                id="searchInput"
-                class="form-control table-search"
-                placeholder="Cari siswa..."
-            >
-        </x-slot:actions>
-
-        <div class="table-responsive">
-
-            @if($penempatan->count())
-
-                <table class="table table-hover align-middle mb-0">
-
-                    <thead>
-                        <tr>
-                            <th width="70">
-                                Absen
-                            </th>
-
-                            <th>
-                                Nama Siswa
-                            </th>
-
-                            <th width="150">
-                                NISN
-                            </th>
-
-                            <th width="150">
-                                Jenis Kelamin
-                            </th>
-
-                            <th width="150">
-                                Tanggal Lahir
-                            </th>
-
-                            <th width="90">
-                                Aksi
-                            </th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="tableKelasSaya">
-
-                        @foreach($penempatan as $item)
-
-                            <tr>
-
-                                {{-- ABSEN --}}
-                                <td>
-                                    <span class="badge bg-light text-dark rounded-circle">
-                                        {{ $loop->iteration }}
-                                    </span>
-                                </td>
-
-                                {{-- NAMA + NIS --}}
-                                <td>
-
-                                    <div class="d-flex align-items-center">
-
-                                        <div
-                                            class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3"
-                                            style="width: 48px; height: 48px;"
-                                        >
-                                            <i class="bi bi-person-fill fs-4"></i>
-                                        </div>
-
-                                        <div>
-
-                                            <div class="fw-semibold">
-                                                {{ $item->siswa->nama ?? '-' }}
-                                            </div>
-
-                                            <small class="text-muted">
-                                                NIS : {{ $item->siswa->nis ?? '-' }}
-                                            </small>
-
-                                        </div>
-
-                                    </div>
-
-                                </td>
-
-                                {{-- NISN --}}
-                                <td>
-                                    {{ $item->siswa->nisn ?? '-' }}
-                                </td>
-
-                                {{-- JENIS KELAMIN --}}
-                                <td>
-
-                                    @if(optional($item->siswa)->jenis_kelamin == 'L')
-
-                                        <span class="badge bg-indigo rounded-pill px-2 py-1">
-
-                                            <i class="bi bi-gender-male me-1"></i>
-
-                                            Laki-Laki
-
-                                        </span>
-
+        <x-table.container
+            id="dt-kelas-saya"
+            label="Daftar siswa kelas"
+            caption="Data identitas, kehadiran, nilai, dan perkembangan siswa"
+            :columns="$columns"
+            :fixed="true"
+            min-width="98rem"
+        >
+            <tbody>
+                @forelse ($penempatan as $item)
+                    @php
+                        $student = $item->siswa;
+                        $development = $item->perkembangan;
+                        $rating = $development?->label_perkembangan;
+                        $ratingLabel = $ratingLabels[$rating] ?? 'Belum ditentukan';
+                        $modalId = 'development-detail-' . $item->id;
+                    @endphp
+                    <tr>
+                        <td class="dt-cell-tabular" data-dt-column="attendance_number">
+                            {{ $penempatan->firstItem() + $loop->index }}
+                        </td>
+                        <th scope="row" data-dt-column="student">
+                            <x-table.identity :name="$student->nama ?? '-'" />
+                            
+                            @unless ($isWali)
+                                <small class="d-block text-muted">{{ $item->kelas?->nama_kelas_label ?? '-' }}</small>
+                            @endunless
+                        </th>
+                        <td class="dt-cell-tabular" data-dt-column="nis">
+                            {{ $student->nis ?: '-' }}
+                        </td>
+                        <td class="dt-cell-tabular" data-dt-column="nisn">
+                            {{ $student->nisn ?: '-' }}
+                        </td>
+                        <td data-dt-column="gender">
+                            @if ($student->jenis_kelamin === 'L')
+                                Laki-laki
+                            @elseif ($student->jenis_kelamin === 'P')
+                                Perempuan
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td data-dt-column="guardian">
+                            <div class="fw-semibold">{{ $student->nama_wali ?: '-' }}</div>
+                            @if (filled($student->telepon_wali))
+                                <a class="small text-muted text-decoration-none" href="tel:{{ $student->telepon_wali }}">
+                                    <i class="bi bi-telephone me-1" aria-hidden="true"></i>{{ $student->telepon_wali }}
+                                </a>
+                            @else
+                                <small class="text-muted">Kontak belum tersedia</small>
+                            @endif
+                        </td>
+                        <td class="dt-cell-tabular" data-dt-column="attendance">
+                            {{ is_null($item->persentase_kehadiran) ? '-' : $item->persentase_kehadiran . '%' }}
+                        </td>
+                        <td class="dt-cell-tabular" data-dt-column="grade_average">
+                            {{ is_null($item->rata_rata_nilai) ? '-' : number_format((float) $item->rata_rata_nilai, 2) }}
+                        </td>
+                        <td data-dt-column="development">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-secondary dt-btn-detail"
+                                data-bs-toggle="modal"
+                                data-bs-target="#{{ $modalId }}"
+                                aria-label="Lihat perkembangan {{ $student->nama }}"
+                            >                                
+                                {{ $ratingLabel }}
+                            </button>
+                        </td>
+                        <td data-dt-column="action">
+                            <x-table.actions label="Aksi untuk {{ $student->nama }}">
+                                    @if ($isWali)
+                                        <li>
+                                            <a class="dropdown-item" href="{{ route('walikelas.kelas-saya.show', $student->id) }}">
+                                                <i class="bi bi-eye me-2" aria-hidden="true"></i>Detail siswa
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="{{ route('walikelas.raport.show', $student->id) }}">
+                                                <i class="bi bi-journal-richtext me-2" aria-hidden="true"></i>Rapor
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="{{ route('walikelas.perkembangan.index') }}">
+                                                <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Kelola perkembangan
+                                            </a>
+                                        </li>
                                     @else
-
-                                        <span class="badge bg-rose rounded-pill px-2 py-1">
-
-                                            <i class="bi bi-gender-female me-1"></i>
-
-                                            Perempuan
-
-                                        </span>
-
+                                        <li>
+                                            <a class="dropdown-item" href="{{ route('guru-bidang.perkembangan.index', ['kelas_id' => $item->kelas_id]) }}">
+                                                <i class="bi bi-journal-text me-2" aria-hidden="true"></i>Lihat perkembangan
+                                            </a>
+                                        </li>
                                     @endif
+                            </x-table.actions>
+                        </td>
+                    </tr>
+                @empty
+                    <x-table.empty
+                        :colspan="count($columns)"
+                        :filtered="$hasActiveFilter"
+                        title="Belum ada siswa pada kelas ini"
+                        description="Siswa aktif pada tahun ajaran ini akan tampil di sini."
+                        no-results-title="Tidak ada siswa yang cocok"
+                        no-results-description="Ubah kata kunci atau filter, lalu coba lagi."
+                    />
+                @endforelse
+            </tbody>
+        </x-table.container>
 
-                                </td>
-
-                                {{-- TANGGAL LAHIR --}}
-                                <td>
-
-                                    <span class="text-muted">
-
-                                        <i class="bi bi-calendar me-1"></i>
-
-                                        {{ optional($item->siswa)->tanggal_lahir
-                                            ? \Carbon\Carbon::parse($item->siswa->tanggal_lahir)->format('d M Y')
-                                            : '-' }}
-
-                                    </span>
-
-                                </td>
-
-                                {{-- AKSI --}}
-                                <td>
-
-                                    <x-table.actions>
-
-                                        <li>
-                                            <a
-                                                class="dropdown-item"
-                                                href="{{ route('walikelas.kelas-saya.show', $item->siswa->id) }}"
-                                            >
-                                                <i class="bi bi-eye"></i>
-                                                Detail
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <hr class="dropdown-divider">
-                                        </li>
-
-                                        <li>
-                                            <a
-                                                class="dropdown-item"
-                                                href="{{ route('walikelas.raport.show', $item->siswa->id) }}"
-                                            >
-                                                <i class="bi bi-journal-richtext"></i>
-                                                Raport
-                                            </a>
-                                        </li>
-
-                                    </x-table.actions>
-
-                                </td>
-
-                            </tr>
-
-                        @endforeach
-
-                    </tbody>
-
-                </table>
-
-            @else
-
-                <div class="text-muted text-center py-4">
-                    Belum ada siswa di kelas Anda
+        @foreach ($penempatan as $item)
+            @php
+                $student = $item->siswa;
+                $development = $item->perkembangan;
+                $rating = $development?->label_perkembangan;
+                $modalId = 'development-detail-' . $item->id;
+            @endphp
+            <div class="modal fade" id="{{ $modalId }}" tabindex="-1" aria-labelledby="{{ $modalId }}-title" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                    <div class="modal-content border-0 rounded-4">
+                        <div class="modal-header">
+                            <div>
+                                <h2 class="modal-title fs-5 fw-bold" id="{{ $modalId }}-title">{{ $student->nama }}</h2>
+                                <p class="text-muted small mb-0">Detail perkembangan siswa</p>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-4">
+                                <div class="small text-muted mb-1">Status Perkembangan</div>
+                                @if ($rating && isset($ratingLabels[$rating]))
+                                    <span class="badge rounded-pill text-bg-primary">{{ $ratingLabels[$rating] }}</span>
+                                @else
+                                    <span class="badge rounded-pill text-bg-secondary">Belum ditentukan</span>
+                                @endif
+                            </div>
+                            @if ($isWali)
+                                <div class="row g-3">
+                                    @foreach ([
+                                        'karakter' => 'Karakter',
+                                        'sosial' => 'Sosial',
+                                        'disiplin' => 'Disiplin',
+                                        'kebersihan' => 'Kebersihan',
+                                        'catatan' => 'Catatan Umum',
+                                    ] as $field => $label)
+                                        <div class="{{ $field === 'catatan' ? 'col-12' : 'col-md-6' }}">
+                                            <h3 class="fs-6 fw-semibold">{{ $label }}</h3>
+                                            <p class="mb-0 text-muted" style="white-space: pre-line">{{ filled($development?->{$field}) ? $development->{$field} : 'Belum ada catatan.' }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <p class="small text-muted mb-0">Guru Bidang dapat melihat rating perkembangan, sedangkan catatan rinci dikelola oleh Wali Kelas.</p>
+                            @endif
+                        </div>
+                        <div class="modal-footer">
+                            @if ($isWali)
+                                <a class="btn btn-primary" href="{{ route('walikelas.perkembangan.index') }}">
+                                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Kelola perkembangan
+                                </a>
+                            @endif
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+                        </div>
+                    </div>
                 </div>
+            </div>
+        @endforeach
 
-            @endif
-
+        <div class="dt-pagination-wrap">
+            <x-table.pagination :paginator="$penempatan" :show-summary="true" />
         </div>
-
     </x-table.card>
-
-</div>
-
-{{-- SEARCH --}}
-<script>
-
-    const searchInput =
-        document.getElementById('searchInput');
-
-    searchInput.addEventListener('keyup', function () {
-
-        const keyword =
-            this.value.toLowerCase();
-
-        const rows =
-            document.querySelectorAll(
-                '#tableKelasSaya tr'
-            );
-
-        rows.forEach(row => {
-
-            const text =
-                row.innerText.toLowerCase();
-
-            row.style.display =
-                text.includes(keyword)
-                    ? ''
-                    : 'none';
-
-        });
-
-    });
-
-</script>
-
+</x-table.page>
 @endsection

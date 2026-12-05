@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('title', 'Detail Pengajuan Surat')
+@php
+    $assignmentRoutePrefix = request()->routeIs('walikelas.*') ? 'walikelas' : 'guru-bidang';
+@endphp
 
 @section('content')
 
@@ -155,7 +158,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-2">
 
                 <a
-                    href="{{ route('guru-bidang.pengajuan-surat.index') }}"
+                    href="{{ route($assignmentRoutePrefix . '.pengajuan-surat.index') }}"
                     class="btn btn-outline-secondary rounded-3"
                 >
                     <i class="bi bi-chevron-left me-1"></i> <span class="desc-add">Kembali</span>                    

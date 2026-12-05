@@ -260,8 +260,12 @@ class ElearningController extends Controller
             }
         }
 
+        $routePrefix = session('active_penugasan') === 'wali'
+            ? 'walikelas'
+            : 'guru-bidang';
+
         return redirect()
-            ->route('guru-bidang.e-learning.index')
+            ->route($routePrefix . '.e-learning.index')
             ->with(
                 'success',
                 'Forum berhasil dibuat'

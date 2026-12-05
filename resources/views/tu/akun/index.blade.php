@@ -125,11 +125,11 @@
                             />
                         </th>
                         <td data-dt-column="role">
-                            <x-table.role-badge :role="$item->role" />
+                            {{ $item->role === 'guru' ? 'Guru' : ($item->role === 'siswa' ? 'Siswa' : ucfirst($item->role)) }}                            
                         </td>
                         <td data-dt-column="status">
                             <x-table.status-badge
-                                :status="$item->is_active ? 'aktif' : 'nonaktif'"
+                                :status="$item->is_active ? 'aktif' : 'selesai'"
                                 :label="$item->is_active ? 'Aktif' : 'Nonaktif'"
                                 :dot="true"
                             />

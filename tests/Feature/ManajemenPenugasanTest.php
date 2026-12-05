@@ -186,6 +186,88 @@ class ManajemenPenugasanTest extends TestCase
             ->assertDontSee('Dashboard Wali Kelas');
     }
 
+    public function test_wali_only_assignment_can_open_all_requested_wali_menus(): void
+    {
+        $year = TahunAjaran::create([
+            'tahun' => '2026/2027',
+            'semester' => 'Ganjil',
+            'status' => 'aktif',
+        ]);
+        [$employee, $guru, $teacher] = $this->employee();
+        $class = Kelas::create(['nama_kelas' => 'VII-A']);
+        $assignment = $this->activeAssignment(
+            $employee,
+            'wali',
+            array_keys(config('assignment_menus.types.wali.menus'))
+        );
+        $assignment->items()->firstOrFail()->details()->create([
+            'kelas_id' => $class->id,
+        ]);
+        WaliKelas::create([
+            'guru_id' => $guru->id,
+            'kelas_id' => $class->id,
+            'tahun_ajaran_id' => $year->id,
+        ]);
+
+        $this->assertTrue($teacher->hasFeature('wali.elearning'));
+        $this->assertFalse($teacher->hasFeature('guru.elearning'));
+
+        $this->actingAs($teacher)
+            ->withSession(['active_penugasan' => 'wali'])
+            ->get(route('walikelas.dashboard'))
+            ->assertOk()
+            ->assertSee('E-Learning')
+            ->assertSee('Jadwal Saya')
+            ->assertSee('Status Validasi Jadwal')
+            ->assertSee('Kelas Saya')
+            ->assertSee('Absensi Kelas')
+            ->assertSee('Nilai')
+            ->assertSee('Pengembangan Siswa')
+            ->assertSee('Kenaikan Kelas')
+            ->assertSee('Rekap Bulanan')
+            ->assertSee('Rekap Semester')
+            ->assertSee('Arsip Dokumen')
+            ->assertSee('Pengajuan Surat')
+            ->assertSee('Nomor Surat')
+            ->assertDontSee('Dashboard Guru Bidang');
+
+        foreach ([
+            'walikelas.e-learning.index',
+            'walikelas.e-learning.create',
+            'walikelas.jadwal-saya.index',
+            'walikelas.status-validasi.index',
+            'walikelas.kelas-saya',
+            'walikelas.absensi.index',
+            'walikelas.nilai.index',
+            'walikelas.perkembangan.index',
+            'walikelas.kenaikan.index',
+            'walikelas.absensi.rekap-bulanan',
+            'walikelas.absensi.rekap-semester',
+            'walikelas.dokumen.surat',
+            'walikelas.pengajuan-surat.index',
+            'walikelas.pengajuan-surat.create',
+            'walikelas.nomor-surat.index',
+        ] as $routeName) {
+            $this->get(route($routeName))->assertOk();
+        }
+    }
+
+    public function test_guru_only_assignment_keeps_guru_elearning_routes(): void
+    {
+        [$employee, , $teacher] = $this->employee();
+        $this->activeAssignment($employee, 'guru', ['guru.elearning']);
+
+        $this->actingAs($teacher)
+            ->withSession(['active_penugasan' => 'guru'])
+            ->get(route('guru-bidang.e-learning.index'))
+            ->assertOk()
+            ->assertSee(route('guru-bidang.e-learning.create'), false)
+            ->assertSee('E-Learning');
+
+        $this->get(route('walikelas.e-learning.index'))
+            ->assertForbidden();
+    }
+
     public function test_teacher_cannot_switch_to_an_assignment_they_do_not_have(): void
     {
         $teacher = $this->createAssignedTeacher('operator', ['operator.dashboard']);
@@ -469,6 +551,18 @@ class ManajemenPenugasanTest extends TestCase
         $this->actingAs($student)
             ->get(route('kepsek.manajemen-penugasan.index'))
             ->assertForbidden();
+    }
+
+    public function test_assignment_page_uses_the_named_route_for_its_api_base_url(): void
+    {
+        $kepsek = $this->kepsek();
+
+        $this->actingAs($kepsek)
+            ->get(route('kepsek.manajemen-penugasan.index'))
+            ->assertOk()
+            ->assertSee('window.assignmentBaseUrl =', false)
+            ->assertSee(route('kepsek.manajemen-penugasan.index'), false)
+            ->assertDontSee('/superadmin/manajemen-penugasan', false);
     }
 
     public function test_save_edit_publish_and_revoke_work_and_invalid_menu_keys_are_rejected(): void

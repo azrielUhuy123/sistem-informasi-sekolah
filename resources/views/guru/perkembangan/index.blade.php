@@ -2,440 +2,281 @@
 
 @section('title', 'Perkembangan Siswa')
 
-@section('content')
-
 @php
-    $totalSiswa = $penempatan->count();
-
-    $lengkap = $penempatan
-        ->where('status_perkembangan', 'Lengkap')
-        ->count();
-
-    $belumLengkap = $penempatan
-        ->where('status_perkembangan', 'Belum Lengkap')
-        ->count();
-
-    $belumAda = $penempatan
-        ->where('status_perkembangan', null)
-        ->count();
-    $assignmentRoutePrefix = session('active_penugasan') === 'wali' ? 'walikelas' : 'guru-bidang';
+    $isReadOnly = $isReadOnly ?? false;
+    $assignmentRoutePrefix = $isReadOnly ? 'guru-bidang' : 'walikelas';
+    $ratingLabels = \App\Models\PerkembanganSiswa::LABEL_PERKEMBANGAN;
+    $hasClassFilter = $isReadOnly && $kelasPengampu->isNotEmpty();
+    $columns = [
+        'number' => ['label' => 'Absen', 'width' => '4.5rem'],
+        'student' => ['label' => 'Nama', 'locked' => true],
+        'rating' => ['label' => 'Status Perkembangan', 'width' => '13rem'],
+        'completion' => ['label' => 'Kelengkapan Catatan', 'width' => '13rem'],
+        'action' => ['label' => 'Aksi', 'width' => '9rem'],
+    ];
 @endphp
 
-<div class="container-fluid">
+@section('content')
+<x-table.page>
+    <x-table.breadcrumb
+        :items="[
+            ['label' => $isReadOnly ? 'Guru Bidang' : 'Wali Kelas'],
+            ['label' => 'Kelas'],
+            ['label' => 'Perkembangan Siswa'],
+        ]"
+    />
 
-    {{-- HEADER --}}
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <x-table.page-header
+        title="Perkembangan Siswa"
+        :description="$isReadOnly
+            ? 'Pantau rating perkembangan siswa pada kelas yang Anda ampu.'
+            : 'Tentukan rating keseluruhan dan catat perkembangan siswa di kelas wali Anda.'"
+    />
 
-        <div
-            class="card-body p-4 p-lg-5 text-white"
-            style="background:linear-gradient(135deg,#0f4c81 0%,#2563eb 100%);"
-        >
+    <x-alert.flash key="success" type="success" />
+    <x-alert.flash key="error" type="danger" />
 
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-
-                <div>
-
-                    <h3 class="fw-bold mb-2">
-                        Perkembangan Siswa
-                    </h3>
-
-                    <p class="mb-0 opacity-75">
-                        Kelola perkembangan karakter, sosial, disiplin, kebersihan,
-                        dan catatan umum setiap siswa.
-                    </p>
-
-                </div>
-
-                <div class="badge bg-white text-primary px-3 py-2 fs-6">
-                    <i class="bi bi-shield-check me-2"></i>
-                    Sinergi-MJ
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    {{-- ALERT --}}
-    <x-alert.flash key="success" type="success"/>
-    <x-alert.flash key="error" type="danger"/>
-
-
-    {{-- FILTER --}}
-    @if(isset($kelasPengampu) && $kelasPengampu->count())
-
-        <div class="card border-0 shadow-sm rounded-4 mb-4">
-
-            <div class="card-header bg-white border-0 pt-4 px-4">
-
-                <h5 class="fw-bold mb-1">
-                    Filter Kelas
-                </h5>
-
-                <small class="text-muted">
-                    Pilih kelas untuk melihat perkembangan siswa.
-                </small>
-
-            </div>
-
-            <div class="card-body">
-
-                <form method="GET">
-
+    <x-table.card
+        title="Daftar Perkembangan Siswa"
+        subtitle="{{ $kelas->nama_kelas_label }}{{ $isReadOnly ? ' · Rating dapat dilihat oleh Guru Bidang; catatan rinci dikelola Wali Kelas.' : ' · Rating merupakan ringkasan terpisah dari catatan naratif.' }}"
+        :count="$penempatan->total()"
+        count-label="siswa"
+    >
+        <x-slot:toolbar>
+            <x-table.toolbar
+                table-id="dt-guru-perkembangan"
+                :action="request()->url()"
+                :searchable="true"
+                search-name="search"
+                :search-value="$search"
+                search-label="Cari nama atau NIS siswa"
+                search-placeholder="Cari nama atau NIS siswa..."
+                :filters="$hasClassFilter"
+                :columns="$columns"
+                :column-toggle="true"
+                :refreshable="true"
+                :refresh-url="request()->fullUrl()"
+            >
+                @if ($hasClassFilter)
+                    <label class="visually-hidden" for="perkembangan-kelas">Pilih kelas</label>
                     <select
+                        id="perkembangan-kelas"
                         name="kelas_id"
-                        class="form-control"
+                        class="form-select dt-toolbar__control"
+                        style="width: 12rem"
+                        aria-label="Pilih kelas"
                         onchange="this.form.submit()"
                     >
-
-                        @foreach($kelasPengampu as $item)
-
+                        @foreach ($kelasPengampu as $item)
                             <option
                                 value="{{ $item->kelas_id }}"
-                                {{ request('kelas_id', $kelas->id) == $item->kelas_id ? 'selected' : '' }}
+                                @selected((int) $selectedClassId === (int) $item->kelas_id)
                             >
                                 {{ $item->kelas->nama_kelas_label }}
                             </option>
-
                         @endforeach
-
                     </select>
+                @endif
+            </x-table.toolbar>
+        </x-slot:toolbar>
 
-                </form>
+        <x-table.chips :criteria="$filterCriteria" />
 
-            </div>
-
-        </div>
-
-    @endif
-
-    {{-- TABLE --}}
-    <x-table.card
-        title="Daftar Perkembangan Siswa"
-        subtitle="Klik tombol Isi / Edit untuk memperbarui perkembangan siswa."
-    >
-
-        <x-slot:badge>
-
-            <span class="badge bg-primary rounded-pill px-2 py-1">
-
-                {{ $totalSiswa }} 
-
-                <span class="text-badge">
-                    Siswa
-                </span>
-
-            </span>
-
-        </x-slot:badge>
-
-        <div class="table-responsive">
-
-            <table class="table table-hover align-middle mb-0">
-
-                <thead>
-
+        <x-table.container
+            id="dt-guru-perkembangan"
+            label="Daftar perkembangan siswa"
+            caption="Rating perkembangan dan kelengkapan catatan siswa"
+            :columns="$columns"
+            :fixed="true"
+            min-width="59rem"
+        >
+            <tbody>
+                @forelse ($penempatan as $index => $item)
+                    @php
+                        $student = $item->siswa;
+                        $development = $item->perkembangan;
+                        $rating = $development?->label_perkembangan;
+                        $ratingClass = match ($rating) {
+                            'baik' => 'bg-success-subtle text-success',
+                            'cukup' => 'bg-primary-subtle text-primary',
+                            'perlu_perhatian' => 'bg-warning-subtle text-warning-emphasis',
+                            'perlu_ditindak' => 'bg-danger-subtle text-danger',
+                            default => 'bg-secondary-subtle text-secondary',
+                        };
+                        $modalId = 'perkembangan-siswa-' . $item->id;
+                    @endphp
                     <tr>
-
-                        <th width="70">
-                            No
-                        </th>
-
-                        <th>
-                            Nama Siswa
-                        </th>
-
-                        <th width="200">
-                            Status
-                        </th>
-
-                        <th width="170">
-                            Aksi
-                        </th>
-
+                        <td class="dt-cell-tabular" data-dt-column="number">
+                            {{ $penempatan->firstItem() + $index }}
+                        </td>
+                        <td data-dt-column="student">
+                                {{ $student?->nama ?? '-' }}                                
+                            </td>
+                        <td data-dt-column="rating">
+                            {{ $ratingLabels[$rating] ?? 'Belum ditentukan' }}
+                        </td>
+                        <td data-dt-column="completion">
+                            @switch($item->status_perkembangan)
+                                @case('Lengkap')
+                                    Lengkap
+                                    @break
+                                @case('Belum Lengkap')
+                                    Belum Lengkap
+                                    @break
+                                @default
+                                    -
+                            @endswitch
+                        </td>
+                        <td data-dt-column="action">
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary dt-toolbar__button"
+                                data-bs-toggle="modal"
+                                data-bs-target="#{{ $modalId }}"
+                                aria-label="{{ $isReadOnly ? 'Lihat rating' : 'Isi atau edit' }} perkembangan {{ $student?->nama }}"
+                            >
+                                <i class="bi {{ $isReadOnly ? 'bi-eye' : 'bi-pencil-square' }}" aria-hidden="true"></i>
+                                {{ $isReadOnly ? 'Lihat' : 'Isi / Edit' }}
+                            </button>
+                        </td>
                     </tr>
+                @empty
+                    <x-table.empty
+                        :colspan="count($columns)"
+                        :filtered="$hasActiveFilter"
+                        title="Belum ada siswa di kelas ini"
+                        description="Siswa aktif pada tahun ajaran ini akan tampil di sini."
+                        no-results-title="Tidak ada siswa yang cocok"
+                        no-results-description="Ubah kata kunci pencarian atau filter kelas, lalu coba lagi."
+                    />
+                @endforelse
+            </tbody>
+        </x-table.container>
 
-                </thead>
+        @foreach ($penempatan as $item)
+            @php
+                $student = $item->siswa;
+                $development = $item->perkembangan;
+                $rating = $development?->label_perkembangan;
+                $modalId = 'perkembangan-siswa-' . $item->id;
+            @endphp
+            <div
+                class="modal fade"
+                id="{{ $modalId }}"
+                tabindex="-1"
+                aria-labelledby="{{ $modalId }}-title"
+                aria-hidden="true"
+            >
+                <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                    @if ($isReadOnly)
+                        <div class="modal-content border-0 rounded-4">
+                    @else
+                        <form class="modal-content border-0 rounded-4" action="{{ route($assignmentRoutePrefix . '.perkembangan.store') }}" method="POST">
+                            @csrf
+                    @endif
 
-                <tbody>
-
-                    @forelse($penempatan as $i => $p)
-
-                        <tr>
-
-                            {{-- NO --}}
-                            <td>
-
-                                <span class="badge bg-light text-dark rounded-circle">
-                                    {{ $i + 1 }}
-                                </span>
-
-                            </td>
-
-                            {{-- SISWA --}}
-                            <td>
-
-                                <div class="d-flex align-items-center">
-
-                                    <div
-                                        class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3"
-                                        style="width:48px;height:48px;"
-                                    >
-
-                                        <i class="bi bi-person-fill fs-4"></i>
-
-                                    </div>
-
-                                    <div>
-
-                                        <div class="fw-semibold">
-                                            {{ $p->siswa->nama }}
-                                        </div>
-
-                                        <small class="text-muted">
-                                            NIS : {{ $p->siswa->nis }}
-                                        </small>
-
-                                    </div>
-
+                            <div class="modal-header">
+                                <div>
+                                    <h2 class="modal-title fs-5 fw-bold" id="{{ $modalId }}-title">
+                                        {{ $student?->nama ?? 'Siswa' }}
+                                    </h2>
+                                    <p class="text-muted small mb-0">
+                                        {{ $isReadOnly ? 'Ringkasan rating perkembangan' : 'Rating keseluruhan dan catatan perkembangan' }}
+                                    </p>
                                 </div>
-
-                            </td>
-
-                            {{-- STATUS --}}
-                            <td>
-
-                                @if($p->status_perkembangan == 'Lengkap')
-
-                                    <span class="badge-status aktif">
-                                        <i class="bi bi-check-circle-fill me-2"></i>
-                                        Lengkap
-                                    </span>
-
-                                @elseif($p->status_perkembangan == 'Belum Lengkap')
-
-                                    <span class="badge-status pending">
-                                        <i class="bi bi-pencil-square me-2"></i>
-                                        Belum Lengkap
-                                    </span>
-
-                                @else
-
-                                    <span class="badge-status draft">
-                                        <i class="bi bi-dash-circle-fill me-2"></i>
-                                        Belum Ada
-                                    </span>
-
-                                @endif
-
-                            </td>
-
-                            {{-- AKSI --}}
-                            <td>
-
-                                <button
-                                    type="button"
-                                    class="btn btn-primary btn-sm rounded-pill px-3 py-0"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modal-{{ $p->siswa->id }}"
-                                >                                    
-                                    Isi / Edit <i class="bi bi-pencil-square ms-1"></i>
-
-                                </button>
-
-                            </td>
-
-                        </tr>
-
-                        {{-- MODAL --}}
-                        <div
-                            class="modal fade"
-                            id="modal-{{ $p->siswa->id }}"
-                            tabindex="-1"
-                        >
-
-                            <div class="modal-dialog modal-xl modal-dialog-scrollable">
-
-                                <div class="modal-content border-0 rounded-4">
-
-                                    <form
-                                        action="{{ route($assignmentRoutePrefix . '.perkembangan.store') }}"
-                                        method="POST"
-                                    >
-
-                                        @csrf
-
-                                        <div class="modal-header bg-light border-0">
-
-                                            <div>
-
-                                                <h5 class="text-label fw-bold">
-                                                    {{ $p->siswa->nama }}
-                                                </h5>
-
-                                                <small class="text-label opacity-75">
-                                                    Form Perkembangan Siswa
-                                                </small>
-
-                                            </div>
-
-                                            <button
-                                                type="button"
-                                                class="btn-close text-label"
-                                                data-bs-dismiss="modal"
-                                            ></button>
-
-                                        </div>
-
-                                        <div class="modal-body">
-
-                                            <div class="row g-4">
-
-                                                <div class="col-md-6">
-
-                                                    <label class="form-label fw-semibold">
-                                                        Karakter
-                                                    </label>
-
-                                                    <textarea
-                                                        name="perkembangan[{{ $p->siswa->id }}][karakter]"
-                                                        class="form-control"
-                                                        rows="4"
-                                                    >{{ $p->perkembangan->karakter ?? '' }}</textarea>
-
-                                                </div>
-
-                                                <div class="col-md-6">
-
-                                                    <label class="form-label fw-semibold">
-                                                        Sosial
-                                                    </label>
-
-                                                    <textarea
-                                                        name="perkembangan[{{ $p->siswa->id }}][sosial]"
-                                                        class="form-control"
-                                                        rows="4"
-                                                    >{{ $p->perkembangan->sosial ?? '' }}</textarea>
-
-                                                </div>
-
-                                                <div class="col-md-6">
-
-                                                    <label class="form-label fw-semibold">
-                                                        Disiplin
-                                                    </label>
-
-                                                    <textarea
-                                                        name="perkembangan[{{ $p->siswa->id }}][disiplin]"
-                                                        class="form-control"
-                                                        rows="4"
-                                                    >{{ $p->perkembangan->disiplin ?? '' }}</textarea>
-
-                                                </div>
-
-                                                <div class="col-md-6">
-
-                                                    <label class="form-label fw-semibold">
-                                                        Kebersihan
-                                                    </label>
-
-                                                    <textarea
-                                                        name="perkembangan[{{ $p->siswa->id }}][kebersihan]"
-                                                        class="form-control"
-                                                        rows="4"
-                                                    >{{ $p->perkembangan->kebersihan ?? '' }}</textarea>
-
-                                                </div>
-
-                                                <div class="col-12">
-
-                                                    <label class="form-label fw-semibold">
-                                                        Catatan Umum
-                                                    </label>
-
-                                                    <textarea
-                                                        name="perkembangan[{{ $p->siswa->id }}][catatan]"
-                                                        class="form-control"
-                                                        rows="5"
-                                                    >{{ $p->perkembangan->catatan ?? '' }}</textarea>
-
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-
-                                        <div class="modal-footer border-0">
-
-                                            <button
-                                                type="button"
-                                                class="btn btn-light rounded-3"
-                                                data-bs-dismiss="modal"
-                                            >
-                                                Tutup
-                                            </button>
-
-                                            <button
-                                                type="submit"
-                                                class="btn btn-success rounded-3"
-                                            >                                                
-                                                Simpan <i class="bi bi-save ms-1"></i>
-
-                                            </button>                                        
-
-                                        </div>
-
-                                    </form>
-
-                                </div>
-
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                             </div>
 
-                        </div>
-
-                    @empty
-
-                        <tr>
-
-                            <td colspan="4" class="text-center py-5">
-
-                                <div class="d-flex flex-column align-items-center">
-
-                                    <i class="bi bi-people display-4 text-secondary"></i>
-
-                                    <h5 class="fw-bold mt-3">
-                                        Belum Ada Data Siswa
-                                    </h5>
-
-                                    <p class="text-muted mb-0">
-                                        Tidak ada data siswa yang dapat ditampilkan.
-                                    </p>
-
+                            <div class="modal-body">
+                                <div class="mb-4">
+                                    <label
+                                        for="rating-perkembangan-{{ $item->id }}"
+                                        class="form-label fw-semibold"
+                                    >
+                                        Rating Perkembangan Keseluruhan
+                                    </label>
+                                    @if ($isReadOnly)
+                                        <div>
+                                            <span class="badge rounded-pill bg-primary-subtle text-primary">
+                                                {{ $ratingLabels[$rating] ?? 'Belum ditentukan' }}
+                                            </span>
+                                        </div>
+                                    @else
+                                        <select
+                                            id="rating-perkembangan-{{ $item->id }}"
+                                            name="perkembangan[{{ $student->id }}][label_perkembangan]"
+                                            class="form-select"
+                                        >
+                                            <option value="">Belum ditentukan</option>
+                                            @foreach ($ratingLabels as $value => $label)
+                                                <option value="{{ $value }}" @selected($rating === $value)>
+                                                    {{ $label }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <small class="form-text text-muted">
+                                            Pilih satu label ringkasan yang paling menggambarkan perkembangan siswa.
+                                        </small>
+                                    @endif
                                 </div>
 
-                            </td>
+                                @if ($isReadOnly)
+                                    <div class="alert alert-light border mb-0">
+                                        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                                        Catatan rinci perkembangan dikelola oleh Wali Kelas.
+                                    </div>
+                                @else
+                                    <div class="row g-3">
+                                        @foreach ([
+                                            'karakter' => 'Karakter',
+                                            'sosial' => 'Sosial',
+                                            'disiplin' => 'Disiplin',
+                                            'kebersihan' => 'Kebersihan',
+                                            'catatan' => 'Catatan Umum',
+                                        ] as $field => $label)
+                                            <div class="{{ $field === 'catatan' ? 'col-12' : 'col-md-6' }}">
+                                                <label
+                                                    for="{{ $modalId }}-{{ $field }}"
+                                                    class="form-label fw-semibold"
+                                                >
+                                                    {{ $label }}
+                                                </label>
+                                                <textarea
+                                                    id="{{ $modalId }}-{{ $field }}"
+                                                    name="perkembangan[{{ $student->id }}][{{ $field }}]"
+                                                    class="form-control"
+                                                    rows="{{ $field === 'catatan' ? 4 : 3 }}"
+                                                >{{ $development->{$field} ?? '' }}</textarea>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
 
-                        </tr>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary dt-toolbar__button" data-bs-dismiss="modal">
+                                    Tutup
+                                </button>
+                                @unless ($isReadOnly)
+                                    <button type="submit" class="btn btn-primary dt-toolbar__button">
+                                        <i class="bi bi-save me-1" aria-hidden="true"></i>
+                                        Simpan
+                                    </button>
+                                @endunless
+                            </div>
 
-                    @endforelse
+                    @if ($isReadOnly)
+                        </div>
+                    @else
+                        </form>
+                    @endif
+                </div>
+            </div>
+        @endforeach
 
-                </tbody>
-
-            </table>
-
+        <div class="dt-pagination-wrap">
+            <x-table.pagination :paginator="$penempatan" :show-summary="true" />
         </div>
-
     </x-table.card>
-
-</div>
-
-<style>
-
-.modal-content {
-    overflow: hidden;
-}
-
-</style>
-
+</x-table.page>
 @endsection
